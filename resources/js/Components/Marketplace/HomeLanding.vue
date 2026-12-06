@@ -1,26 +1,77 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import '../../../css/home-landing.css';
-import HomeBenefits from './HomeBenefits.vue';
-import HomeFeatured from './HomeFeatured.vue';
 import HomeCommunity from './HomeCommunity.vue';
 import HomeDownload from './HomeDownload.vue';
+import HomeMoments from './HomeMoments.vue';
 import HomeSupport from './HomeSupport.vue';
+import AadiHeroScene from './AadiHeroScene.vue';
 
-defineProps({ loading: Boolean, content: { type: Object, default: () => ({}) } });
-const emit = defineEmits(['explore']);
+defineProps({ content: { type: Object, default: () => ({}) } });
 const page = usePage();
 const hasProviderRole = computed(() => Object.values(page.props.auth?.providerRoles || {}).includes('approved'));
-const categories = [
-    { key: 'spaces', title: 'Space rentals', label: 'Explore spaces', image: 'space-studio', alt: 'Illustration of a furnished rental space', description: 'Rooms, homes, and workspaces for your next chapter.', tags: 'Rooms · Homes · Commercial spaces' },
-    { key: 'haul', title: 'Utility vehicles', label: 'Explore vehicles', image: 'vehicle-van', alt: 'Illustration of a utility van', description: 'Vans and utility vehicles for moving day and everyday plans.', tags: 'Vans · Trucks · More ways to move' },
-    { key: 'raketeer', title: 'Raket Finder', label: 'Explore rakets', image: 'raket-repair', alt: 'Illustration of tools for local repair services', description: 'Local help with repairs, tutoring, creative work, and more.', tags: 'Repairs · Support · Local expertise' },
-];
+const landing = ref(null);
+const sceneContainer = ref(null);
+const sceneVisible = ref(false);
+const activeScene = ref('spaces');
+const scenes = {
+    spaces: { label: 'Spaces', image: 'space-studio' },
+    haul: { label: 'Vehicles', image: 'vehicle-van' },
+    raketeer: { label: 'Rakets', image: 'raket-repair' },
+};
+let revealObserver;
+let sceneObserver;
+onMounted(() => {
+    if ('IntersectionObserver' in window && sceneContainer.value) {
+        sceneObserver = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting)) {
+                sceneVisible.value = true;
+                sceneObserver.disconnect();
+            }
+        }, { rootMargin: '300px' });
+        sceneObserver.observe(sceneContainer.value);
+    } else {
+        sceneVisible.value = true;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    const revealDelays = new WeakMap();
+    revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && typeof entry.target.animate === 'function') {
+                const decorative = revealDelays.has(entry.target);
+                entry.target.animate(
+                    [{ opacity: decorative ? 0.8 : 0.65, transform: decorative ? 'translateY(8px)' : 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }],
+                    { duration: 450, delay: revealDelays.get(entry.target) || 0, fill: 'backwards', easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+                );
+            }
+            revealObserver.unobserve(entry.target);
+        });
+    }, { threshold: 0.1 });
+    landing.value?.querySelectorAll('.landing-section-heading h2, .landing-provider-copy h2, .download-copy h2, .support-copy h2').forEach(element => revealObserver.observe(element));
+    landing.value?.querySelectorAll('.landing-steps').forEach(group => {
+        group.querySelectorAll('.landing-step-number').forEach((element, index) => {
+            revealDelays.set(element, index * 50);
+            revealObserver.observe(element);
+        });
+    });
+    landing.value?.querySelectorAll('.moments-grid').forEach(group => {
+        group.querySelectorAll('.moment figure').forEach((element, index) => {
+            revealDelays.set(element, index * 50);
+            revealObserver.observe(element);
+        });
+    });
+    landing.value?.querySelectorAll('.download-art').forEach(element => {
+        revealDelays.set(element, 0);
+        revealObserver.observe(element);
+    });
+});
+onBeforeUnmount(() => { revealObserver?.disconnect(); sceneObserver?.disconnect(); });
 const steps = [
-    { title: 'Find your fit', text: 'Search a city, use your location, or move the map and choose “Search near map center.”' },
-    { title: 'Weigh your options', text: 'Filter by type and price. Compare up to three listings, keeping an eye on whether rates are per month, day, hour, or job.' },
-    { title: 'Know the details', text: 'Preview a listing first. Sign in for full details, save your favorites, and read or share a review.' },
+    { title: 'Search nearby', text: 'Choose a category and search a city, use your location, or pick a point on the map.' },
+    { title: 'Compare your choices', text: 'Filter by type, price, and distance. Compare up to three listings and check their rate periods.' },
+    { title: 'Connect with a provider', text: 'Preview details and reviews. Sign in to save a listing or send a request for the provider to respond to.' },
 ];
 const questions = [
     { title: 'Can I browse without an account?', text: 'Yes. Search the map, filter listings, and compare prices freely. Open a preview without signing in. Log in or register for full listing details and saved favorites.' },
@@ -31,36 +82,29 @@ const questions = [
 </script>
 
 <template>
-    <div class="home-landing">
-        <HomeBenefits />
-        <section id="discover-aadi" class="landing-section landing-categories" aria-labelledby="discover-title">
-            <div class="landing-section-heading">
-                <div><p class="landing-kicker">The Aadi neighborhood</p><h2 id="discover-title">What are you looking for?</h2></div>
-                <p>One place for spaces, wheels, and skills.</p>
-            </div>
-            <div class="landing-category-grid">
-                <article v-for="category in categories" :key="category.key" class="landing-category">
-                    <img class="landing-category-art" :src="`/images/illustrations/${category.image}.svg`" :alt="category.alt" width="480" height="300" loading="lazy" decoding="async" />
-                    <div class="landing-category-body">
-                        <p class="landing-category-tags">{{ category.tags }}</p>
-                        <h3>{{ category.title }}</h3>
-                        <p class="landing-category-description">{{ category.description }}</p>
-                        <button class="landing-text-link" :disabled="loading" @click="emit('explore', category.key)">{{ category.label }} <span aria-hidden="true">↗</span></button>
-                    </div>
-                </article>
-            </div>
-        </section>
-
+    <div ref="landing" class="home-landing">
         <section id="how-it-works" class="landing-how" aria-labelledby="how-title" tabindex="-1">
             <div class="landing-section">
-                <div class="landing-section-heading"><div><p class="landing-kicker">Less searching. More doing.</p><h2 id="how-title">Find it. Compare it. Take the next step.</h2></div><a href="#explore-map" class="landing-text-link">Back to the map <span aria-hidden="true">↑</span></a></div>
-                <ol class="landing-steps">
-                    <li v-for="(step, index) in steps" :key="step.title"><span class="landing-step-number">0{{ index + 1 }}</span><h3>{{ step.title }}</h3><p>{{ step.text }}</p></li>
-                </ol>
+                <span id="aadi-features"></span>
+                <div class="landing-how-layout">
+                    <div class="landing-how-intro landing-section-heading">
+                        <div>
+                            <h2 id="how-title">How Aadi works.</h2>
+                            <p>Discover spaces, vehicles, and local services in three simple steps.</p>
+                            <a href="#explore-map" class="landing-text-link">Explore the map <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </div>
+                    <ol class="landing-steps">
+                        <li v-for="(step, index) in steps" :key="step.title">
+                            <span class="landing-step-number" aria-hidden="true">0{{ index + 1 }}</span>
+                            <div><h3>{{ step.title }}</h3><p>{{ step.text }}</p></div>
+                        </li>
+                    </ol>
+                </div>
             </div>
         </section>
 
-        <HomeFeatured :items="content.featured || []" />
+        <HomeMoments />
         <HomeCommunity v-if="content.reviews?.length" :reviews="content.reviews" />
         <HomeDownload :downloads="content.downloads || {}" />
 
@@ -74,7 +118,14 @@ const questions = [
                     <p class="landing-provider-note">{{ page.props.auth?.user ? 'Each provider role is reviewed separately.' : 'Log in or register to start your application.' }}</p>
                 </div>
                 <div class="landing-provider-aside">
-                    <img src="/images/illustrations/space-cowork.svg" alt="Illustration of a workspace ready for its next occupant" width="480" height="300" loading="lazy" />
+                    <div ref="sceneContainer" class="landing-provider-scene">
+                        <p class="landing-scene-label">Preview your offering in 3D</p>
+                        <div class="landing-scene-tabs" role="group" aria-label="Choose an offering type">
+                            <button v-for="(scene, key) in scenes" :key="key" type="button" :aria-pressed="activeScene === key" @click="activeScene = key">{{ scene.label }}</button>
+                        </div>
+                        <AadiHeroScene v-if="sceneVisible" :category="activeScene" :fallback-src="`/images/illustrations/${scenes[activeScene].image}.svg`" :label="scenes[activeScene].label" />
+                        <img v-else class="landing-scene-placeholder" :src="`/images/illustrations/${scenes[activeScene].image}.svg`" :alt="`${scenes[activeScene].label} illustration`" width="480" height="300" loading="lazy" />
+                    </div>
                     <p>Built around your offering.</p>
                     <ul><li>One account, multiple provider roles</li><li>Photos, rates, and map locations</li><li>Update your listings as your plans change</li></ul>
                 </div>

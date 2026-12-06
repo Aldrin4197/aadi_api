@@ -16,6 +16,14 @@ class Marketplace
         'haul' => ['multicab', 'van', 'jeepney', 'truck', 'suv', 'motorcycle', 'bicycle'],
         'raketeer' => ['homeCleaning', 'repairService', 'tutoringService', 'eventsStaffing', 'plumbing', 'electrical', 'carpentry', 'cleaning', 'tutoring', 'itSupport', 'moving', 'applianceRepair'],
     ];
+    public const SPACE_RATE_PERIODS = [
+        'day' => 'Daily',
+        'week' => 'Weekly',
+        '2 weeks' => 'Every two weeks',
+        'half month' => 'Twice monthly',
+        'month' => 'Monthly',
+        'year' => 'Yearly',
+    ];
     public function model(string $service): string {
         return match($service) { 'spaces' => Listing::class, 'haul' => VehicleListing::class, 'raketeer' => ServiceListing::class, default => abort(404) };
     }
@@ -51,10 +59,11 @@ class Marketplace
             ->whereRaw("($distance) <= $radius", $bindings)
             ->orderByRaw($distance, $bindings);
     }
-    public function dto(Model $r, string $service, ?User $viewer = null, ?array $badges = null): array {
+    public function dto(Model $r, string $service, ?User $viewer = null, ?array $badges = null, ?bool $bookedNow = null): array {
         $space = $service === 'spaces'; $vehicle = $service === 'haul';
         $owner = $service === 'raketeer' ? $r->provider : $r->owner;
-        $badges ??= $this->listingBadges->forRecords([$r], $service, $viewer)[(string) $r->id];
+        $bookedNow ??= app(ListingAvailability::class)->bookedNow($r, $service);
+        $badges ??= $this->listingBadges->forRecords([$r], $service, $viewer, $bookedNow ? [(string) $r->id => true] : [])[(string) $r->id];
         return [
             'id' => (string) $r->id, 'service' => $service,
             'ownerId' => (string) ($service === 'raketeer' ? $r->provider_id : $r->owner_id),
@@ -68,7 +77,7 @@ class Marketplace
             'title' => $r->title, 'description' => $r->description,
             'type' => $space ? $r->type?->value : ($vehicle ? $r->vehicle_type : $r->service_type),
             'price' => (float) ($space ? $r->price : ($vehicle ? $r->price_per_day : $r->price_amount)),
-            'priceUnit' => $space ? 'month' : ($vehicle ? 'day' : ($r->price_type === 'hourly' ? 'hour' : 'job')),
+            'priceUnit' => $space ? $r->price_unit : ($vehicle ? 'day' : ($r->price_type === 'hourly' ? 'hour' : 'job')),
             'currency' => 'PHP',
             'minimumStayMonths' => $space ? $r->minimum_stay_months : null,
             'contractRules' => $space ? $r->contract_rules : null,
@@ -80,6 +89,8 @@ class Marketplace
             'photos' => ($space ? $r->photos : $r->images) ?? [],
             'status' => $this->listingStatus($r, $service),
             'availabilityPaused' => (bool) $r->availability_paused || ($owner && $owner->isRestricted()),
+            'bookedNow' => $bookedNow,
+            'availableNow' => app(ListingAvailability::class)->availableNow($r, $service, $bookedNow),
             'details' => $vehicle ? array_filter(['brand' => $r->brand, 'model' => $r->model, 'year' => $r->year, 'transmission' => $r->transmission, 'fuel' => $r->fuel_type, 'seats' => $r->seating_capacity], fn ($value) => $value !== null && $value !== '') : (!$space ? array_filter(['category' => $r->service_category, 'response minutes' => $r->response_time_minutes, 'estimated minutes' => $r->estimated_duration_minutes], fn ($value) => $value !== null && $value !== '') : []),
             'comparison' => [
                 'features' => array_values(array_filter(($space ? $r->amenities : ($vehicle ? $r->features : $r->skills_required)) ?? [], 'is_string')),
@@ -96,6 +107,7 @@ class Marketplace
         $query = $this->model($service)::query()->with($service === 'raketeer' ? 'provider' : 'owner')
             ->where('status', $space ? 'active' : 'available');
         if ($space) $query->where('category', 'space_rental');
+        if (!empty($filters['availableNowOnly'])) app(ListingAvailability::class)->onlyAvailable($query, $service);
         if (!empty($filters['q'])) $query->where(function ($q) use ($filters, $service) {
             $term = '%'.$filters['q'].'%';
             $q->where('title', 'like', $term)->orWhere($service === 'spaces' ? 'city' : ($service === 'haul' ? 'location' : 'service_area'), 'like', $term);
@@ -112,8 +124,9 @@ class Marketplace
         if ($this->perks->enabled() && $this->perks->all()['priority_placement']['enabled']) {
             $records = $records->sortByDesc(fn ($r) => (int) (($service === 'raketeer' ? $r->provider : $r->owner)?->hasAadiPlus() ?? false))->values();
         }
-        $badges = $this->listingBadges->forRecords($records, $service, $viewer);
-        return ['data' => $records->map(fn ($r) => $this->dto($r, $service, $viewer, $badges[(string) $r->id]))->values(),
+        $booked = array_flip(app(ListingAvailability::class)->bookedIds($service, $records->pluck('id')->all()));
+        $badges = $this->listingBadges->forRecords($records, $service, $viewer, $booked);
+        return ['data' => $records->map(fn ($r) => $this->dto($r, $service, $viewer, $badges[(string) $r->id], isset($booked[(string) $r->id])))->values(),
             'meta' => ['total' => $page->total(), 'currentPage' => $page->currentPage(), 'lastPage' => $page->lastPage()]];
     }
     public function validated(Request $request, string $service, ?Model $record = null): array {
@@ -131,7 +144,7 @@ class Marketplace
             'details.brand' => ($service === 'haul' ? 'required' : 'nullable').'|string|max:100',
             'details.model' => ($service === 'haul' ? 'required' : 'nullable').'|string|max:100',
             'details.year' => ($service === 'haul' ? 'required' : 'nullable').'|integer|min:1950|max:'.(date('Y')+1),
-            'priceUnit' => ['nullable', Rule::in(['month','day','job','hour'])],
+            'priceUnit' => ['nullable', Rule::in($service === 'spaces' ? array_keys(self::SPACE_RATE_PERIODS) : ['month', 'day', 'job', 'hour'])],
             'minimumStayMonths' => 'nullable|integer|min:1|max:1200',
             'contractRules' => 'nullable|string|max:5000',
             'driverAvailable' => 'sometimes|boolean',
@@ -159,7 +172,7 @@ class Marketplace
         $base = ['title' => $data['title'], 'description' => $data['description'], 'status' => $status];
         $location = $data['location'];
         $fields = match($service) {
-            'spaces' => ['owner_id'=>$owner->id,'owner_name'=>$owner->name,'category'=>'space_rental','type'=>$data['type'],'price'=>$data['price'],'lat'=>$location['lat'],'lng'=>$location['lng'],'address'=>$location['address'],'city'=>$location['city'] ?? null,'photos'=>$data['photos'], ...array_intersect_key($data, array_flip(['minimumStayMonths', 'contractRules']))],
+            'spaces' => ['owner_id'=>$owner->id,'owner_name'=>$owner->name,'category'=>'space_rental','type'=>$data['type'],'price'=>$data['price'],'price_unit'=>$data['priceUnit'] ?? $record?->price_unit ?? 'month','lat'=>$location['lat'],'lng'=>$location['lng'],'address'=>$location['address'],'city'=>$location['city'] ?? null,'photos'=>$data['photos'], ...array_intersect_key($data, array_flip(['minimumStayMonths', 'contractRules']))],
             'haul' => ['owner_id'=>$owner->id,'vehicle_type'=>$data['type'],'price_per_day'=>$data['price'],'location'=>$location['address'],'latitude'=>$location['lat'],'longitude'=>$location['lng'],'images'=>$data['photos'],'brand'=>$data['details']['brand'],'model'=>$data['details']['model'],'year'=>$data['details']['year'], ...(array_key_exists('driverAvailable', $data) ? ['driver_available'=>$data['driverAvailable']] : [])],
             'raketeer' => ['provider_id'=>$owner->id,'service_type'=>$data['type'],'price_amount'=>$data['price'],'price_type'=>($data['priceUnit'] ?? 'job') === 'hour' ? 'hourly' : 'fixed','service_area'=>$location['address'],'latitude'=>$location['lat'],'longitude'=>$location['lng'],'images'=>$data['photos']],
         };

@@ -10,6 +10,7 @@ use App\Models\ListingView;
 use App\Services\Marketplace;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class ListingController extends Controller
 {
@@ -81,6 +82,7 @@ class ListingController extends Controller
             'description' => 'required|string',
             'type' => 'required|string',
             'price' => 'required|numeric|min:0',
+            'priceUnit' => ['sometimes', Rule::in(array_keys(Marketplace::SPACE_RATE_PERIODS))],
             'lat' => 'required|numeric',
             'lng' => 'required|numeric',
             'address' => 'nullable|string',
@@ -100,6 +102,7 @@ class ListingController extends Controller
             'description' => $validated['description'],
             'type' => $validated['type'],
             'price' => $validated['price'],
+            'price_unit' => $validated['priceUnit'] ?? 'month',
             'currency' => '₱',
             'lat' => $validated['lat'],
             'lng' => $validated['lng'],
@@ -127,6 +130,7 @@ class ListingController extends Controller
             'description' => 'sometimes|string',
             'type' => 'sometimes|string',
             'price' => 'sometimes|numeric|min:0',
+            'priceUnit' => ['sometimes', Rule::in(array_keys(Marketplace::SPACE_RATE_PERIODS))],
             'lat' => 'sometimes|numeric',
             'lng' => 'sometimes|numeric',
             'address' => 'nullable|string',
@@ -136,6 +140,10 @@ class ListingController extends Controller
             'status' => 'sometimes|string',
         ]);
 
+        if (array_key_exists('priceUnit', $validated)) {
+            $validated['price_unit'] = $validated['priceUnit'];
+            unset($validated['priceUnit']);
+        }
         $listing->update($validated);
 
         return new ListingResource($listing->fresh());

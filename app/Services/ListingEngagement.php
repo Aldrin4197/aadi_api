@@ -2,9 +2,29 @@
 namespace App\Services;
 use App\Models\ListingView;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class ListingEngagement {
+    public function withAnalytics(Collection $listings): Collection {
+        foreach (array_keys(Marketplace::TYPES) as $service) {
+            $ids = $listings->where('service', $service)->pluck('id')->all();
+            if (!$ids) continue;
+            $views = DB::table($service === 'spaces' ? 'listing_views' : 'marketplace_listing_views')
+                ->whereIn('listing_id', $ids)->where('viewed_at', '>=', now()->subDays(7))
+                ->when($service !== 'spaces', fn ($query) => $query->where('service', $service))
+                ->selectRaw('listing_id, count(*) as total')->groupBy('listing_id')->pluck('total', 'listing_id');
+            $saves = DB::table($service === 'spaces' ? 'favorites' : 'marketplace_saves')
+                ->whereIn('listing_id', $ids)
+                ->when($service !== 'spaces', fn ($query) => $query->where('service', $service))
+                ->selectRaw('listing_id, count(*) as total')->groupBy('listing_id')->pluck('total', 'listing_id');
+            $listings = $listings->map(function ($item) use ($service, $views, $saves) {
+                if ($item['service'] === $service) $item['analytics'] = ['views7Days' => (int) ($views[$item['id']] ?? 0), 'currentSaves' => (int) ($saves[$item['id']] ?? 0)];
+                return $item;
+            });
+        }
+        return $listings;
+    }
     /** Counts one view per visitor per listing every 30 minutes, ignoring the owner and admins. */
     public function recordView(string $listingId, ?User $viewer, ?string $ip, string $ownerId): void {
         if ($viewer && ($viewer->is_admin || (string) $viewer->id === $ownerId)) return;

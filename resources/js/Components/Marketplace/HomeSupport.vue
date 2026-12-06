@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue';
-import { useForm, usePage } from '@inertiajs/vue3';
+import { Link, useForm, usePage } from '@inertiajs/vue3';
 
 const page = usePage();
 const user = computed(() => page.props.auth?.user);
@@ -45,6 +45,7 @@ function another() { done.value = false; reference.value = ''; }
                 <li>Reporting a listing or user? Choose that topic and we prioritise it.</li>
                 <li>Please never send passwords or card numbers.</li>
             </ul>
+            <p class="feedback-invitation">Want to rate your experience with Aadi? <Link href="/app-feedback">Sign in and share app feedback ↗</Link></p>
         </div>
 
         <div class="support-card">
@@ -88,6 +89,8 @@ function another() { done.value = false; reference.value = ''; }
 .support-copy ul { list-style:none; margin:0; padding:0; display:grid; gap:10px; font-size:14px; color:#586e6c; }
 .support-copy li { display:flex; gap:10px; }
 .support-copy li::before { content:''; width:6px; height:6px; border-radius:50%; background:#1fa6a0; margin-top:9px; flex:none; }
+.support-copy .feedback-invitation { margin:24px 0 0; font-size:14px; }
+.feedback-invitation a { color:#12675f; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
 .support-card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:28px; box-shadow:0 8px 28px #0b3a380d; }
 form { display:grid; gap:16px; }
 .row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }

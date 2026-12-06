@@ -1,7 +1,7 @@
 <script setup>
 import ListingPreviewLink from '@/Components/Marketplace/ListingPreviewLink.vue';
 import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, router, usePage } from '@inertiajs/vue3';
 import { storeToRefs } from 'pinia';
 import { useExploreStore } from '@/stores/explore.mjs';
 import Layout from '@/Layouts/MarketplaceLayout.vue';
@@ -34,14 +34,6 @@ async function collapseSearch() { expanded.value=false; filtersOpen.value=false;
 const isHome = computed(() => page.url.split(/[?#]/)[0] === '/');
 function scrollToMap() {
   document.getElementById('explore-map')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-}
-function exploreCategory(value) {
-  form.value.service = value;
-  form.value.type = '';
-  search(1, () => {
-    scrollToMap();
-    compactTrigger.value?.focus({ preventScroll: true });
-  });
 }
 function heroSearch({ service: value, city }) {
   form.value.service = value;
@@ -95,7 +87,7 @@ function clear(){form.value={service:form.value.service,locationName:'',q:'',typ
 <div class="explorer-heading"><component :is="isHome ? 'h2' : 'h1'" class="explorer-title">Find your nearby.</component><span>{{ headings[form.service][1] }}</span></div>
 <div class="service-tabs" aria-label="Service"><button v-for="(label,key) in {spaces:'Spaces',haul:'Vehicles',raketeer:'Rakets'}" :key="key" :aria-pressed="form.service===key" :class="{active:form.service===key}" :disabled="loading" @click="service(key)"><SearchIcon :name="key"/>{{ label }}</button></div>
 <form @submit.prevent="search()"><div class="explorer-search"><label><span class="sr-only">Search listings</span><input id="explorer-query" enterkeyhint="search" v-model="form.q" placeholder="Search rooms, vehicles, or services" maxlength="150" /></label><CityPicker :selected="filters.locationName" :disabled="loading" @select="chooseCity" @clear="clearLocation" /><button class="button primary" :disabled="loading"><SearchIcon name="search"/>{{ loading?'Searching…':'Search' }}</button><button type="button" class="button" :aria-expanded="filtersOpen" aria-controls="explorer-filters" @click="filtersOpen=!filtersOpen"><SearchIcon name="filters"/>Filters</button></div>
-<div v-show="filtersOpen" id="explorer-filters" class="explorer-filters"><label>Type<select v-model="form.type"><option value="">All types</option><option v-for="type in types[form.service]" :key="type" :value="type">{{ type.replace(/([A-Z])/g,' $1') }}</option></select></label><label>Minimum rate ₱<input v-model="form.minPrice" type="number" min="0" placeholder="Any" /></label><label>Maximum rate ₱<input v-model="form.maxPrice" type="number" :min="form.minPrice||0" placeholder="Any" /></label><label>Search radius<select v-model="form.radiusKm"><option v-for="km in [2,5,10,25,50,100,200]" :key="km" :value="km">{{ km }} km</option></select></label><p>Radius applies around your location or the map search center. Rates are per month, day, hour, or job.</p><button class="button primary" :disabled="loading">Apply filters</button><button type="button" class="text-button" @click="clear">Reset</button></div></form>
+<div v-show="filtersOpen" id="explorer-filters" class="explorer-filters"><label>Type<select v-model="form.type"><option value="">All types</option><option v-for="type in types[form.service]" :key="type" :value="type">{{ type.replace(/([A-Z])/g,' $1') }}</option></select></label><label>Minimum rate ₱<input v-model="form.minPrice" type="number" min="0" placeholder="Any" /></label><label>Maximum rate ₱<input v-model="form.maxPrice" type="number" :min="form.minPrice||0" placeholder="Any" /></label><label>Search radius<select v-model="form.radiusKm"><option v-for="km in [2,5,10,25,50,100,200]" :key="km" :value="km">{{ km }} km</option></select></label><p>Radius applies around your location or the map search center. Rate filters compare listed amounts, which may have different periods.</p><button class="button primary" :disabled="loading">Apply filters</button><button type="button" class="text-button" @click="clear">Reset</button></div></form>
 <div class="explorer-tools"><button class="text-button" :disabled="locating||loading" @click="locate"><SearchIcon name="location"/>{{ locating?'Finding you…':'Use my location' }}</button><button class="text-button" @click="clear" :disabled="loading"><SearchIcon name="reset"/>Clear search</button><button class="text-button" :aria-expanded="cardsOpen" aria-controls="map-results" @click="cardsOpen=!cardsOpen"><SearchIcon name="list"/>{{ cardsOpen?'Hide listings':'Show listings' }}</button></div>
 </div>
 <p v-if="expanded && filters.lat!=null" class="explorer-area" role="status">Within {{ filters.radiusKm || 10 }} km of {{ filters.locationName || 'map search center' }}</p>
@@ -107,7 +99,7 @@ function clear(){form.value={service:form.value.service,locationName:'',q:'',typ
 <div v-if="!results.data.length" class="map-empty"><h2>No matches nearby yet</h2><p>{{ filters.locationName ? 'No listings match your filters near '+filters.locationName+'. Try a wider radius or fewer filters.' : 'Try another city or fewer filters.' }}</p><button class="button" @click="clear">Reset search</button></div>
 <ListingCarousel v-else :selected-id="selected" :reset-key="results.data.map(item=>item.service+item.id).join(',')" :visible="cardsOpen" @mode-change="listingMode=$event"><article v-for="item in results.data" :key="item.id" :id="'map-card-'+item.id" class="map-listing" :class="{selected:selected===item.id}">
 <button class="map-listing-photo" :aria-label="'Locate '+item.title+' on map'" :disabled="item.location.lat==null||item.location.lng==null" @click="locateListing(item.id)"><ListingImage :src="item.photos[0]" :alt="item.title" :service="item.service" :type="item.type" /></button>
-<div class="map-listing-body"><p v-if="listingMode==='single'" class="listing-kind">{{ serviceLabels[item.service] }}<span v-if="item.type"> · {{ item.type.replace(/([A-Z])/g,' $1') }}</span></p><h2><ListingPreviewLink :item="item">{{ item.title }}</ListingPreviewLink></h2><ListingBadges :badges="item.badges"/><p>{{ item.location.city||item.location.address||'Location not provided' }}<span v-if="distanceLabel(item)"> · {{ distanceLabel(item) }}</span></p><p v-if="item.location.lat==null||item.location.lng==null">Map location unavailable for directions.</p><p v-if="item.availabilityPaused" class="listing-unavailable">{{ item.service === 'spaces' ? 'Occupied / unavailable' : 'Currently unavailable' }}</p><strong class="map-rate">{{ formatPrice(item.price) }} <small>/ {{ item.priceUnit }}</small></strong><div class="map-card-actions"><button class="text-button" :disabled="item.location.lat==null||item.location.lng==null" @click="locateListing(item.id)">On map</button><button class="text-button" :disabled="item.location.lat==null||item.location.lng==null" @click="openDirections(item)">Directions</button><label class="compare-checkbox" :title="!isCompared(item) && comparisons.length>=3 ? 'Remove a selected listing to choose another (maximum 3).' : 'Select for comparison'"><input type="checkbox" :checked="isCompared(item)" :disabled="!isCompared(item) && comparisons.length>=3" :aria-label="'Select '+item.title+' for comparison'" @change="toggleCompare(item)" /><span>{{ isCompared(item) ? 'Selected' : 'Select' }}</span></label><ListingViewButton :item="item"/></div></div></article></ListingCarousel>
+<div class="map-listing-body"><p v-if="listingMode==='single'" class="listing-kind"><SearchIcon :name="item.service" :title="serviceLabels[item.service]"/>{{ serviceLabels[item.service] }}<span v-if="item.type"> · {{ item.type.replace(/([A-Z])/g,' $1') }}</span></p><h2><ListingPreviewLink :item="item">{{ item.title }}</ListingPreviewLink></h2><ListingBadges :badges="item.badges"/><p>{{ item.location.city||item.location.address||'Location not provided' }}<span v-if="distanceLabel(item)"> · {{ distanceLabel(item) }}</span></p><p v-if="item.location.lat==null||item.location.lng==null">Map location unavailable for directions.</p><p v-if="!item.availableNow" class="listing-unavailable">{{ item.bookedNow ? 'Booked today' : item.service === 'spaces' && item.availabilityPaused ? 'Occupied / unavailable' : 'Currently unavailable' }}</p><strong class="map-rate">{{ formatPrice(item.price) }} <small>/ {{ item.priceUnit }}</small></strong><div class="map-card-actions"><button class="text-button" :disabled="item.location.lat==null||item.location.lng==null" title="Show on map" :aria-label="`Show ${item.title} on map`" @click="locateListing(item.id)"><SearchIcon name="pin"/></button><button class="text-button" :disabled="item.location.lat==null||item.location.lng==null" title="Directions" :aria-label="`Directions to ${item.title}`" @click="openDirections(item)"><SearchIcon name="directions"/></button><label class="compare-checkbox" :title="!isCompared(item) && comparisons.length>=3 ? 'Remove a selected listing to choose another (maximum 3).' : 'Select for comparison'"><input type="checkbox" :checked="isCompared(item)" :disabled="!isCompared(item) && comparisons.length>=3" :aria-label="'Select '+item.title+' for comparison'" @change="toggleCompare(item)" /><span class="sr-only">{{ isCompared(item) ? 'Selected' : 'Select' }}</span></label><ListingViewButton :item="item"/></div></div></article></ListingCarousel>
 </section>
 <div v-if="comparisons.length" class="map-compare-bar" aria-label="Selected listings for comparison">
   <div class="compare-thumbnails" aria-hidden="true"><ListingImage v-for="item in comparisons" :key="compareKey(item)" :src="item.photos?.[0]" alt="" :service="item.service" :type="item.type" /></div>
@@ -118,16 +110,9 @@ function clear(){form.value={service:form.value.service,locationName:'',q:'',typ
 <CompareListings ref="compareDialog" :items="comparisons" :distance-label="distanceLabel" @remove="toggleCompare" />
 </section>
 <template v-if="isHome">
-  <div class="explorer-scroll-cue"><a href="#featured-listings">Find more than a listing <span aria-hidden="true">↓</span></a><p>Scroll to discover Aadi. Use the map’s + / − buttons to zoom.</p></div>
-  <HomeLanding :content="landing" :loading="loading" @explore="exploreCategory" />
+  <HomeLanding :content="landing" />
 </template>
 </main>
-<template v-if="isHome" #footer>
-  <footer class="landing-footer">
-    <div><Link href="/" aria-label="Aadi home"><img src="/images/logos/Aadi_Color.png" alt="Aadi" width="92" height="42" loading="lazy" /></Link><p>Good things. Nearby.</p></div>
-    <nav aria-label="Footer navigation"><a href="#explore-map">Explore the map</a><a href="#featured-listings">Featured finds</a><a v-if="landing?.reviews?.length" href="#community-reviews">Reviews</a><a href="#download-aadi">Get the app</a><a href="#support">Support</a><Link href="/become-provider">Become a provider</Link><Link v-if="!page.props.auth?.user" href="/register">Create an account</Link><Link v-else href="/profile">Your account</Link><Link href="/privacy-policy">Privacy Policy</Link><Link href="/terms-of-service">Terms of Service</Link><Link href="/data-deletion">Data Deletion</Link></nav>
-  </footer>
-</template>
 </Layout></template>
 
 <style scoped>

@@ -5,7 +5,8 @@ import UserAvatar from './UserAvatar.vue';
 import { accountLinks } from './accountLinks.mjs';
 const page = usePage();
 const user = computed(() => page.props.auth?.user);
-const links = computed(() => accountLinks({ isProvider: page.props.auth?.isProvider }));
+const links = computed(() => accountLinks({ isProvider: page.props.auth?.isProvider })
+  .filter(link => ['/profile', '/settings', page.props.auth?.isProvider ? '/dashboard' : '/become-provider'].includes(link.href)));
 const details = ref(null);
 function close() { if (details.value) details.value.open = false; }
 function outside(event) { if (!details.value?.contains(event.target)) close(); }

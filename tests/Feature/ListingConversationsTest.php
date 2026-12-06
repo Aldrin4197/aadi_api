@@ -53,7 +53,7 @@ class ListingConversationsTest extends TestCase
                 ->component('Account/Messages')->where('conversations.data.0.latestBody', 'Yes, it is.'));
             $this->assertDatabaseHas('notifications', [
                 'notifiable_id' => $customer->id,
-                'data' => json_encode(['kind' => 'message', 'title' => 'New listing message', 'text' => $provider->name.' sent a message about A local listing.', 'href' => "/messages/{$conversation->id}", 'tone' => 'info']),
+                'data' => json_encode(['kind' => 'message', 'title' => 'New listing message', 'text' => $provider->name.' sent a message about A local listing.', 'href' => "/messages/{$conversation->id}", 'tone' => 'info', 'service' => $service]),
             ]);
         }
         $this->assertDatabaseCount('listing_conversations', 6);

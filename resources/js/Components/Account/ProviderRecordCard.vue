@@ -2,13 +2,13 @@
 import { computed, ref, watch } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 
-const props = defineProps({ item: { type: Object, required: true } });
+const props = defineProps({ item: { type: Object, required: true }, properties: { type: Array, required: true }, rentalPeriods: { type: Object, required: true } });
 const open = ref(false);
 const converting = ref(false);
 const checkedPeriod = ref('');
-const edit = useForm({ status: props.item.status, amount: props.item.agreedCents === null ? '' : (props.item.agreedCents / 100).toFixed(2), ...(props.item.kind === 'tenancy' ? { start: props.item.start, end: props.item.end || '' } : {}) });
+const edit = useForm({ status: props.item.status, amount: props.item.agreedCents === null ? '' : (props.item.agreedCents / 100).toFixed(2), ...(props.item.kind === 'tenancy' ? { start: props.item.start, end: props.item.end || '', rentPeriod: props.item.rentPeriod || '' } : {}) });
 const payment = useForm({ amount: '', paid_on: '', period: '', note: '' });
-const conversion = useForm({ start: '', end: '', amount: '' });
+const conversion = useForm({ start: '', end: '', amount: '', rentPeriod: '' });
 const voidForm = useForm({});
 const activePayments = computed(() => props.item.payments.filter(entry => !entry.voided));
 const paid = computed(() => activePayments.value.reduce((sum, entry) => sum + entry.amountCents, 0));
@@ -23,11 +23,17 @@ const errors = form => Object.values(form.errors);
 watch(() => props.item, item => {
     edit.status = item.status;
     edit.amount = item.agreedCents === null ? '' : (item.agreedCents / 100).toFixed(2);
-    if (item.kind === 'tenancy') { edit.start = item.start; edit.end = item.end || ''; }
+    if (item.kind === 'tenancy') { edit.start = item.start; edit.end = item.end || ''; edit.rentPeriod = item.rentPeriod || ''; }
 });
 function save() { edit.patch(`/provider/records/${props.item.id}`, { preserveScroll: true }); }
 function addPayment() { payment.post(`/provider/records/${props.item.id}/payments`, { preserveScroll: true, onSuccess: () => payment.reset() }); }
 function convert() { conversion.post(`/provider/records/${props.item.id}/tenancy`, { preserveScroll: true, onSuccess: () => { conversion.reset(); converting.value = false; } }); }
+function startConversion() {
+    const property = props.properties.find(item => item.id === props.item.listingId);
+    conversion.amount = property?.price ?? '';
+    conversion.rentPeriod = property?.price_unit ?? '';
+    converting.value = true;
+}
 function voidPayment(entry) {
     if (window.confirm('Void this payment entry? It will remain in the history.')) {
         voidForm.patch(`/provider/records/${props.item.id}/payments/${entry.id}/void`, { preserveScroll: true });
@@ -46,6 +52,7 @@ function voidPayment(entry) {
             <form class="record-form" @submit.prevent="save">
                 <label>Status<select v-model="edit.status" :disabled="item.status === 'cancelled'"><option value="scheduled">Scheduled</option><option value="active">Active</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label>
                 <label v-if="item.kind !== 'viewing'">Agreed amount {{ item.kind === 'tenancy' ? 'per period' : '' }} (PHP)<input v-model="edit.amount" type="number" min="0" max="99999999.99" step="0.01" placeholder="Not set"></label>
+                <label v-if="item.kind === 'tenancy'">Rent period<select v-model="edit.rentPeriod"><option value="">Unspecified</option><option v-for="(periodLabel, value) in rentalPeriods" :key="value" :value="value">{{ periodLabel }}</option></select></label>
                 <label v-if="item.kind === 'tenancy'">Start date<input v-model="edit.start" type="date" required></label>
                 <label v-if="item.kind === 'tenancy'">End date (optional)<input v-model="edit.end" type="date" :min="edit.start"></label>
                 <button class="button" :disabled="edit.processing">Save record</button>
@@ -53,11 +60,14 @@ function voidPayment(entry) {
             </form>
             <p v-if="item.kind !== 'tenancy'">To cancel an accepted request, use <Link href="/requests">Requests</Link>.</p>
             <template v-if="item.kind === 'viewing' && !item.converted && item.status !== 'cancelled'">
-                <button v-if="!converting" class="button" type="button" @click="converting = true">Record tenancy</button>
+                <button v-if="!converting" class="button" type="button" @click="startConversion">Record tenancy</button>
                 <form v-else class="record-form" @submit.prevent="convert">
                     <label>Start date<input v-model="conversion.start" type="date" required></label>
                     <label>End date (optional)<input v-model="conversion.end" type="date" :min="conversion.start"></label>
                     <label>Rent per period (PHP)<input v-model="conversion.amount" type="number" min="0" max="99999999.99" step="0.01"></label>
+                    <label>Rent period<select v-model="conversion.rentPeriod" required><option value="">Select period</option><option v-for="(periodLabel, value) in rentalPeriods" :key="value" :value="value">{{ periodLabel }}</option></select></label>
+                    <p v-if="!properties.some(property => property.id === item.listingId)">The listing is unavailable. Enter the agreed rent and period manually.</p>
+                    <p v-else>Listed rent and period are prefilled. You can change them to match the agreement.</p>
                     <button class="button primary" :disabled="conversion.processing">Save tenancy</button>
                     <button class="button" type="button" @click="converting = false">Cancel</button>
                     <p v-for="error in errors(conversion)" :key="error" class="error" role="alert">{{ error }}</p>
@@ -72,14 +82,14 @@ function voidPayment(entry) {
                 </template>
                 <template v-else>
                     <p>Total recorded: <strong>{{ money(paid) }}</strong>. Use the same period label for partial payments. Each period is compared with the current rent amount, including past periods.</p>
-                    <label class="period-check">Check a period<input v-model="checkedPeriod" maxlength="60" placeholder="e.g. 2026-11"></label>
+                    <label class="period-check">Check a period<input v-model="checkedPeriod" maxlength="60" placeholder="e.g. 1–14 Nov 2026"></label>
                     <p v-if="checkedPeriod.trim()">{{ checkedPeriod.trim() }}: {{ money(checkedPaid) }} recorded · {{ item.agreedCents === null ? 'Agreed amount not set' : item.agreedCents === 0 ? 'No payment required' : checkedPaid >= item.agreedCents ? 'Paid' : checkedPaid > 0 ? `Partially paid · Remaining: ${money(item.agreedCents - checkedPaid)}` : 'Not marked paid' }}</p>
                     <ul v-if="periods.length"><li v-for="[period, amount] in periods" :key="period">{{ period }}: {{ money(amount) }}<template v-if="item.agreedCents !== null"> · {{ item.agreedCents === 0 ? 'No payment required' : amount >= item.agreedCents ? 'Paid' : `Partially paid · Remaining: ${money(item.agreedCents - amount)}` }}</template></li></ul>
                 </template>
                 <form class="record-form" @submit.prevent="addPayment">
                     <label>Amount (PHP)<input v-model="payment.amount" type="number" min="0.01" max="99999999.99" step="0.01" required></label>
                     <label>Payment date<input v-model="payment.paid_on" type="date" required></label>
-                    <label v-if="item.kind === 'tenancy'">Period<input v-model="payment.period" maxlength="60" placeholder="e.g. 2026-11" required></label>
+                    <label v-if="item.kind === 'tenancy'">Period<input v-model="payment.period" maxlength="60" placeholder="e.g. 1–14 Nov 2026" required></label>
                     <label>Note (optional)<input v-model="payment.note" maxlength="500"></label>
                     <button class="button primary" :disabled="payment.processing">Record payment</button>
                     <p v-for="error in errors(payment)" :key="error" class="error" role="alert">{{ error }}</p>

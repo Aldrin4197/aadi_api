@@ -19,7 +19,8 @@ class ListingEngagementController extends Controller {
         return response()->json($this->engagement->summary($service, $id, $r->user()?->id))->header('Cache-Control', 'private, no-store');
     }
     public function save(Request $r, string $service, string $id) {
-        $this->active($service, $id);
+        $item = $this->active($service, $id);
+        abort_if($item['ownerId'] === (string) $r->user()->id, 403, 'You cannot save your own listing.');
         $key = ['user_id'=>$r->user()->id, 'listing_id'=>$id];
         if ($service !== 'spaces') $key['service'] = $service;
         $table = $service === 'spaces' ? 'favorites' : 'marketplace_saves';
@@ -64,19 +65,21 @@ class ListingEngagementController extends Controller {
             ->orderByDesc('created_at')->paginate(18)->withQueryString();
         $recordsByService = [];
         $badgesByService = [];
+        $bookedByService = [];
         foreach (array_keys(Marketplace::TYPES) as $service) {
             $ids = $rows->getCollection()->where('service', $service)->pluck('listing_id');
             if ($ids->isEmpty()) continue;
             $records = $this->market->model($service)::with($service === 'raketeer' ? 'provider' : 'owner')
                 ->whereIn('id', $ids)->get()->keyBy(fn ($record) => (string) $record->id);
             $recordsByService[$service] = $records;
+            $bookedByService[$service] = array_flip(app(\App\Services\ListingAvailability::class)->bookedIds($service, $ids->all()));
             $badgesByService[$service] = app(\App\Services\ListingBadgeService::class)
-                ->forRecords($records, $service, $r->user());
+                ->forRecords($records, $service, $r->user(), $bookedByService[$service]);
         }
-        $rows->through(function ($row) use ($recordsByService, $badgesByService, $r) {
+        $rows->through(function ($row) use ($recordsByService, $badgesByService, $bookedByService, $r) {
             $record = ($recordsByService[$row->service] ?? collect())->get((string) $row->listing_id);
             $badges = $badgesByService[$row->service][(string) ($record?->id ?? '')] ?? [];
-            $item = $record ? $this->market->dto($record, $row->service, $r->user(), $badges) : null;
+            $item = $record ? $this->market->dto($record, $row->service, $r->user(), $badges, isset($bookedByService[$row->service][(string) $record->id])) : null;
             return $item && $item['status'] === 'active' ? $item : ['id'=>$row->listing_id, 'service'=>$row->service, 'unavailable'=>true];
         });
         return $r->is('api/*') ? response()->json($rows)->header('Cache-Control','private, no-store')

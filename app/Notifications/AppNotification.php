@@ -17,6 +17,8 @@ class AppNotification extends Notification
         public string $text = '',
         public ?string $href = null,
         public string $tone = 'info',
+        public bool $activityEmail = true,
+        public ?string $service = null,
     ) {}
 
     public function via(object $notifiable): array
@@ -26,7 +28,7 @@ class AppNotification extends Notification
 
     public function toArray(object $notifiable): array
     {
-        return ['kind' => $this->kind, 'title' => $this->title, 'text' => $this->text, 'href' => $this->href, 'tone' => $this->tone];
+        return ['kind' => $this->kind, 'title' => $this->title, 'text' => $this->text, 'href' => $this->href, 'tone' => $this->tone, 'service' => $this->service];
     }
 
     public function afterSending(object $notifiable, string $channel, mixed $response): void
@@ -34,7 +36,7 @@ class AppNotification extends Notification
         if ($channel === 'database' && $notifiable instanceof User) {
             app(RealtimePublisher::class)->publish((string) $notifiable->id, $this->kind === 'message' ? 'message' : 'notification');
 
-            if (config('mail.activity_notifications')) {
+            if ($this->activityEmail && config('mail.activity_notifications')) {
                 DB::afterCommit(function () use ($notifiable) {
                     try {
                         $notifiable->notify(new ActivityEmail);

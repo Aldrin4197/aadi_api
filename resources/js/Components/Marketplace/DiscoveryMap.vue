@@ -3,7 +3,7 @@ import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue';
 import L from 'leaflet';
 import { markerPath } from './mapMarkers.mjs';
 import 'leaflet/dist/leaflet.css';
-const props = defineProps({ listings: { type: Array, default: () => [] }, center: { type: Array, default: () => [12.0, 124.75] }, selected: String, pick: Boolean, pickOrigin: Boolean, route: Object, origin: Object, searchable: { type: Boolean, default: true }, fitListings: Boolean, immersive: Boolean, preview: { type: Boolean, default: true }, scrollWheelZoom: { type: Boolean, default: true } });
+const props = defineProps({ listings: { type: Array, default: () => [] }, center: { type: Array, default: () => [12.0, 124.75] }, selected: String, pick: Boolean, pickOrigin: Boolean, route: Object, origin: Object, searchable: { type: Boolean, default: true }, fitListings: Boolean, immersive: Boolean, preview: { type: Boolean, default: true }, scrollWheelZoom: { type: Boolean, default: true }, ariaLabel: { type: String, default: 'Nearby listings map' } });
 const selectedListing = computed(() => props.listings.find(item => item.id === props.selected));
 const emit = defineEmits(['select','search','pick','pick-origin']);
 const el = ref(null); const tileError = ref(false); let map, markers, centerMarker, resize, routeLayer, originMarker;
@@ -41,8 +41,10 @@ function draw() {
     const glyph=document.createElementNS('http://www.w3.org/2000/svg','svg');
     glyph.setAttribute('viewBox','0 0 24 24');glyph.setAttribute('aria-hidden','true');
     const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',markerPath(item));glyph.append(path);
-    const icon=L.divIcon({html:glyph,className:'aadi-category-pin',iconSize:[44,44],iconAnchor:[22,22]});
-    const title=`${item.title}, ₱${money(item.price)} per ${item.priceUnit}`;
+    const unavailable = item.availableNow === false;
+    const icon=L.divIcon({html:glyph,className:`aadi-category-pin${unavailable ? ' is-unavailable' : ''}`,iconSize:[44,44],iconAnchor:[22,22]});
+    const availability = unavailable ? (item.bookedNow ? 'Booked today' : item.service === 'spaces' && item.availabilityPaused ? 'Occupied or unavailable' : 'Currently unavailable') : item.availableNow === true ? 'Available now' : null;
+    const title=`${item.title}, ₱${money(item.price)} per ${item.priceUnit}${availability ? `, ${availability}` : ''}`;
     const marker=L.marker([item.location.lat,item.location.lng],{icon,title,alt:title,keyboard:true}).on('click',()=>emit('select',item.id)).addTo(markers);
     marker.getElement()?.setAttribute('aria-label',title);
     marker.getElement()?.addEventListener('keydown',event=>{if(event.key===' '){event.preventDefault();emit('select',item.id);}});
@@ -119,7 +121,7 @@ watch(()=>props.selected,id=>{if(!props.immersive||!map)return;const item=props.
 onBeforeUnmount(()=>{resize?.disconnect();map?.remove();});
 function search(){const c=map.getCenter();emit('search',[c.lat,c.lng]);}
 </script>
-<template><div class="map-wrap aadi-map"><div ref="el" class="discovery-map" aria-label="Nearby listings map" />
+<template><div class="map-wrap aadi-map"><div ref="el" class="discovery-map" :aria-label="ariaLabel" />
 <button type="button" class="map-reset" aria-label="Reset map view" title="Reset map view" @click="resetView"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></button>
 <button v-if="!pick && searchable" class="button map-search" @click="search">Search near map center</button>
 <a v-if="preview && selectedListing && !pick" :href="`/offers/${selectedListing.service}/${selectedListing.id}`" class="map-selection"><strong>{{ selectedListing.title }}</strong><span>View listing →</span></a>
@@ -148,6 +150,9 @@ function search(){const c=map.getCenter();emit('search',[c.lat,c.lng]);}
 .aadi-map .aadi-category-pin{display:grid;place-items:center;background:#fff;color:#137671;border:2px solid #137671;border-radius:50%;box-shadow:0 2px 6px #0003;cursor:pointer;transition:background .15s ease,color .15s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .aadi-category-pin svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:width .15s ease,height .15s ease}
 .aadi-map .aadi-category-pin.selected{background:#137671;color:white;box-shadow:0 0 0 4px #f6ca52,0 3px 9px #0004}
+.aadi-map .aadi-category-pin.is-unavailable { background:#eee; border-color:#6f6561; color:#655a56; }
+.aadi-map .aadi-category-pin.is-unavailable::after { content:'×'; position:absolute; right:-3px; bottom:-3px; display:grid; place-items:center; width:17px; height:17px; border:2px solid white; border-radius:50%; background:#775a50; color:white; font-size:14px; font-weight:700; line-height:1; }
+.aadi-map .aadi-category-pin.is-unavailable.selected { box-shadow:0 0 0 4px #f6ca52,0 3px 9px #0004; }
 .aadi-category-pin.selected svg{width:24px;height:24px}.aadi-category-pin:focus-visible{outline:3px solid #f59e42;outline-offset:5px}
 .aadi-map .directions-origin { display:grid; place-items:center; }
 .aadi-map .directions-location span { width:18px; height:18px; border:3px solid white; border-radius:50%; background:#1676d2; box-shadow:0 0 0 5px #1676d233,0 2px 6px #0005; }

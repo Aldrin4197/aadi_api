@@ -9,8 +9,36 @@ import { Head, Link } from '@inertiajs/vue3';
 import Layout from '@/Layouts/MarketplaceLayout.vue';
 import UserAvatar from '@/Components/Account/UserAvatar.vue';
 import ListingImage from '@/Components/Marketplace/ListingImage.vue';
+import ProfileFeed from '@/Components/Marketplace/ProfileFeed.vue';
+import AvatarEditor from '@/Components/Account/AvatarEditor.vue';
+import UpdateProfileInformationForm from '@/Pages/Profile/Partials/UpdateProfileInformationForm.vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 
-defineProps({ provider: Object, counts: Object, service: String, results: Object, profileLikes: Object });
+const props = defineProps({ provider: Object, counts: Object, service: String, results: Object, profileLikes: Object, profile: Object, profileIncomplete: Boolean, mustVerifyEmail: Boolean, status: String, trustScore: Number, posts: Object, legacyPortfolioCount: Number });
+const page = usePage();
+const isOwner = computed(() => page.props.auth?.user?.id === props.provider.id);
+const profilePath = computed(() => page.url.split(/[?#]/)[0] === '/profile' ? '/profile' : `/providers/${props.provider.id}`);
+const menu = ref(null);
+const editDialog = ref(null);
+const photoDialog = ref(null);
+
+function openDialog(dialog) {
+    if (menu.value) menu.value.open = false;
+    dialog?.showModal();
+}
+function closeDialog(dialog) {
+    dialog?.close();
+    menu.value?.querySelector('summary')?.focus();
+}
+function closeMenuOutside(event) {
+    if (menu.value && !menu.value.contains(event.target)) menu.value.open = false;
+}
+onMounted(() => {
+    document.addEventListener('pointerdown', closeMenuOutside);
+    if (isOwner.value && props.profileIncomplete) editDialog.value?.showModal();
+});
+onBeforeUnmount(() => document.removeEventListener('pointerdown', closeMenuOutside));
 
 const labels = { spaces: 'Properties', haul: 'Vehicles', raketeer: 'Rakets' };
 const money = item => new Intl.NumberFormat('en-PH', {
@@ -24,12 +52,15 @@ const money = item => new Intl.NumberFormat('en-PH', {
         <Head :title="`${provider.name} - Profile`" />
         <main class="content provider-profile">
             <Link href="/explore" class="profile-back">← Explore listings</Link>
+            <div v-if="isOwner && profileIncomplete" class="profile-notice" role="status">
+                <span>Complete your birthdate, sex assigned at birth, city and full address to use account features. Your city may be public; the other details are private.</span>
+                <button type="button" @click="openDialog(editDialog)">Complete profile</button>
+            </div>
 
             <section class="provider-overview" aria-labelledby="provider-name">
                 <header class="provider-header">
                     <UserAvatar :user="provider" />
                     <div class="provider-identity">
-                        <p class="eyebrow">PUBLIC PROFILE</p>
                         <h1 id="provider-name">{{ provider.name }}</h1>
                         <p class="provider-meta">
                             {{ provider.city || 'Aadi community' }}
@@ -43,10 +74,38 @@ const money = item => new Intl.NumberFormat('en-PH', {
                     </div>
                 </header>
 
-                <ProfileLikes :user-id="provider.id" :likes="profileLikes">
-                    <ReportAccount :user-id="provider.id" :name="provider.name" show-guest profile-action />
-                </ProfileLikes>
+                <div class="profile-actions">
+                    <span class="trust-score"><span>Trust score</span><strong>{{ trustScore }}</strong></span>
+                    <ProfileLikes :user-id="provider.id" :likes="profileLikes">
+                        <ReportAccount :user-id="provider.id" :name="provider.name" show-guest profile-action />
+                    </ProfileLikes>
+                    <details v-if="isOwner" ref="menu" class="profile-more" @keydown.esc.stop.prevent="menu.open = false; menu.querySelector('summary').focus()" @focusout="event => { if (!event.currentTarget.contains(event.relatedTarget)) menu.open = false; }">
+                        <summary aria-label="More profile options" title="More profile options"><svg class="more-dots" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary>
+                        <div class="profile-more-menu">
+                            <button type="button" @click="openDialog(editDialog)">Edit personal information</button>
+                            <button type="button" @click="openDialog(photoDialog)">Change profile photo</button>
+                            <Link v-if="legacyPortfolioCount" href="/portfolio/archive" @click="menu.open = false">Archived portfolio items</Link>
+                            <Link href="/settings" @click="menu.open = false">Settings</Link>
+                        </div>
+                    </details>
+                </div>
             </section>
+            <Teleport v-if="isOwner" to="body">
+                <dialog ref="editDialog" class="profile-dialog" aria-label="Edit personal information" @keydown.esc.stop.prevent="closeDialog(editDialog)">
+                    <div class="profile-dialog-content">
+                        <header><h2>Edit personal information</h2><button type="button" aria-label="Close personal information" @click="closeDialog(editDialog)">×</button></header>
+                        <p v-if="profileIncomplete" class="dialog-notice">Complete your profile to access account features. Your birthdate, sex and address are private.</p>
+                        <p v-if="status === 'delivery-failed'" role="alert" class="dialog-error">The verification email could not be sent. Please try again shortly.</p>
+                        <UpdateProfileInformationForm :profile="profile" :must-verify-email="mustVerifyEmail" :status="status" hide-heading @saved="closeDialog(editDialog)" />
+                    </div>
+                </dialog>
+                <dialog ref="photoDialog" class="profile-dialog" aria-label="Change profile photo" @keydown.esc.stop.prevent="closeDialog(photoDialog)">
+                    <div class="profile-dialog-content">
+                        <header><h2>Change profile photo</h2><button type="button" aria-label="Close profile photo editor" @click="closeDialog(photoDialog)">×</button></header>
+                        <AvatarEditor />
+                    </div>
+                </dialog>
+            </Teleport>
 
             <section class="provider-about" aria-labelledby="provider-about-title">
                 <h2 id="provider-about-title">About</h2>
@@ -56,13 +115,19 @@ const money = item => new Intl.NumberFormat('en-PH', {
                 </small>
             </section>
 
-            <section class="provider-listings" aria-labelledby="provider-listings-title">
-                <h2 id="provider-listings-title">Listings</h2>
+            <ProfileFeed :posts="posts" :is-owner="isOwner" :signed-in="!!page.props.auth?.user" />
+
+            <section v-if="provider.approvedRoles.length" class="provider-listings" aria-labelledby="provider-listings-title">
+                <div class="portfolio-heading">
+                    <h2 id="provider-listings-title">Portfolio</h2>
+                    <Link v-if="isOwner" :href="provider.approvedRoles.includes(service) ? `/my-listings/${service}/new` : '/my-listings'" class="portfolio-add">Add listing</Link>
+                </div>
+                <p class="portfolio-intro">Published listings appear here automatically.</p>
                 <nav class="provider-tabs" aria-label="Listing categories">
                     <Link
                         v-for="(label, key) in labels"
                         :key="key"
-                        :href="`/providers/${provider.id}?service=${key}`"
+                        :href="`${profilePath}?service=${key}`"
                         :aria-current="service === key ? 'page' : undefined"
                         preserve-scroll
                     >
@@ -81,7 +146,7 @@ const money = item => new Intl.NumberFormat('en-PH', {
                         <div class="provider-listing-content">
                             <h3>{{ item.title }}</h3>
                             <ListingBadges :badges="item.badges" />
-                            <p v-if="item.availabilityPaused" class="provider-listing-status">Currently unavailable</p>
+                            <p v-if="item.availableNow === false" class="provider-listing-status">{{ item.bookedNow ? 'Booked today' : 'Currently unavailable' }}</p>
                             <p class="provider-listing-price">
                                 <strong>{{ money(item) }}</strong>
                                 <span>/ {{ item.priceUnit }}</span>
@@ -103,7 +168,7 @@ const money = item => new Intl.NumberFormat('en-PH', {
 
 <style scoped>
 .provider-profile {
-    max-width: 1280px;
+    max-width: 960px;
     padding: 32px clamp(20px, 4vw, 48px) 72px;
 }
 
@@ -114,6 +179,9 @@ const money = item => new Intl.NumberFormat('en-PH', {
     text-decoration: none;
 }
 
+.profile-notice { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:20px; padding:14px 16px; border:1px solid #d5e5dc; border-radius:12px; background:#f0f8f3; color:#244b42; font-size:14px; line-height:1.5; }
+.profile-notice span { flex:1 1 260px; }
+.profile-notice button { min-height:44px; padding:8px 14px; border:1px solid #137671; border-radius:8px; background:#fff; color:#12675f; font-weight:700; cursor:pointer; }
 .provider-overview {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -125,16 +193,16 @@ const money = item => new Intl.NumberFormat('en-PH', {
 
 .provider-header {
     display: grid;
-    grid-template-columns: 80px minmax(0, 1fr);
+    grid-template-columns: 112px minmax(0, 1fr);
     align-items: center;
     gap: 20px;
     min-width: 0;
 }
 
 .provider-header :deep(.user-avatar) {
-    width: 80px;
-    height: 80px;
-    font-size: 25px;
+    width: 112px;
+    height: 112px;
+    font-size: 32px;
 }
 
 .provider-identity {
@@ -176,9 +244,29 @@ const money = item => new Intl.NumberFormat('en-PH', {
 .provider-overview :deep(.like-actions) {
     gap: 8px;
 }
+.profile-actions { display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px; }
+.profile-more { position:relative; }
+.trust-score { display:flex; align-items:center; gap:7px; min-height:44px; color:var(--muted); font-size:13px; white-space:nowrap; }
+.trust-score strong { color:var(--ink); font-variant-numeric:tabular-nums; }
+.profile-more summary { display:flex; align-items:center; justify-content:center; width:44px; height:44px; border:1px solid var(--line); border-radius:50%; background:#fff; color:var(--ink); cursor:pointer; list-style:none; }
+.more-dots { width:20px; height:20px; fill:currentColor; }
+.profile-more summary::-webkit-details-marker { display:none; }
+.profile-more-menu { position:absolute; z-index:20; right:0; top:calc(100% + 6px); width:240px; padding:6px; border:1px solid var(--line); border-radius:10px; background:#fff; box-shadow:0 12px 30px #193e3b20; }
+.profile-more-menu :is(button,a) { display:block; width:100%; min-height:44px; padding:10px 12px; border:0; border-radius:6px; background:transparent; color:var(--ink); font:inherit; font-size:13px; font-weight:600; text-align:left; text-decoration:none; cursor:pointer; }
+.profile-more-menu :is(button,a):hover { background:#eff5f1; }
+.profile-dialog { width:min(600px, calc(100% - 32px)); max-height:calc(100dvh - 32px); padding:0; border:1px solid #dce7e4; border-radius:14px; background:#fff; color:#193e3b; box-shadow:0 24px 64px #193e3b30; overflow:auto; }
+.profile-dialog::backdrop { background:#102a2870; }
+.profile-dialog-content { padding:24px; }
+.profile-dialog-content > header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+.profile-dialog-content > header h2 { margin:0; font-size:20px; font-weight:700; }
+.profile-dialog-content > header button { width:44px; height:44px; flex:none; border:0; border-radius:8px; background:transparent; color:inherit; font-size:26px; cursor:pointer; }
+.profile-dialog :deep(textarea) { width:100%; padding:10px 12px; border:1px solid #cbded9; border-radius:9px; font:inherit; }
+.profile-dialog :deep(.city-search-panel) { max-width:100%; }
+.profile-dialog :is(button,input,select,textarea,a):focus-visible { outline:2px solid #137671; outline-offset:2px; }
+.dialog-notice { margin:0 0 16px; color:#244b42; line-height:1.5; }
+.dialog-error { color:#a12828; }
 
 .provider-about {
-    max-width: 75ch;
     padding: 22px 0 26px;
     border-bottom: 1px solid var(--line);
 }
@@ -191,6 +279,7 @@ const money = item => new Intl.NumberFormat('en-PH', {
 }
 
 .provider-about p {
+    max-width: 75ch;
     margin: 9px 0 0;
     color: var(--ink);
     line-height: 1.65;
@@ -200,6 +289,7 @@ const money = item => new Intl.NumberFormat('en-PH', {
 
 .provider-about small {
     display: block;
+    max-width: 75ch;
     margin-top: 12px;
     color: var(--muted);
     font-size: var(--aadi-text-small);
@@ -209,6 +299,9 @@ const money = item => new Intl.NumberFormat('en-PH', {
 .provider-listings {
     padding-top: 24px;
 }
+.portfolio-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.portfolio-add { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 14px; border:1px solid var(--line); border-radius:8px; color:var(--teal); font-size:13px; font-weight:700; }
+.portfolio-intro { margin:8px 0 0; color:var(--muted); font-size:13px; }
 
 .provider-tabs {
     display: flex;
@@ -251,6 +344,7 @@ const money = item => new Intl.NumberFormat('en-PH', {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
     align-items: stretch;
     gap: 20px;
+    margin: 20px 0 0;
 }
 
 .provider-listing {
@@ -343,7 +437,7 @@ const money = item => new Intl.NumberFormat('en-PH', {
     text-decoration: none;
 }
 
-.provider-profile :is(a, button):focus-visible {
+.provider-profile :is(a, button, summary):focus-visible {
     outline: 2px solid var(--teal);
     outline-offset: 3px;
 }
@@ -357,18 +451,20 @@ const money = item => new Intl.NumberFormat('en-PH', {
     }
 
     .provider-header {
-        grid-template-columns: 68px minmax(0, 1fr);
+        grid-template-columns: 88px minmax(0, 1fr);
         gap: 16px;
     }
 
     .provider-header :deep(.user-avatar) {
-        width: 68px;
-        height: 68px;
-        font-size: 21px;
+        width: 88px;
+        height: 88px;
+        font-size: 26px;
     }
 }
 
 @media (max-width: 520px) {
+    .profile-dialog { width:calc(100% - 24px); max-height:calc(100dvh - 24px); }
+    .profile-dialog-content { padding:20px; }
     .provider-profile {
         padding-top: 24px;
         padding-bottom: 48px;

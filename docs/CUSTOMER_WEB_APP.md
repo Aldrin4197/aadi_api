@@ -47,6 +47,8 @@ The web controller and versioned API share `App\Services\Marketplace` for valida
 
 Service values: `spaces`, `haul`, `raketeer`. Listings return `id`, `service`, `ownerId`, `ownerName`, `title`, `description`, `type`, `price`, `priceUnit`, `currency`, nested `location`, `photos`, `status`, `details`, `createdAt`. Collections return `{data, meta: {total, currentPage, lastPage}}`; single results return `{data}`. Money is PHP major units. Create/update accept editable fields only; ownership is server assigned. Vehicles require `details.brand`, `details.model`, `details.year`. Writes support `draft`, `active`, and `reserved`; Spaces and Vehicles also support `rented`, and Spaces supports `archived`. Vehicle maintenance and Raketeer busy map to canonical `reserved`; inactive maps to `draft`.
 
+Property `priceUnit` values are `day`, `week`, `2 weeks`, `half month` (twice monthly), `month`, and `year`. Existing properties default to `month`; omitting the field on an update preserves its existing unit. Rate filters compare listed amounts without converting between periods.
+
 Search supports `q`, `type`, `minPrice`, `maxPrice`, `lat`, `lng`, `radiusKm` (1–200), and `page`. Coordinates must be supplied together. With coordinates, search is distance sorted and excludes legacy records without coordinates. Without coordinates, it searches all published records, newest first. Text search matches existing title/city/address data; it is not a geocoding service. Move the map or use GPS to choose an arbitrary geographic center. Maps show the current page's results.
 
 ## Map and media configuration

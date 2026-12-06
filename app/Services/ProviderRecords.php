@@ -4,9 +4,26 @@ namespace App\Services;
 
 use App\Models\MarketplaceRequest;
 use App\Models\ProviderRecord;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class ProviderRecords
 {
+    public function counts(User $user, array $services): array
+    {
+        $query = ProviderRecord::where('provider_id', $user->id)->whereIn('service', $services);
+        return [
+            'viewings' => (clone $query)->where('kind', 'viewing')->where('status', 'scheduled')->count(),
+            'current' => (clone $query)->whereIn('kind', ['tenancy', 'rental', 'job'])
+                ->whereIn('status', ['scheduled', 'active'])->whereDate('starts_on', '<=', today())
+                ->where(fn ($q) => $q->whereNull('ends_on')->orWhereDate('ends_on', '>=', today()))->count(),
+            'upcoming' => (clone $query)->whereIn('status', ['scheduled', 'active'])->whereDate('starts_on', '>', today())->count(),
+            'recordedCents' => (int) DB::table('provider_payments')
+                ->join('provider_records', 'provider_records.id', '=', 'provider_payments.provider_record_id')
+                ->where('provider_records.provider_id', $user->id)->whereIn('provider_records.service', $services)
+                ->whereNull('provider_payments.voided_at')->sum('provider_payments.amount_cents'),
+        ];
+    }
     public function accepted(MarketplaceRequest $request): void
     {
         ProviderRecord::firstOrCreate(['request_id' => $request->id], [

@@ -11,7 +11,7 @@ class ListingConversation extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['service', 'listing_id', 'listing_title', 'customer_id', 'provider_id'];
+    protected $fillable = ['service', 'listing_id', 'listing_title', 'customer_id', 'provider_id', 'source'];
 
     public function customer(): BelongsTo
     {

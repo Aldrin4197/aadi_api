@@ -7,6 +7,17 @@ Route::get('/explore', [Market::class,'index'])->middleware('page.available:expl
 Route::post('/offers/{service}/{id}/directions', \App\Http\Controllers\Marketplace\ListingDirectionsController::class)->middleware('throttle:30,1');
 Route::get('/offers/{service}/{id}', [Market::class,'show'])->middleware('auth');
 Route::middleware('auth')->group(function () {
+    Route::get('/wanted', [\App\Http\Controllers\Marketplace\WantedPostController::class, 'index']);
+    Route::post('/wanted', [\App\Http\Controllers\Marketplace\WantedPostController::class, 'store'])->middleware('throttle:10,60');
+    Route::patch('/wanted/{post}', [\App\Http\Controllers\Marketplace\WantedPostController::class, 'update'])->middleware('throttle:30,1');
+    Route::delete('/wanted/{post}', [\App\Http\Controllers\Marketplace\WantedPostController::class, 'destroy'])->middleware('throttle:30,1');
+    Route::post('/wanted/{post}/messages', [\App\Http\Controllers\Marketplace\WantedPostController::class, 'reply'])->middleware('throttle:30,1');
+    Route::post('/wanted/{post}/reports', [\App\Http\Controllers\Marketplace\WantedPostController::class, 'report'])->middleware('throttle:5,1');
+    Route::put('/wanted/{post}/like', [\App\Http\Controllers\Marketplace\WantedPostController::class, 'like'])->middleware('throttle:30,1');
+    Route::delete('/wanted/{post}/like', [\App\Http\Controllers\Marketplace\WantedPostController::class, 'unlike'])->middleware('throttle:30,1');
+    Route::get('/wanted-photos/{wantedPostPhoto}', [\App\Http\Controllers\Marketplace\WantedPostController::class, 'photo'])->name('wanted-photos.show');
+});
+Route::middleware('auth')->group(function () {
     Route::middleware(\App\Http\Middleware\EnsureApprovedProvider::class)->prefix('provider/records')->group(function () {
         Route::get('/', [\App\Http\Controllers\Marketplace\ProviderCrmController::class, 'index']);
         Route::post('/tenancies', [\App\Http\Controllers\Marketplace\ProviderCrmController::class, 'createTenancy'])->middleware('throttle:30,1');
@@ -25,6 +36,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/calendar/events/{calendarEvent}', [\App\Http\Controllers\Marketplace\CalendarController::class, 'update'])->middleware('throttle:30,1');
     Route::delete('/calendar/events/{calendarEvent}', [\App\Http\Controllers\Marketplace\CalendarController::class, 'destroy'])->middleware('throttle:30,1');
     Route::post('/offers/{service}/{id}/requests', [\App\Http\Controllers\Marketplace\MarketplaceRequestController::class, 'store'])->middleware('throttle:10,1');
+    Route::put('/offers/{service}/{id}/availability-alert', [\App\Http\Controllers\Marketplace\ListingAvailabilityAlertController::class, 'store'])->middleware('throttle:30,1');
+    Route::delete('/offers/{service}/{id}/availability-alert', [\App\Http\Controllers\Marketplace\ListingAvailabilityAlertController::class, 'destroy'])->middleware('throttle:30,1');
     Route::patch('/requests/{marketplaceRequest}', [\App\Http\Controllers\Marketplace\MarketplaceRequestController::class, 'update'])->middleware('throttle:30,1');
     Route::get('/my-listings', [Market::class,'manage']);
     Route::get('/my-listings/{service}/new', [Market::class,'form']);
@@ -34,6 +47,11 @@ Route::middleware('auth')->group(function () {
     Route::patch('/my-listings/{service}/{id}/availability', [Market::class,'availability']);
     Route::delete('/my-listings/{service}/{id}', [Market::class,'destroy']);
     Route::post('/listing-photos', [Market::class,'upload'])->middleware('throttle:30,1');
+    Route::get('/portfolio/archive', [\App\Http\Controllers\Marketplace\PortfolioController::class, 'archive']);
+    Route::post('/portfolio', [\App\Http\Controllers\Marketplace\PortfolioController::class, 'store'])->middleware('throttle:20,1');
+    Route::put('/portfolio/{portfolioItem}', [\App\Http\Controllers\Marketplace\PortfolioController::class, 'update'])->middleware('throttle:20,1');
+    Route::delete('/portfolio/{portfolioItem}', [\App\Http\Controllers\Marketplace\PortfolioController::class, 'destroy'])->middleware('throttle:20,1');
+    Route::get('/portfolio-photos/{portfolioPhoto}', [\App\Http\Controllers\Marketplace\PortfolioController::class, 'photo'])->name('portfolio-photos.show');
     Route::get('/become-provider', [Application::class,'index']);
     Route::get('/provider-applications/{service}', [Application::class,'show']);
     Route::get('/provider-documents/{id}/{index}', [Application::class,'document']);

@@ -56,12 +56,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/vehicles', [App\Http\Controllers\Admin\ListingInspectionController::class, 'vehicles'])->name('vehicles.index');
         Route::get('/services', [App\Http\Controllers\Admin\ListingInspectionController::class, 'services'])->name('services.index');
         Route::get('/tickets', [App\Http\Controllers\Admin\TicketController::class, 'index'])->name('tickets.index');
+        Route::get('/app-feedback', [\App\Http\Controllers\AppFeedbackController::class, 'index'])->name('app-feedback.index');
         Route::get('/tickets/{ticket}', [App\Http\Controllers\Admin\TicketController::class, 'show'])->name('tickets.show');
         Route::patch('/tickets/{ticket}', [App\Http\Controllers\Admin\TicketController::class, 'update'])->name('tickets.update');
         Route::post('/tickets/{ticket}/messages', [App\Http\Controllers\Admin\TicketController::class, 'message'])->middleware('throttle:60,1')->name('tickets.message');
         Route::get('/analytics', [App\Http\Controllers\Admin\DashboardController::class, 'analytics'])->name('analytics');
         Route::get('/reports', [App\Http\Controllers\Admin\AccountReportController::class, 'index'])->name('reports.index');
         Route::patch('/reports/{accountReport}', [App\Http\Controllers\Admin\AccountReportController::class, 'update'])->name('reports.update');
+        Route::get('/wanted', [App\Http\Controllers\Admin\WantedPostModerationController::class, 'index'])->name('wanted.index');
+        Route::patch('/wanted/{report}', [App\Http\Controllers\Admin\WantedPostModerationController::class, 'update'])->name('wanted.update');
         
         // Redirect /admin to dashboard
         Route::get('/', fn() => redirect()->route('admin.dashboard'));
@@ -69,6 +72,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/app-feedback', [\App\Http\Controllers\AppFeedbackController::class, 'edit'])->name('app-feedback.edit');
+    Route::put('/app-feedback', [\App\Http\Controllers\AppFeedbackController::class, 'update'])->middleware('throttle:10,1')->name('app-feedback.update');
     Route::post('/users/{user}/reports', [\App\Http\Controllers\AccountReportController::class, 'store'])->middleware('throttle:5,1');
     Route::put('/users/{user}/likes', [\App\Http\Controllers\ProfileLikeController::class, 'store'])->middleware('throttle:30,1');
     Route::delete('/users/{user}/likes', [\App\Http\Controllers\ProfileLikeController::class, 'destroy'])->middleware('throttle:30,1');

@@ -10,12 +10,17 @@ import { accountIcons } from '@/Components/Account/accountLinks.mjs';
 const props = defineProps({
     inventory: { type: Array, default: () => [] },
     recentListings: { type: Array, default: () => [] },
-    crmCurrent: { type: Number, default: 0 },
+    recordCounts: { type: Object, required: true },
+    pendingRequests: { type: Number, default: 0 },
+    upcomingRecords: { type: Array, default: () => [] },
+    analyticsEnabled: { type: Boolean, default: false },
 });
 
 const page = usePage();
 const activeService = ref('all');
 const labels = { spaces: 'Properties', haul: 'Vehicles', raketeer: 'Services & rakets' };
+const kinds = { viewing: 'Viewing', tenancy: 'Tenancy', rental: 'Vehicle rental', job: 'Service job' };
+const money = cents => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(cents / 100);
 const roleIcons = { spaces: accountIcons.spaces, haul: accountIcons.haul, raketeer: accountIcons.raketeer };
 const statusLabels = { none: 'Not applied', pending: 'Under review', approved: 'Approved', rejected: 'Needs attention' };
 const totals = computed(() => props.inventory.reduce((sum, row) => ({
@@ -76,9 +81,26 @@ function roleAction(row) {
                     <dd>{{ stat.value }}</dd>
                 </div>
             </dl>
-            <section class="dashboard-section">
-                <header class="dashboard-section-heading"><h2>Rentals and jobs</h2><Link href="/provider/records" class="text-button">Open provider workspace →</Link></header>
-                <p>{{ crmCurrent }} current tenancies, rentals and jobs. Track customers, schedules and provider-recorded payments in your workspace.</p>
+            <section class="dashboard-section dashboard-work" aria-labelledby="work-title">
+                <header class="dashboard-section-heading"><h2 id="work-title">Your work</h2><Link href="/provider/records" class="text-button">Open rentals &amp; jobs →</Link></header>
+                <div class="dashboard-work-stats">
+                    <Link href="/requests?tab=received"><strong>{{ pendingRequests }}</strong><span>Pending requests</span></Link>
+                    <Link href="/provider/records?status=viewings"><strong>{{ recordCounts.viewings }}</strong><span>Scheduled viewings</span></Link>
+                    <Link href="/provider/records?status=current"><strong>{{ recordCounts.current }}</strong><span>Current rentals &amp; jobs</span></Link>
+                    <Link href="/provider/records?status=upcoming"><strong>{{ recordCounts.upcoming }}</strong><span>Upcoming records</span></Link>
+                    <Link href="/provider/records"><strong>{{ money(recordCounts.recordedCents) }}</strong><span>Payments recorded · all time</span></Link>
+                </div>
+                <p class="dashboard-note">Upcoming records start after today and include viewings. Payments are entered by you, not processed or verified by Aadi.</p>
+                <h3>Next scheduled starts</h3>
+                <ul v-if="upcomingRecords.length" class="dashboard-upcoming">
+                    <li v-for="record in upcomingRecords" :key="record.id">
+                        <Link :href="`/provider/records?service=${record.service}&listing=${record.listingId}`">
+                            <span><strong>{{ record.listingTitle }}</strong><small>{{ kinds[record.kind] }} · {{ labels[record.service] }}</small></span>
+                            <time :datetime="record.start">{{ record.start }}</time>
+                        </Link>
+                    </li>
+                </ul>
+                <p v-else class="dashboard-note">No scheduled starts from today onward.</p>
             </section>
 
             <section class="dashboard-section" aria-labelledby="recent-listings-title">
@@ -112,6 +134,7 @@ function roleAction(row) {
                         <div class="dashboard-recent-copy">
                             <strong>{{ item.title }}</strong>
                             <span>{{ labels[item.service] }}</span>
+                            <span v-if="item.analytics">{{ item.analytics.views7Days }} detail views in 7 days · {{ item.analytics.currentSaves }} current saves</span>
                         </div>
                         <div class="dashboard-recent-detail">
                             <span class="dashboard-status" :class="{ 'is-published': item.status === 'active' }">
@@ -130,6 +153,7 @@ function roleAction(row) {
                     <Link v-if="totals.total" href="/my-listings" class="text-button">View all listings →</Link>
                     <Link v-else href="/become-provider" class="button">Manage provider roles</Link>
                 </div>
+                <p v-if="!analyticsEnabled" class="dashboard-note">Listing views and saves are an Aadi Plus perk.</p>
             </section>
 
             <div class="dashboard-lower">
@@ -228,6 +252,36 @@ function roleAction(row) {
     gap: 16px;
     margin-bottom: 8px;
 }
+
+.dashboard-work {
+    margin-bottom: 32px;
+}
+
+.dashboard-work-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.dashboard-work-stats a {
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.dashboard-work-stats strong { font-size: 22px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.dashboard-work-stats span, .dashboard-upcoming small { color: var(--muted); font-size: var(--aadi-text-small); }
+.dashboard-work h3 { margin: 20px 0 8px; font-size: var(--aadi-text-body); }
+.dashboard-upcoming { list-style: none; margin: 0; padding: 0; }
+.dashboard-upcoming li { border-top: 1px solid var(--line); }
+.dashboard-upcoming a { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; color: var(--ink); text-decoration: none; }
+.dashboard-upcoming a > span { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.dashboard-upcoming time { flex: none; color: var(--muted); font-size: var(--aadi-text-small); }
 
 .dashboard-section h2,
 .dashboard-settings h2 {

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\{ListingBadgeService, Marketplace};
 use App\Support\AdminTable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
@@ -55,11 +56,23 @@ class ListingInspectionController extends Controller {
             'created'=>'created_at','updated'=>'updated_at',
         ],'created');
         $page=$query->paginate(AdminTable::perPage($request))->withQueryString();
-        $badges=app(ListingBadgeService::class)->forRecords($page->getCollection(),$service);
-        $listings=$page->through(function ($record) use ($market,$service,$relation,$badges) {
-            return [...$market->dto($record,$service,null,$badges[(string)$record->id]),
+        $ids=$page->getCollection()->pluck('id')->all();
+        $booked=array_flip(app(\App\Services\ListingAvailability::class)->bookedIds($service,$ids));
+        $badges=app(ListingBadgeService::class)->forRecords($page->getCollection(),$service,null,$booked);
+        $views=DB::table($service === 'spaces' ? 'listing_views' : 'marketplace_listing_views')
+            ->whereIn('listing_id',$ids)
+            ->when($service !== 'spaces',fn($q)=>$q->where('service',$service))
+            ->selectRaw('listing_id, count(*) as total')->groupBy('listing_id')->pluck('total','listing_id');
+        $saves=DB::table($service === 'spaces' ? 'favorites' : 'marketplace_saves')
+            ->whereIn('listing_id',$ids)
+            ->when($service !== 'spaces',fn($q)=>$q->where('service',$service))
+            ->selectRaw('listing_id, count(*) as total')->groupBy('listing_id')->pluck('total','listing_id');
+        $listings=$page->through(function ($record) use ($market,$service,$relation,$badges,$views,$saves,$booked) {
+            return [...$market->dto($record,$service,null,$badges[(string)$record->id],isset($booked[(string)$record->id])),
                 'sourceStatus'=>$record->status instanceof \BackedEnum ? $record->status->value : $record->status,
                 'updatedAt'=>$record->updated_at?->toIso8601String(),
+                'viewsCount'=>(int)($views[$record->id] ?? 0),
+                'savesCount'=>(int)($saves[$record->id] ?? 0),
                 'adminOwner'=>$record->{$relation}?->only(['id','name','email']) ?? ['id'=>null,'name'=>'Owner unavailable','email'=>null],
             ];
         });

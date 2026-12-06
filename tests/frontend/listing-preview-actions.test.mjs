@@ -2,6 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
+test('featured listings expose filter results and recovery from an empty category', async () => {
+    const featured = await readFile(new URL('../../resources/js/Components/Marketplace/HomeFeatured.vue', import.meta.url), 'utf8');
+    assert.match(featured, /aria-live="polite" aria-atomic="true">\{\{ visible\.length \}\}/);
+    assert.match(featured, /v-if="active !== 'all' && items\.length"[^>]*@click="active = 'all'"/);
+    assert.match(featured, /<ListingViewButton :item="item"\s*\/>/);
+});
+
 test('listing preview keeps only the full-listing action and opens reports in a dialog', async () => {
     const [preview, owner, report, badge, verifiedBadge] = await Promise.all([
         readFile(new URL('../../resources/js/Components/Marketplace/ListingPreviewModal.vue', import.meta.url), 'utf8'),

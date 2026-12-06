@@ -89,6 +89,74 @@ class ProviderCrmTest extends TestCase
         $this->actingAs($other)->post('/provider/records/tenancies', ['listing' => $listing->id, 'email' => $customer->email, 'start' => '2027-03-01'])->assertForbidden();
     }
 
+    public function test_tenancies_prefill_rates_and_keep_their_own_periods(): void
+    {
+        $this->withoutVite();
+        $provider = $this->provider();
+        $customer = User::factory()->create();
+        $listing = $this->listing($provider, 'spaces');
+        $listing->update(['price' => '1234.56', 'price_unit' => '2 weeks']);
+        $viewing = ProviderRecord::create([
+            'provider_id' => $provider->id, 'customer_id' => $customer->id, 'service' => 'spaces',
+            'listing_id' => $listing->id, 'listing_title' => $listing->title,
+            'kind' => 'viewing', 'status' => 'scheduled', 'starts_on' => '2027-01-01',
+        ]);
+        $this->actingAs($provider)->get('/provider/records')->assertInertia(fn ($page) => $page
+            ->where('properties.0.price', '1234.56')->where('properties.0.price_unit', '2 weeks'));
+        $this->post('/provider/records/tenancies', ['listing' => $listing->id, 'email' => $customer->email, 'start' => '2027-02-01'])
+            ->assertSessionHasNoErrors();
+        $direct = ProviderRecord::where('kind', 'tenancy')->firstOrFail();
+        $this->assertSame(123456, $direct->agreed_cents);
+        $this->assertSame('2 weeks', $direct->rent_period);
+        $this->post('/provider/records/tenancies', ['listing' => $listing->id, 'email' => $customer->email, 'start' => '2027-03-01', 'amount' => '0', 'rentPeriod' => 'half month'])
+            ->assertSessionHasNoErrors();
+        $negotiated = ProviderRecord::where('kind', 'tenancy')->whereDate('starts_on', '2027-03-01')->firstOrFail();
+        $this->assertSame(0, $negotiated->agreed_cents);
+        $this->assertSame('half month', $negotiated->rent_period);
+        $this->post("/provider/records/{$viewing->id}/tenancy", ['start' => '2027-02-01'])
+            ->assertSessionHasNoErrors();
+        $converted = ProviderRecord::where('source_viewing_id', $viewing->id)->firstOrFail();
+        $this->assertSame(123456, $converted->agreed_cents);
+        $this->assertSame('2 weeks', $converted->rent_period);
+        $listing->update(['price' => '9000.00', 'price_unit' => 'month']);
+        $this->assertSame(123456, $direct->fresh()->agreed_cents);
+        $this->assertSame('2 weeks', $direct->fresh()->rent_period);
+        $this->patch("/provider/records/{$direct->id}", ['status' => 'active', 'start' => '2027-02-01', 'amount' => '1100.25', 'rentPeriod' => 'half month'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(110025, $direct->fresh()->agreed_cents);
+        $this->assertSame('half month', $direct->fresh()->rent_period);
+        $this->patch("/provider/records/{$direct->id}", ['status' => 'active', 'start' => '2027-02-01', 'amount' => '1100.25', 'rentPeriod' => 'invalid'])
+            ->assertSessionHasErrors('rentPeriod');
+        $this->get('/provider/records')->assertInertia(fn ($page) => $page
+            ->where('records.data', fn ($records) => collect($records)->contains(fn ($record) => $record['id'] === $direct->id && $record['rentPeriod'] === 'half month')));
+    }
+
+    public function test_existing_tenancy_period_remains_unspecified_and_deleted_listings_can_be_converted(): void
+    {
+        $provider = $this->provider();
+        $customer = User::factory()->create();
+        $listing = $this->listing($provider, 'spaces');
+        $existing = ProviderRecord::create([
+            'provider_id' => $provider->id, 'customer_id' => $customer->id, 'service' => 'spaces',
+            'listing_id' => $listing->id, 'listing_title' => $listing->title,
+            'kind' => 'tenancy', 'status' => 'active', 'starts_on' => '2027-01-01', 'agreed_cents' => 100000,
+        ]);
+        $viewing = ProviderRecord::create([
+            'provider_id' => $provider->id, 'customer_id' => $customer->id, 'service' => 'spaces',
+            'listing_id' => $listing->id, 'listing_title' => $listing->title,
+            'kind' => 'viewing', 'status' => 'scheduled', 'starts_on' => '2027-01-01',
+        ]);
+        $this->actingAs($provider)->patch("/provider/records/{$existing->id}", ['status' => 'active', 'start' => '2027-01-01', 'amount' => '1000'])
+            ->assertSessionHasNoErrors();
+        $this->assertNull($existing->fresh()->rent_period);
+        $listing->delete();
+        $this->post("/provider/records/{$viewing->id}/tenancy", ['start' => '2027-02-01', 'amount' => '750.25', 'rentPeriod' => 'week'])
+            ->assertSessionHasNoErrors();
+        $converted = ProviderRecord::where('source_viewing_id', $viewing->id)->firstOrFail();
+        $this->assertSame(75025, $converted->agreed_cents);
+        $this->assertSame('week', $converted->rent_period);
+    }
+
     public function test_role_revocation_and_request_cancellation_are_enforced(): void
     {
         $provider = $this->provider();
@@ -159,7 +227,7 @@ class ProviderCrmTest extends TestCase
         $record = ProviderRecord::create([
             'provider_id' => $provider->id, 'customer_id' => $customer->id, 'service' => 'spaces',
             'listing_id' => $listing->id, 'listing_title' => $listing->title,
-            'kind' => 'tenancy', 'status' => 'active', 'starts_on' => today()->toDateString(), 'agreed_cents' => 150050,
+            'kind' => 'tenancy', 'status' => 'active', 'starts_on' => today()->toDateString(), 'agreed_cents' => 150050, 'rent_period' => 'half month',
         ]);
         $record->payments()->create(['amount_cents' => 40025, 'paid_on' => today(), 'period' => '2027-01', 'note' => 'Paid in cash']);
         $voided = $record->payments()->create(['amount_cents' => 100, 'paid_on' => today(), 'period' => '2027-01']);
@@ -179,7 +247,7 @@ class ProviderCrmTest extends TestCase
         $this->assertDatabaseMissing('provider_records', ['id' => $record->id]);
         $this->actingAs($provider)->get('/provider/records')->assertHeader('Cache-Control', 'no-store, private')
             ->assertInertia(fn ($page) => $page->where('counts.current', 0)->where('counts.recordedCents', 0)
-                ->where('archives.data.0.customerName', 'Retained Customer')->where('archives.data.0.agreedCents', 150050)
+                ->where('archives.data.0.customerName', 'Retained Customer')->where('archives.data.0.agreedCents', 150050)->where('archives.data.0.rentPeriod', 'half month')
                 ->where('archives.data.0.payments.0.amountCents', 40025)->where('archives.data.0.payments.0.note', 'Paid in cash')
                 ->where('archives.data.0.payments.1.voided', true));
         $this->patch("/provider/records/{$record->id}", ['status' => 'active'])->assertNotFound();

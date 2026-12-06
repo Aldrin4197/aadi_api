@@ -11,12 +11,12 @@ const interests={spaces:'A place to stay or do business',haul:'A vehicle to rent
 const titles=['Tell us who you are','What brings you to Aadi?','Where and what budget?','Make yourself at home'];
 const accountArea=computed(()=>['/profile','/settings','/dashboard'].includes(page.url.split('?')[0]));
 function start(){Object.assign(form,defaults(),page.props.auth?.onboarding?.data||{});form.clearErrors();step.value=0;open.value=true;}
-watch(()=>[page.props.auth?.user?.id,page.props.auth?.onboarding?.status,page.component],()=>{if(!page.props.auth?.user){open.value=false;return;}if(page.props.auth.onboarding?.status==='pending'&&!page.props.auth.user.is_admin&&!page.component?.includes('Provider')){if(!open.value)start();}},{immediate:true});
+watch(()=>[page.props.auth?.user?.id,page.props.auth?.profileComplete,page.props.auth?.onboarding?.status,page.component,page.url],()=>{if(!page.props.auth?.user||!page.props.auth.profileComplete){open.value=false;return;}if(page.props.auth.onboarding?.status==='pending'&&!page.props.auth.user.is_admin&&(!page.component?.includes('Provider')||page.url.split('?')[0]==='/profile')){if(!open.value)start();}},{immediate:true});
 function save(action='save'){if(form.processing)return;form.action=action;form.put('/account/onboarding',{preserveScroll:true,onSuccess:()=>{open.value=false;},onError:()=>{step.value=2;}});}
 function next(){if(step.value<3)step.value++;else save();}
 </script>
 <template>
-<button v-if="page.props.auth?.user&&!page.props.auth.user.is_admin&&accountArea&&!open" type="button" class="getting-resume" @click="start">{{ page.props.auth.onboarding?.status==='completed'?'Your preferences':'Getting started' }}</button>
+<button v-if="page.props.auth?.user&&page.props.auth.profileComplete&&!page.props.auth.user.is_admin&&accountArea&&!open" type="button" class="getting-resume" @click="start">{{ page.props.auth.onboarding?.status==='completed'?'Your preferences':'Getting started' }}</button>
 <GettingStartedModal :open="open" :title="titles[step]" :steps="['You','Interests','Preferences','Review']" :step="step" :busy="form.processing" @close="save('skip')">
 <form @submit.prevent="next">
 <div v-if="Object.keys(form.errors).length" class="getting-errors" role="alert"><div v-for="(error,key) in form.errors" :key="key">{{ error }}</div></div>

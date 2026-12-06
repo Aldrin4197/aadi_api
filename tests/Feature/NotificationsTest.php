@@ -50,7 +50,8 @@ class NotificationsTest extends TestCase
 
         $this->actingAs($me)->getJson('/notifications')->assertOk()
             ->assertJsonPath('unread', 1)->assertJsonCount(1, 'items')->assertJsonPath('items.0.title', 'For me')
-            ->assertJsonPath('items.0.href', '/dashboard')->assertJsonPath('items.0.read', false);
+            ->assertJsonPath('items.0.href', '/dashboard')->assertJsonPath('items.0.read', false)
+            ->assertJsonPath('items.0.service', null);
     }
 
     public function test_notifications_can_be_marked_read_one_by_one_or_all_at_once_but_never_for_someone_else(): void

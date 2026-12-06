@@ -112,7 +112,7 @@ class MarketplaceRequestController extends Controller
                 'requested_at' => $data['requestedAt'], 'requested_until' => $data['requestedUntil'] ?? null, 'driver_requested' => $data['driverRequested'] ?? false,
                 'note' => $data['note'] ?? null, 'status' => 'pending',
             ]);
-            $provider->notify(new AppNotification('request', 'New listing request', 'You have a new request for '.$item->listing_title.'.', '/requests'));
+            $provider->notify(new AppNotification('request', 'New listing request', 'You have a new request for '.$item->listing_title.'.', '/requests', service: $item->service));
         });
 
         return redirect('/requests')->with('success', 'Request sent. The provider must accept it before it is confirmed.');
@@ -157,7 +157,7 @@ class MarketplaceRequestController extends Controller
             if ($action === 'accept') app(\App\Services\ProviderRecords::class)->accepted($item);
             if ($action === 'cancel') app(\App\Services\ProviderRecords::class)->cancelled($item);
             $recipient = User::findOrFail($isProvider ? $item->customer_id : $item->provider_id);
-            $recipient->notify(new AppNotification('request', 'Listing request updated', 'Your request for '.$item->listing_title.' was '.$item->status.'.', '/requests'));
+            $recipient->notify(new AppNotification('request', 'Listing request updated', 'Your request for '.$item->listing_title.' was '.$item->status.'.', '/requests', service: $item->service));
         });
 
         return back()->with('success', 'Request updated.');

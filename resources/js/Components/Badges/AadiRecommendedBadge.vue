@@ -1,7 +1,7 @@
 <script setup>
 defineProps({
   active: { type: Boolean, default: false },
-  iconStyle: { type: String, default: 'filled', validator: value => ['outline', 'filled'].includes(value) },
+  iconStyle: { type: String, default: 'filled', validator: value => ['outline', 'filled', 'line'].includes(value) },
   variant: { type: String, default: 'pill', validator: value => ['pill', 'emblem', 'icon'].includes(value) },
   size: { type: String, default: 'md', validator: value => ['sm', 'md', 'lg'].includes(value) },
 });
@@ -53,6 +53,9 @@ defineProps({
 .aadi-recommended--filled .aadi-recommended__medallion { fill: var(--ar-color); stroke: var(--ar-color); }
 .aadi-recommended--filled.aadi-recommended--pill { color: white; background: var(--ar-color); border-color: var(--ar-color); }
 .aadi-recommended--filled.aadi-recommended--pill .aadi-recommended__medallion { stroke: white; stroke-opacity: .5; }
+.aadi-recommended--line { color: var(--ar-color); }
+.aadi-recommended--line .aadi-recommended__medallion, .aadi-recommended--line .aadi-recommended__ring { fill: none; stroke: none; }
+.aadi-recommended--line .aadi-recommended__star { stroke: var(--ar-color); }
 .aadi-recommended--emblem { flex-direction: column; gap: 14px; }
 .aadi-recommended--emblem .aadi-recommended__mark { width: var(--ar-emblem); height: var(--ar-emblem); }
 .aadi-recommended--emblem .aadi-recommended__label { flex-direction: column; align-items: center; gap: 4px; font-size: var(--ar-title); }

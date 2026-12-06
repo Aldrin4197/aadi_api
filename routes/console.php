@@ -50,6 +50,12 @@ Artisan::command('aadi:process-account-deletions', function (App\Services\Accoun
 
 Schedule::command('aadi:process-account-deletions')->dailyAt('02:00')->withoutOverlapping(30);
 
+Artisan::command('aadi:availability-alerts', function (App\Services\ListingAvailabilityAlerts $alerts) {
+    $this->info('Availability alerts sent: '.$alerts->process());
+})->purpose('Notify subscribers when listings become available');
+
+Schedule::command('aadi:availability-alerts')->everyMinute()->withoutOverlapping(10);
+
 if (config('queue.hostinger_cron')) {
     Schedule::command('queue:work --stop-when-empty --max-time=45 --timeout=60 --tries=3')
         ->everyMinute()->withoutOverlapping(5)->appendOutputTo(storage_path('logs/queue-worker.log'));

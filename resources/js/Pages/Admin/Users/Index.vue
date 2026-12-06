@@ -95,7 +95,7 @@ const listingTotal = user => (user.listings_count || 0) + (user.vehicle_listings
                             </div>
                         </td>
                         <td class="nowrap">{{ dateText(user.created_at) }}</td>
-                        <td class="actions">
+                        <td class="user-actions">
                             <Link :href="`/admin/users/${user.id}/listings`" class="icon-action" :aria-label="`View listings for ${user.name}`" :title="`View ${user.name}'s listings`">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
                             </Link>
@@ -139,7 +139,7 @@ const listingTotal = user => (user.listings_count || 0) + (user.vehicle_listings
 .count svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .count.zero { color:#b0bfbc; }
 .nowrap { white-space:nowrap; color:#586e6c; }
-.actions { width:1%; text-align:right; }
+.user-actions { width:1%; text-align:right; }
 .icon-action { display:inline-grid; place-items:center; width:40px; height:40px; border:1px solid #cbded8; border-radius:10px; color:#12675f; background:#fff; }
 .icon-action:hover { background:#e3f6f4; border-color:#9fd0c6; }
 .icon-action svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }

@@ -8,7 +8,7 @@ const labels = links => links.map(link => link.label);
 test('everyone gets the map, saved listings, profile and a way to become a provider', () => {
     for (const options of [undefined, {}, { isProvider: false }]) {
         const links = accountLinks(options);
-        assert.deepEqual(labels(links), ['Map', 'Saved listings', 'Inbox', 'Calendar', 'Profile', 'Settings', 'Become a provider']);
+        assert.deepEqual(labels(links), ['Map', 'Feed', 'Saved listings', 'Inbox', 'Calendar', 'Profile', 'Settings', 'App feedback', 'Become a provider']);
         assert.equal(links[0].href, '/explore');
         assert.ok(links.every(link => link.section !== 'provider'));
     }
@@ -16,13 +16,15 @@ test('everyone gets the map, saved listings, profile and a way to become a provi
 
 test('provider tools appear only for approved providers', () => {
     const links = accountLinks({ isProvider: true });
-    assert.deepEqual(labels(links), ['Map', 'Saved listings', 'Inbox', 'Calendar', 'Profile', 'Settings', 'Provider roles', 'Dashboard', 'My listings', 'Rentals & jobs']);
+    assert.deepEqual(labels(links), ['Map', 'Feed', 'Saved listings', 'Inbox', 'Calendar', 'Profile', 'Settings', 'App feedback', 'Provider roles', 'Dashboard', 'My listings', 'Rentals & jobs']);
     assert.deepEqual(links.filter(link => link.section === 'provider').map(link => link.href), ['/dashboard', '/my-listings', '/provider/records']);
 });
 
 test('active link matching covers nested pages without matching lookalike paths', () => {
-    const [map, saved, inbox, calendar, , settings, roles] = accountLinks();
+    const [map, feed, saved, inbox, calendar, , settings, feedback, roles] = accountLinks();
     assert.equal(isActiveLink('/explore', map), true);
+    assert.equal(feed.href, '/wanted');
+    assert.equal(isActiveLink('/wanted', feed), true);
     assert.equal(isActiveLink('/saved-listings', saved), true);
     assert.equal(isActiveLink('/saved-listings-extra', saved), false);
     assert.equal(isActiveLink('/requests', inbox), true);
@@ -33,22 +35,25 @@ test('active link matching covers nested pages without matching lookalike paths'
     assert.equal(isActiveLink('/provider-applications/haul', roles), true);
     assert.equal(isActiveLink('/profile', roles), false);
     assert.equal(isActiveLink('/settings', settings), true);
+    assert.equal(isActiveLink('/app-feedback', feedback), true);
 });
 
 test('mobile tabs keep core destinations visible and expose role-aware quick navigation', () => {
     for (const isProvider of [false, true]) {
         const links = mobileAccountLinks({ isProvider });
-        assert.deepEqual(labels(links), ['Map', 'Saved', 'Inbox', 'Calendar', isProvider ? 'Manage' : 'More']);
-        assert.deepEqual(links.slice(0, 4).map(link => link.href), ['/explore', '/saved-listings', '/messages', '/calendar']);
+        assert.deepEqual(labels(links), ['Map', 'Saved', 'Inbox', 'Feed', isProvider ? 'Manage' : 'More']);
+        assert.deepEqual(links.slice(0, 4).map(link => link.href), ['/explore', '/saved-listings', '/messages', '/wanted']);
         assert.equal(isActiveLink('/requests', links[2]), true);
         assert.equal(isActiveLink('/messages/123', links[2]), true);
         assert.ok(links.every(link => link.icon));
         assert.equal(links[4].isMenu, true);
 
         const quickLinks = mobileQuickLinks({ isProvider });
+        assert.ok(quickLinks.some(link => link.href === '/calendar' && link.label === 'Calendar'));
+        assert.ok(!quickLinks.some(link => link.href === '/wanted'));
         assert.deepEqual(quickLinks.filter(link => link.section === 'account').map(link => link.href), isProvider
-            ? ['/profile', '/settings']
-            : ['/profile', '/settings', '/become-provider']);
+            ? ['/calendar', '/profile', '/settings', '/app-feedback']
+            : ['/calendar', '/profile', '/settings', '/app-feedback', '/become-provider']);
         assert.deepEqual(quickLinks.filter(link => link.section === 'provider').map(link => link.href), isProvider
             ? ['/become-provider', '/dashboard', '/my-listings', '/provider/records']
             : []);

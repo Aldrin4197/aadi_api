@@ -12,7 +12,7 @@ class ListingBadgeService
      * @param iterable<Model> $records
      * @return array<string, array<string, bool>>
      */
-    public function forRecords(iterable $records, string $service, ?User $viewer = null): array
+    public function forRecords(iterable $records, string $service, ?User $viewer = null, ?array $booked = null): array
     {
         $records = collect($records)->values();
         if ($records->isEmpty()) return [];
@@ -26,6 +26,7 @@ class ListingBadgeService
         $space = $service === 'spaces';
         $activeStatus = $space ? 'active' : 'available';
         $ids = $records->map(fn (Model $record) => (string) $record->getKey())->all();
+        $booked ??= array_flip(app(ListingAvailability::class)->bookedIds($service, $ids));
 
         $topRatedIds = DB::table('marketplace_reviews')
             ->where('service', $service)
@@ -68,10 +69,7 @@ class ListingBadgeService
         foreach ($records as $record) {
             $id = (string) $record->getKey();
             $status = $record->status instanceof \BackedEnum ? $record->status->value : $record->status;
-            $owner = $service === 'raketeer' ? $record->provider : $record->owner;
-            $isAvailable = $status === $activeStatus
-                && !(bool) $record->availability_paused
-                && !($owner && $owner->isRestricted());
+            $isAvailable = app(ListingAvailability::class)->availableNow($record, $service, isset($booked[$id]));
 
             $badges[$id] = [
                 'featured' => isset($featured[$id]),

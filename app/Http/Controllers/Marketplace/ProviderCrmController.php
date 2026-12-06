@@ -28,21 +28,11 @@ class ProviderCrmController extends Controller
         $services = array_values(array_filter(array_keys(Marketplace::TYPES), fn ($service) => $market->approved($user, $service)));
         $filters = $request->validate([
             'service' => ['nullable', Rule::in(array_keys(Marketplace::TYPES))],
-            'status' => ['nullable', Rule::in(['current', 'scheduled', 'active', 'completed', 'cancelled'])],
+            'status' => ['nullable', Rule::in(['current', 'upcoming', 'viewings', 'scheduled', 'active', 'completed', 'cancelled'])],
             'listing' => ['nullable', 'string', 'max:26'],
         ]);
         $query = ProviderRecord::where('provider_id', $user->id)->whereIn('service', $services);
-        $counts = [
-            'viewings' => (clone $query)->where('kind', 'viewing')->where('status', 'scheduled')->count(),
-            'current' => (clone $query)->whereIn('kind', ['tenancy', 'rental', 'job'])
-                ->whereIn('status', ['scheduled', 'active'])->whereDate('starts_on', '<=', today())
-                ->where(fn ($q) => $q->whereNull('ends_on')->orWhereDate('ends_on', '>=', today()))->count(),
-            'upcoming' => (clone $query)->whereIn('status', ['scheduled', 'active'])->whereDate('starts_on', '>', today())->count(),
-            'recordedCents' => (int) DB::table('provider_payments')
-                ->join('provider_records', 'provider_records.id', '=', 'provider_payments.provider_record_id')
-                ->where('provider_records.provider_id', $user->id)->whereIn('provider_records.service', $services)
-                ->whereNull('provider_payments.voided_at')->sum('provider_payments.amount_cents'),
-        ];
+        $counts = app(ProviderRecords::class)->counts($user, $services);
         $records = $query->withExists('tenancy')->with(['customer:id,name', 'payments' => fn ($q) => $q->orderByDesc('paid_on')])
             ->when($filters['service'] ?? null, fn ($q, $value) => $q->where('service', $value))
             ->when($filters['status'] ?? null, function ($q, $value) {
@@ -50,6 +40,10 @@ class ProviderCrmController extends Controller
                     $q->whereIn('kind', ['tenancy', 'rental', 'job'])->whereIn('status', ['scheduled', 'active'])
                         ->whereDate('starts_on', '<=', today())
                         ->where(fn ($dates) => $dates->whereNull('ends_on')->orWhereDate('ends_on', '>=', today()));
+                } elseif ($value === 'upcoming') {
+                    $q->whereIn('status', ['scheduled', 'active'])->whereDate('starts_on', '>', today());
+                } elseif ($value === 'viewings') {
+                    $q->where('kind', 'viewing')->where('status', 'scheduled');
                 } else {
                     $q->where('status', $value);
                 }
@@ -61,6 +55,7 @@ class ProviderCrmController extends Controller
                 'listingTitle' => $record->listing_title, 'customerName' => $record->customer->name,
                 'kind' => $record->kind, 'status' => $record->status, 'start' => $record->starts_on->toDateString(),
                 'end' => $record->ends_on?->toDateString(), 'agreedCents' => $record->agreed_cents,
+                'rentPeriod' => $record->rent_period,
                 'converted' => $record->tenancy_exists,
                 'payments' => $record->payments->map(fn ($payment) => [
                     'id' => $payment->id, 'amountCents' => $payment->amount_cents,
@@ -69,7 +64,7 @@ class ProviderCrmController extends Controller
                 ]),
             ]);
         $properties = in_array('spaces', $services, true)
-            ? $market->model('spaces')::where('owner_id', $user->id)->where('category', 'space_rental')->orderBy('title')->get(['id', 'title'])
+            ? $market->model('spaces')::where('owner_id', $user->id)->where('category', 'space_rental')->orderBy('title')->get(['id', 'title', 'price', 'price_unit'])
             : collect();
 
         $archives = ProviderRecordArchive::where('provider_id', $user->id)->whereIn('service', $services)
@@ -80,7 +75,7 @@ class ProviderCrmController extends Controller
                 'retainUntil' => $archive->retain_until->format('Y-m-d H:i T'),
             ]);
 
-        return Inertia::render('Provider/Records', compact('records', 'counts', 'filters', 'properties', 'archives'))
+        return Inertia::render('Provider/Records', [...compact('records', 'counts', 'filters', 'properties', 'archives'), 'rentalPeriods' => Marketplace::SPACE_RATE_PERIODS])
             ->toResponse($request)->header('Cache-Control', 'private, no-store');
     }
 
@@ -90,6 +85,7 @@ class ProviderCrmController extends Controller
             'start' => ['required', 'date_format:Y-m-d'],
             'end' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start'],
             'amount' => ['nullable', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
+            'rentPeriod' => ['nullable', Rule::in(array_keys(Marketplace::SPACE_RATE_PERIODS))],
         ]);
     }
 
@@ -108,7 +104,8 @@ class ProviderCrmController extends Controller
             'provider_id' => $request->user()->id, 'customer_id' => $customer->id, 'service' => 'spaces',
             'listing_id' => $listing->id, 'listing_title' => $listing->title, 'kind' => 'tenancy',
             'status' => 'active', 'starts_on' => $data['start'], 'ends_on' => $data['end'] ?? null,
-            'agreed_cents' => isset($data['amount']) ? ProviderRecords::cents($data['amount']) : null,
+            'agreed_cents' => array_key_exists('amount', $data) ? (isset($data['amount']) ? ProviderRecords::cents($data['amount']) : null) : ProviderRecords::cents($listing->price),
+            'rent_period' => array_key_exists('rentPeriod', $data) ? $data['rentPeriod'] : $listing->price_unit,
         ]);
         return back()->with('success', 'Tenancy recorded.');
     }
@@ -117,18 +114,21 @@ class ProviderCrmController extends Controller
     {
         $this->record($request, $record, $market);
         $data = $this->tenancyData($request);
-        DB::transaction(function () use ($record, $data) {
+        DB::transaction(function () use ($record, $data, $market) {
             $viewing = ProviderRecord::whereKey($record->id)->lockForUpdate()->firstOrFail();
             if ($viewing->kind !== 'viewing' || $viewing->status === 'cancelled'
                 || ProviderRecord::where('source_viewing_id', $viewing->id)->exists()) {
                 throw ValidationException::withMessages(['record' => 'This viewing cannot be converted.']);
             }
+            $listing = $market->model('spaces')::whereKey($viewing->listing_id)
+                ->where('owner_id', $viewing->provider_id)->where('category', 'space_rental')->first();
             ProviderRecord::create([
                 'provider_id' => $viewing->provider_id, 'customer_id' => $viewing->customer_id,
                 'source_viewing_id' => $viewing->id, 'service' => 'spaces', 'listing_id' => $viewing->listing_id,
                 'listing_title' => $viewing->listing_title, 'kind' => 'tenancy', 'status' => 'active',
                 'starts_on' => $data['start'], 'ends_on' => $data['end'] ?? null,
-                'agreed_cents' => isset($data['amount']) ? ProviderRecords::cents($data['amount']) : null,
+                'agreed_cents' => array_key_exists('amount', $data) ? (isset($data['amount']) ? ProviderRecords::cents($data['amount']) : null) : ($listing ? ProviderRecords::cents($listing->price) : null),
+                'rent_period' => array_key_exists('rentPeriod', $data) ? $data['rentPeriod'] : $listing?->price_unit,
             ]);
         });
         return back()->with('success', 'Tenancy recorded.');
@@ -142,6 +142,7 @@ class ProviderCrmController extends Controller
             'amount' => ['nullable', 'regex:/^\d{1,8}(\.\d{1,2})?$/'],
             'start' => [$record->kind === 'tenancy' ? 'required' : 'prohibited', 'date_format:Y-m-d'],
             'end' => [$record->kind === 'tenancy' ? 'nullable' : 'prohibited', 'date_format:Y-m-d', 'after_or_equal:start'],
+            'rentPeriod' => [$record->kind === 'tenancy' ? 'nullable' : 'prohibited', Rule::in(array_keys(Marketplace::SPACE_RATE_PERIODS))],
         ]);
         DB::transaction(function () use ($record, $data) {
             $record = ProviderRecord::whereKey($record->id)->lockForUpdate()->firstOrFail();
@@ -155,6 +156,7 @@ class ProviderCrmController extends Controller
             if ($record->kind === 'tenancy') {
                 $changes['starts_on'] = $data['start'];
                 $changes['ends_on'] = $data['end'] ?? null;
+                if (array_key_exists('rentPeriod', $data)) $changes['rent_period'] = $data['rentPeriod'];
             }
             $record->update($changes);
         });

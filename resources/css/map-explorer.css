@@ -173,3 +173,51 @@
  .map-explorer.results-expanded .map-pages{gap:8px}
  .map-explorer.results-expanded.has-comparison .carousel-rail{padding-bottom:90px}
 }
+
+/* Icon-only card actions */
+.map-explorer .map-card-actions>.text-button{display:inline-flex;align-items:center;justify-content:center;width:40px;min-height:40px;padding:0;border:1px solid var(--line);border-radius:10px;color:var(--aadi-dark);transition:background-color .15s,transform .15s}
+.map-explorer .map-card-actions>.text-button:hover:not(:disabled){background:var(--aadi-tint)}
+.map-explorer .map-card-actions>.text-button:active:not(:disabled){transform:scale(.96)}
+.map-explorer .map-card-actions>.text-button:disabled{opacity:.45}
+.map-explorer .map-card-actions .text-button svg{width:20px;height:20px}
+.map-explorer .listing-kind{display:flex;align-items:center;gap:6px}
+.map-explorer .listing-kind svg{width:16px;height:16px;flex:none}
+.map-explorer .map-card-actions{justify-content:flex-start;gap:8px}
+.map-explorer .map-card-actions .compare-checkbox{margin-left:auto}
+
+/* Compact mobile card */
+@media(max-width:700px){
+.map-explorer .map-listing-photo{min-height:0}
+.map-explorer .map-listing-body{padding:8px 10px}
+.map-explorer .map-listing-body p{margin:3px 0}
+.map-explorer .map-listing .listing-badges{min-height:0}
+.map-explorer .map-listing .aadi-status,.map-explorer .map-listing .aadi-recommended{--as-icon:22px;--ar-icon:22px}
+.map-explorer .map-rate{font-size:17px}
+.map-explorer .map-card-actions{flex-wrap:nowrap;gap:6px;margin-top:4px;min-height:0}
+.map-explorer .map-card-actions>.text-button{width:36px;min-height:36px;flex:none}
+.map-explorer .map-card-actions .listing-view-button{flex:1 1 auto;min-height:36px;padding:6px 10px!important}
+.map-explorer .map-card-actions .compare-checkbox{margin-left:0;flex:none}
+}
+
+@media(max-width:700px){
+.map-explorer .map-card-actions .compare-checkbox{order:3;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.map-explorer .map-card-actions .compare-checkbox:has(input:checked){background:var(--aadi-tint);border-color:var(--teal)}
+.map-explorer .map-card-actions .compare-checkbox input{width:18px;height:18px;margin:0;accent-color:#137671}
+}
+
+/* Bare icon actions: no visible containers */
+.map-explorer .map-card-actions>.text-button,.map-explorer .map-card-actions .compare-checkbox{border:0!important;background:transparent!important;border-radius:8px}
+.map-explorer .map-card-actions>.text-button:hover:not(:disabled){background:transparent!important;color:var(--teal)}
+.map-explorer .map-card-actions .compare-checkbox:has(input:checked){background:transparent!important}
+
+/* Tighter bare-icon spacing */
+.map-explorer .map-card-actions{gap:2px}
+.map-explorer .map-card-actions>.text-button{width:30px}
+.map-explorer .map-card-actions .compare-checkbox{width:30px}
+.map-explorer .map-card-actions .listing-view-button{margin:0 6px}
+
+@media(max-width:700px){
+.map-explorer .map-card-actions{flex-wrap:nowrap!important;gap:0}
+.map-explorer .map-card-actions>.text-button,.map-explorer .map-card-actions .compare-checkbox{width:28px;flex:none}
+.map-explorer .map-card-actions .listing-view-button{min-width:0;margin:0 4px;padding:6px 8px!important;gap:5px}
+}

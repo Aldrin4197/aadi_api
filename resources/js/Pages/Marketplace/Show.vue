@@ -15,10 +15,12 @@ const props = defineProps({
     listing: Object,
     engagement: Object,
     timezone: String,
+    alertSubscribed: { type: Boolean, default: false },
     unavailableDates: { type: Array, default: () => [] },
 });
 const page = usePage();
 const save = useForm({});
+const alertForm = useForm({});
 const user = computed(() => page.props.auth?.user);
 const reviewFormOpen = ref(false);
 const directionsOpen = ref(false);
@@ -34,10 +36,11 @@ const canMessage = computed(() => user.value && user.value.id !== props.listing.
 const canReview = computed(() => user.value && user.value.id !== props.listing.ownerId
     && props.listing.status === 'active');
 const listingState = computed(() => {
+    if (props.listing.bookedNow) return 'Booked today';
     if (props.listing.availabilityPaused) {
         return props.listing.service === 'spaces' ? 'Occupied / unavailable' : 'Unavailable';
     }
-
+    if (props.listing.status === 'active' && !props.listing.availableNow) return 'Unavailable';
     const status = props.listing.status || 'Unknown';
     return status.charAt(0).toUpperCase() + status.slice(1);
 });
@@ -80,12 +83,13 @@ async function showReviewForm() {
                         <p class="large-price">{{ money(listing.price) }} <small>/ {{ listing.priceUnit }}</small></p>
                         <p class="listing-state">
                             <span>Availability</span>
-                            <strong :class="{ 'listing-state__value--active': !listing.availabilityPaused && listing.status === 'active', 'listing-state__value--paused': listing.availabilityPaused }">{{ listingState }}</strong>
+                            <strong :class="{ 'listing-state__value--active': listing.availableNow, 'listing-state__value--paused': !listing.availableNow }">{{ listingState }}</strong>
                         </p>
                     </div>
                     <div class="listing-actions" aria-label="Listing actions">
                         <button v-if="canReview" type="button" class="button review-link" @click="showReviewForm">Rate</button>
                         <button
+                            v-if="user?.id !== listing.ownerId || engagement.saved"
                             type="button"
                             class="button save-listing"
                             :aria-label="engagement.saved ? 'Remove saved listing' : 'Save listing'"
@@ -111,11 +115,22 @@ async function showReviewForm() {
                             class="button edit-listing"
                         >Edit listing</Link>
                         <ListingRequest
-                            v-else-if="listing.status === 'active' && !listing.availabilityPaused"
+                            v-else-if="listing.status === 'active' && !listing.availabilityPaused && listing.providerApproved"
                             :listing="listing"
                             :unavailable-dates="unavailableDates"
                         />
                         <p v-else class="muted">This listing is not accepting requests.</p>
+                        <div v-if="user && user.id !== listing.ownerId && listing.status === 'active' && !listing.isSample && (!listing.availableNow || alertSubscribed)" class="availability-alert">
+                            <p v-if="listing.bookedNow">Booked today. You can still request other available dates.</p>
+                            <button type="button" class="button" :disabled="alertForm.processing"
+                                @click="alertSubscribed
+                                    ? alertForm.delete(`/offers/${listing.service}/${listing.id}/availability-alert`, { preserveScroll: true })
+                                    : alertForm.put(`/offers/${listing.service}/${listing.id}/availability-alert`, { preserveScroll: true })">
+                                {{ alertSubscribed ? 'Cancel availability alert' : 'Notify once available' }}
+                            </button>
+                            <p>{{ alertSubscribed ? 'You will receive one in-app notification and email when available.' : 'Get a one-time in-app notification and email. This does not reserve the listing.' }}</p>
+                            <p v-if="alertForm.errors.availability" class="save-error" role="alert">{{ alertForm.errors.availability }}</p>
+                        </div>
                     </div>
                 </aside>
 
@@ -194,6 +209,8 @@ async function showReviewForm() {
 </template>
 
 <style scoped>
+.availability-alert { margin-top:14px; }
+.availability-alert p { color:var(--muted); font-size:var(--aadi-text-small); line-height:1.5; }
 .directions-button, .detail-section :deep(.directions-panel) { margin-bottom:12px; }
 .detail {
     max-width: 1320px;

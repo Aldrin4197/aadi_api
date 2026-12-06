@@ -2,6 +2,8 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\MarketplaceRequest;
+use App\Models\ProviderRecord;
 use App\Services\Marketplace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -48,5 +50,57 @@ class AccountDashboardTest extends TestCase
             $this->assertSame(array_reverse($photos), app(Marketplace::class)->dto($record->fresh(),$service)['photos']);
             $record->delete();
         }
+    }
+
+    public function test_dashboard_summarizes_private_provider_work_and_filters_records(): void
+    {
+        $this->withoutVite();
+        $this->travelTo(now()->startOfDay()->addHours(12));
+        $owner = User::factory()->create(['landlord_status' => 'approved']);
+        $other = User::factory()->create(['landlord_status' => 'approved']);
+        $customer = User::factory()->create();
+        $listing = $this->listing($owner, 'spaces');
+        $base = ['provider_id' => $owner->id, 'customer_id' => $customer->id, 'service' => 'spaces',
+            'listing_id' => $listing->id, 'listing_title' => 'Own listing'];
+        $current = ProviderRecord::create([...$base, 'kind' => 'tenancy', 'status' => 'active', 'starts_on' => today()->subDay()]);
+        $viewing = ProviderRecord::create([...$base, 'kind' => 'viewing', 'status' => 'scheduled', 'starts_on' => today()->addDay()]);
+        ProviderRecord::create([...$base, 'kind' => 'viewing', 'status' => 'scheduled', 'starts_on' => today()->subDay()]);
+        ProviderRecord::create([...$base, 'kind' => 'tenancy', 'status' => 'completed', 'starts_on' => today()->addDay()]);
+        $unapproved = ProviderRecord::create([...$base, 'service' => 'haul', 'kind' => 'rental', 'status' => 'scheduled', 'starts_on' => today()->addDay()]);
+        ProviderRecord::create([...$base, 'provider_id' => $other->id, 'kind' => 'tenancy', 'status' => 'active', 'starts_on' => today()]);
+        $current->payments()->create(['amount_cents' => 12345, 'paid_on' => today()]);
+        $voided = $current->payments()->create(['amount_cents' => 99999, 'paid_on' => today()]);
+        $voided->forceFill(['voided_at' => now()])->save();
+        $unapproved->payments()->create(['amount_cents' => 50000, 'paid_on' => today()]);
+        MarketplaceRequest::create([...$base, 'requested_at' => now()->addDay(), 'status' => 'pending']);
+        MarketplaceRequest::create([...$base, 'requested_at' => now()->addDay(), 'status' => 'accepted']);
+        MarketplaceRequest::create([...$base, 'provider_id' => $other->id, 'requested_at' => now()->addDay(), 'status' => 'pending']);
+
+        $this->actingAs($owner)->get('/dashboard')->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('pendingRequests', 1)->where('recordCounts.current', 1)
+                ->where('recordCounts.upcoming', 1)->where('recordCounts.viewings', 2)
+                ->where('recordCounts.recordedCents', 12345)->has('upcomingRecords', 1)
+                ->where('upcomingRecords.0.id', $viewing->id));
+        $this->get('/provider/records?status=upcoming')->assertInertia(fn (Assert $page) => $page
+            ->has('records.data', 1)->where('records.data.0.id', $viewing->id));
+        $this->get('/provider/records?status=viewings')->assertInertia(fn (Assert $page) => $page
+            ->has('records.data', 2));
+    }
+
+    public function test_dashboard_listing_analytics_follow_the_existing_perk(): void
+    {
+        $this->withoutVite();
+        config(['aadi_plus.enabled' => true]);
+        $owner = User::factory()->create(['landlord_status' => 'approved']);
+        $viewer = User::factory()->create();
+        $listing = $this->listing($owner, 'spaces');
+        \Illuminate\Support\Facades\DB::table('favorites')->insert(['user_id' => $viewer->id, 'listing_id' => $listing->id, 'created_at' => now(), 'updated_at' => now()]);
+        $this->actingAs($owner)->get('/dashboard')->assertInertia(fn (Assert $page) => $page
+            ->where('analyticsEnabled', false)->missing('recentListings.0.analytics'));
+        $owner->forceFill(['aadi_plus_until' => now()->addMonth()])->save();
+        $this->actingAs($owner->fresh())->get('/dashboard')->assertInertia(fn (Assert $page) => $page
+            ->where('analyticsEnabled', true)->where('recentListings.0.analytics.currentSaves', 1)
+            ->where('recentListings.0.analytics.views7Days', 0));
     }
 }

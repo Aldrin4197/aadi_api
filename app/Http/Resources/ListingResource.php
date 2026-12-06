@@ -20,6 +20,7 @@ class ListingResource extends JsonResource
             'category' => $this->category instanceof \BackedEnum ? $this->category->value : $this->category,
             'type' => $this->type instanceof \BackedEnum ? $this->type->value : $this->type,
             'price' => (float) $this->price,
+            'priceUnit' => $this->price_unit,
             'pricingType' => $this->pricing_type ?? 'fixed',
             'currency' => $this->currency,
             'location' => [

@@ -1,19 +1,17 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import CityPicker from './CityPicker.vue';
 import SearchIcon from './SearchIcon.vue';
-import AadiHeroScene from './AadiHeroScene.vue';
 
 defineProps({ busy: Boolean });
 const emit = defineEmits(['search', 'locate']);
 const active = ref('spaces');
 const city = ref(null);
 const scenes = {
-    spaces: { label: 'Spaces', image: 'space-studio', title: 'Room for your next chapter.', text: 'From a first apartment to a space for your business.' },
-    haul: { label: 'Vehicles', image: 'vehicle-van', title: 'A little help with the big moves.', text: 'Find a vehicle for moving day and everyday plans.' },
-    raketeer: { label: 'Rakets', image: 'raket-repair', title: 'The right skills, closer to home.', text: 'Discover local help for repairs, projects and more.' },
+    spaces: { label: 'Spaces' },
+    haul: { label: 'Vehicles' },
+    raketeer: { label: 'Rakets' },
 };
-const scene = computed(() => scenes[active.value]);
 const submit = () => emit('search', { service: active.value, city: city.value });
 </script>
 <template>
@@ -23,7 +21,7 @@ const submit = () => emit('search', { service: active.value, city: city.value })
             <h1 id="home-title">Big plans.<br /><em>Good finds nearby.</em></h1>
             <p class="aadi-hero-description">Find a place, rent a vehicle, or discover a local raketeer. See what’s nearby, compare your options, and keep the ones you love.</p>
             <form class="hero-search" role="search" aria-label="Search Aadi" @submit.prevent="submit">
-                <div class="hero-tabs" role="group" aria-label="What are you looking for?">
+                <div class="hero-tabs" role="group" aria-label="Search category">
                     <button v-for="(item, key) in scenes" :key="key" type="button" :aria-pressed="active === key" @click="active = key"><SearchIcon :name="key" />{{ item.label }}</button>
                 </div>
                 <div class="hero-search-row">
@@ -32,12 +30,9 @@ const submit = () => emit('search', { service: active.value, city: city.value })
                 </div>
                 <button type="button" class="hero-locate" :disabled="busy" @click="emit('locate', active)"><SearchIcon name="location" />Use my current location</button>
             </form>
-            <div class="aadi-hero-actions"><a href="#how-it-works" class="landing-text-link">See how Aadi works</a></div>
-            <p class="aadi-hero-foot">Browse freely. Requests require an account and provider acceptance; payment is arranged directly.</p>
         </div>
-        <figure class="hero-scene hero-switcher">
-            <AadiHeroScene :category="active" :fallback-src="`/images/illustrations/${scene.image}.svg`" :label="scene.label" />
-            <figcaption aria-live="polite"><strong>{{ scene.title }}</strong><p>{{ scene.text }}</p><span class="hero-illustration-note">Illustration · explore live listings below</span></figcaption>
+        <figure class="hero-scene">
+            <img src="/images/landing/aadi-hero.jpg" alt="Illustration of a woman holding a phone displaying an example Aadi map" width="1170" height="941" fetchpriority="high" />
         </figure>
     </section>
 </template>
@@ -54,7 +49,5 @@ const submit = () => emit('search', { service: active.value, city: city.value })
 .hero-locate{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;padding:0 4px;font-size:12px;font-weight:700;color:#137671;cursor:pointer}
 .hero-locate:hover{text-decoration:underline;text-underline-offset:4px}
 .hero-locate:disabled{opacity:.5;cursor:wait}
-.hero-switcher figcaption{display:block}.hero-switcher figcaption strong{display:block;font-size:17px}.hero-switcher figcaption p{font-size:13px;line-height:1.6;margin-top:6px;color:#586e6c}.hero-switcher .hero-illustration-note{display:block!important;margin-top:10px;font-size:10px;color:#637b76}
-.aadi-hero-actions{margin-top:12px}
 @media(max-width:700px){.hero-search-row{flex-direction:column}.hero-search-row .button{width:100%}}
 </style>

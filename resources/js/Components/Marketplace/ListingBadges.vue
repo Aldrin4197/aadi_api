@@ -13,13 +13,13 @@ const statusTypes = ['featured', 'top-rated', 'new', 'popular', 'available-now']
             :key="type"
             :type="type"
             :active="Boolean(badges[type])"
-            icon-style="filled"
+            icon-style="line"
             variant="icon"
             size="sm"
         />
         <AadiRecommendedBadge
             :active="Boolean(badges.recommended)"
-            icon-style="filled"
+            icon-style="line"
             variant="icon"
             size="sm"
         />

@@ -28,6 +28,7 @@ class Listing extends Model
         'category',
         'type',
         'price',
+        'price_unit',
         'pricing_type',
         'currency',
         'lat',

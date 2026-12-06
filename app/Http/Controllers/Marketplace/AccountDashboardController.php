@@ -2,7 +2,12 @@
 namespace App\Http\Controllers\Marketplace;
 
 use App\Http\Controllers\Controller;
+use App\Models\MarketplaceRequest;
+use App\Models\ProviderRecord;
+use App\Services\AadiPlusPerks;
+use App\Services\ListingEngagement;
 use App\Services\Marketplace;
+use App\Services\ProviderRecords;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -29,14 +34,25 @@ class AccountDashboardController extends Controller
                 $recent->push(collect($item)->only(['id','service','title','photos','price','priceUnit','status','createdAt'])->all());
             }
         }
+        $services = array_column(array_filter($inventory, fn ($item) => $item['roleStatus'] === 'approved'), 'service');
+        $recent = $recent->sortByDesc('createdAt')->take(4)->values();
+        $analytics = app(AadiPlusPerks::class)->summary($request->user())['analytics'];
+        if ($analytics) $recent = app(ListingEngagement::class)->withAnalytics($recent);
+        $upcoming = ProviderRecord::where('provider_id', $request->user()->id)->whereIn('service', $services)
+            ->whereIn('status', ['scheduled', 'active'])->whereDate('starts_on', '>=', today())
+            ->orderBy('starts_on')->orderBy('id')->limit(5)->get()
+            ->map(fn ($record) => [
+                'id' => $record->id, 'service' => $record->service, 'listingId' => $record->listing_id,
+                'listingTitle' => $record->listing_title, 'kind' => $record->kind,
+                'start' => $record->starts_on->toDateString(),
+            ]);
         return Inertia::render('Account/Dashboard', [
             'inventory' => $inventory,
-            'recentListings' => $recent->sortByDesc('createdAt')->take(4)->values(),
-            'crmCurrent' => \App\Models\ProviderRecord::where('provider_id', $request->user()->id)
-                ->whereIn('service', array_column(array_filter($inventory, fn ($item) => $item['roleStatus'] === 'approved'), 'service'))
-                ->whereIn('kind', ['tenancy', 'rental', 'job'])->whereIn('status', ['scheduled', 'active'])
-                ->whereDate('starts_on', '<=', today())
-                ->where(fn ($q) => $q->whereNull('ends_on')->orWhereDate('ends_on', '>=', today()))->count(),
-        ]);
+            'recentListings' => $recent,
+            'analyticsEnabled' => $analytics,
+            'recordCounts' => app(ProviderRecords::class)->counts($request->user(), $services),
+            'pendingRequests' => MarketplaceRequest::where('provider_id', $request->user()->id)->where('status', 'pending')->count(),
+            'upcomingRecords' => $upcoming,
+        ])->toResponse($request)->header('Cache-Control', 'private, no-store');
     }
 }

@@ -8,6 +8,7 @@ use App\Models\ProviderRecordArchive;
 use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -75,6 +76,10 @@ class AccountDeletionService
         Storage::disk('public')->deleteDirectory('avatars/'.$id);
         Storage::disk('public')->deleteDirectory('listing-photos/'.$id);
         Storage::disk('local')->deleteDirectory('provider-documents/'.$id);
+        Storage::disk('local')->deleteDirectory('portfolio/'.$id);
+        if (! Storage::disk('local')->deleteDirectory('wanted-photos/'.$id)) {
+            Log::warning('Could not delete Wanted post photos for a deleted account.', ['user_id' => $id]);
+        }
     }
 
     /** @return array{deleted:int, expired_records:int, expired_provider_records:int} */
@@ -113,6 +118,7 @@ class AccountDeletionService
                             'start' => $record->starts_on->toDateString(),
                             'end' => $record->ends_on?->toDateString(),
                             'agreedCents' => $record->agreed_cents,
+                            'rentPeriod' => $record->rent_period,
                             'payments' => $record->payments->map(fn ($payment) => [
                                 'amountCents' => $payment->amount_cents,
                                 'paidOn' => $payment->paid_on->toDateString(),

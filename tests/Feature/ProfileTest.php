@@ -23,6 +23,29 @@ class ProfileTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_owner_and_public_profile_share_content_without_exposing_private_details(): void
+    {
+        $owner = User::factory()->create(['bio' => 'Local host', 'address' => 'Private address', 'phone' => '09123456789']);
+        $viewer = User::factory()->create();
+
+        $this->actingAs($owner)->withoutVite()->get('/profile')
+            ->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+            ->assertInertia(fn (Assert $page) => $page->component('Marketplace/ProviderProfile')
+                ->where('provider.id', (string) $owner->id)->where('provider.bio', 'Local host')
+                ->where('profile.address', 'Private address')->has('portfolio')->has('results'));
+
+        $this->get('/providers/'.$owner->id)
+            ->assertInertia(fn (Assert $page) => $page->component('Marketplace/ProviderProfile')
+                ->where('provider.id', (string) $owner->id)->where('profile.address', 'Private address'));
+
+        $this->actingAs($viewer)->get('/providers/'.$owner->id)
+            ->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+            ->assertInertia(fn (Assert $page) => $page->component('Marketplace/ProviderProfile')
+                ->where('provider.id', (string) $owner->id)->where('provider.bio', 'Local host')
+                ->missing('profile')->missing('profileIncomplete')->missing('provider.address')->missing('provider.phone'));
+        $this->getJson('/api/v1/providers/'.$owner->id)->assertOk()->assertJsonMissingPath('profile');
+    }
+
     public function test_settings_requires_authentication_and_shows_only_the_current_users_connections(): void
     {
         $this->get('/settings')->assertRedirect('/login');

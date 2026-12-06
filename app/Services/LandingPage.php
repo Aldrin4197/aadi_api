@@ -18,9 +18,11 @@ class LandingPage
                 ->with($service === 'raketeer' ? 'provider' : 'owner')
                 ->where('status', $service === 'spaces' ? 'active' : 'available');
             if ($service === 'spaces') $query->where('category', 'space_rental');
+            app(ListingAvailability::class)->onlyAvailable($query, $service);
             $records = $query->latest()->orderByDesc('id')->limit(2)->get();
-            $badges = app(ListingBadgeService::class)->forRecords($records, $service);
-            foreach ($records as $record) $featured[] = $this->market->dto($record, $service, null, $badges[(string) $record->id]);
+            $booked = array_flip(app(ListingAvailability::class)->bookedIds($service, $records->pluck('id')->all()));
+            $badges = app(ListingBadgeService::class)->forRecords($records, $service, null, $booked);
+            foreach ($records as $record) $featured[] = $this->market->dto($record, $service, null, $badges[(string) $record->id], isset($booked[(string) $record->id]));
         }
 
         $reviews = collect(config('aadi_landing.reviews', []))

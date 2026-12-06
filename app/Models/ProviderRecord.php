@@ -11,7 +11,7 @@ class ProviderRecord extends Model
 {
     use HasUlids;
 
-    protected $fillable = ['provider_id', 'customer_id', 'request_id', 'source_viewing_id', 'service', 'listing_id', 'listing_title', 'kind', 'status', 'starts_on', 'ends_on', 'agreed_cents'];
+    protected $fillable = ['provider_id', 'customer_id', 'request_id', 'source_viewing_id', 'service', 'listing_id', 'listing_title', 'kind', 'status', 'starts_on', 'ends_on', 'agreed_cents', 'rent_period'];
 
     protected function casts(): array
     {

@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\Marketplace;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -20,15 +22,49 @@ class AdminTablesTest extends TestCase
         return $admin;
     }
 
-    private function listing(User $owner, string $service, string $title, float $price, string $status = 'active'): void
+    private function listing(User $owner, string $service, string $title, float $price, string $status = 'active'): Model
     {
         $owner->forceFill(['aadi_plus_until' => now()->addYear()])->save();
-        app(Marketplace::class)->save($owner, $service, [
+        return app(Marketplace::class)->save($owner, $service, [
             'title' => $title, 'description' => 'Table fixture.', 'type' => Marketplace::TYPES[$service][0],
             'price' => $price, 'status' => $status, 'photos' => [],
             'location' => ['lat' => 11.77, 'lng' => 124.88, 'address' => 'Catbalogan', 'city' => 'Catbalogan'],
             'details' => ['brand' => 'Toyota', 'model' => 'Hiace', 'year' => 2024],
         ]);
+    }
+
+    public function test_marketplace_tables_show_recorded_views_and_current_saves_for_each_listing(): void
+    {
+        $this->withoutVite();
+        $owner = User::factory()->create(['landlord_status' => 'approved', 'vehicle_owner_status' => 'approved', 'service_provider_status' => 'approved']);
+        $savers = User::factory()->count(2)->create();
+        $admin = $this->admin();
+
+        foreach (['spaces' => 'listings', 'haul' => 'vehicles', 'raketeer' => 'services'] as $service => $path) {
+            $listing = $this->listing($owner, $service, 'Engaged '.$service, 500);
+            $this->listing($owner, $service, 'No engagement '.$service, 500);
+            $viewTable = $service === 'spaces' ? 'listing_views' : 'marketplace_listing_views';
+            $saveTable = $service === 'spaces' ? 'favorites' : 'marketplace_saves';
+            $serviceField = $service === 'spaces' ? [] : ['service' => $service];
+            foreach ([now()->subDays(30), now()] as $viewedAt) {
+                DB::table($viewTable)->insert(['listing_id' => $listing->id, 'viewed_at' => $viewedAt, ...$serviceField]);
+            }
+            foreach ($savers as $saver) {
+                DB::table($saveTable)->insert(['listing_id' => $listing->id, 'user_id' => $saver->id, ...$serviceField]);
+            }
+            if ($service !== 'spaces') {
+                $otherService = $service === 'haul' ? 'raketeer' : 'haul';
+                DB::table($viewTable)->insert(['listing_id' => $listing->id, 'viewed_at' => now(), 'service' => $otherService]);
+                DB::table($saveTable)->insert(['listing_id' => $listing->id, 'user_id' => $savers[0]->id, 'service' => $otherService]);
+            }
+            $this->actingAs($admin)->get("/admin/$path?q=Engaged")->assertOk()->assertInertia(fn (Assert $p) => $p
+                ->has('listings.data', 1)->where('listings.data.0.viewsCount', 2)->where('listings.data.0.savesCount', 2));
+            DB::table($saveTable)->where('listing_id', $listing->id)->where('user_id', $savers[1]->id)
+                ->when($service !== 'spaces', fn ($query) => $query->where('service', $service))->delete();
+            $this->get("/admin/$path?q=Engaged")->assertInertia(fn (Assert $p) => $p->where('listings.data.0.savesCount', 1));
+            $this->get("/admin/$path?q=No%20engagement")->assertOk()->assertInertia(fn (Assert $p) => $p
+                ->has('listings.data', 1)->where('listings.data.0.viewsCount', 0)->where('listings.data.0.savesCount', 0));
+        }
     }
 
     public function test_users_can_be_filtered_by_role_status_and_sorted_by_listings(): void

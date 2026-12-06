@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DeleteAccountRequest;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Services\AccountDeletionService;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,14 +18,9 @@ class ProfileController extends Controller
     /**
      * Display the user's profile form.
      */
-    public function edit(Request $request): Response
+    public function edit(Request $request, \App\Http\Controllers\Marketplace\ProviderProfileController $profiles, \App\Services\Marketplace $market): Response
     {
-        return Inertia::render('Profile/Edit', [
-            'profile' => $request->user()->only(['name','email','phone','bio','city','address','birth_date','sex_assigned_at_birth','avatar_url','email_verified_at']),
-            'profileIncomplete' => !$request->user()->hasCompleteProfile(),
-            'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
-            'status' => session('status'),
-        ])->toResponse($request)->header('Cache-Control', 'private, no-store');
+        return $profiles($request, $request->user(), $market);
     }
 
     public function settings(Request $request): InertiaResponse

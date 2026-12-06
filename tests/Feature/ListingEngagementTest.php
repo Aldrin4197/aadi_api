@@ -64,4 +64,28 @@ class ListingEngagementTest extends TestCase {
         $this->putJson('/api/v1/offers/spaces/missing/review')->assertUnauthorized();
         $this->getJson('/api/v1/saved-listings')->assertUnauthorized();
     }
+    public function test_owners_cannot_save_their_own_listings_but_can_remove_old_self_saves(): void {
+        $owner = User::factory()->create(['landlord_status'=>'approved','vehicle_owner_status'=>'approved','service_provider_status'=>'approved']);
+        $viewer = User::factory()->create();
+        foreach (array_keys(Marketplace::TYPES) as $service) {
+            $record = app(Marketplace::class)->save($owner, $service, [
+                'title'=>'Test listing', 'description'=>'Test description', 'type'=>Marketplace::TYPES[$service][0],
+                'price'=>1000, 'status'=>'active', 'photos'=>[],
+                'location'=>['lat'=>11.77,'lng'=>124.88,'city'=>'Catbalogan','address'=>'Test address'],
+                'details'=>['brand'=>'Toyota','model'=>'Hiace','year'=>2024],
+            ]);
+            $web = "/offers/$service/{$record->id}/save";
+            $api = "/api/v1/offers/$service/{$record->id}/save";
+            $table = $service === 'spaces' ? 'favorites' : 'marketplace_saves';
+            $key = ['user_id' => $owner->id, 'listing_id' => $record->id];
+            if ($service !== 'spaces') $key['service'] = $service;
+            $this->actingAs($owner)->put($web)->assertForbidden();
+            $this->actingAs($owner, 'sanctum')->putJson($api)->assertForbidden();
+            $this->assertDatabaseMissing($table, $key);
+            \Illuminate\Support\Facades\DB::table($table)->insert([...$key, 'created_at'=>now(), 'updated_at'=>now()]);
+            $this->deleteJson($api)->assertNoContent();
+            $this->assertDatabaseMissing($table, $key);
+            $this->actingAs($viewer, 'sanctum')->putJson($api)->assertNoContent();
+        }
+    }
 }

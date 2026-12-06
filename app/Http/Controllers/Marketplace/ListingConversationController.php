@@ -36,9 +36,15 @@ class ListingConversationController extends Controller
         ]);
         $conversation->load(['customer:id,name,avatar_path,avatar_url', 'provider:id,name,avatar_path,avatar_url']);
         $other = $conversation->customer_id === $request->user()->id ? $conversation->provider : $conversation->customer;
-        $listing = $market->model($conversation->service)::find($conversation->listing_id);
-        $canViewListing = $listing && ($market->listingStatus($listing, $conversation->service) === 'active'
-            || $request->user()->is_admin || $market->owns($request->user(), $listing, $conversation->service));
+        if ($conversation->source === 'wanted') {
+            $listingUrl = \App\Models\WantedPost::whereKey($conversation->listing_id)->exists()
+                ? '/wanted?mine='.($conversation->customer_id === $request->user()->id ? '1' : '0') : null;
+        } else {
+            $listing = $market->model($conversation->service)::find($conversation->listing_id);
+            $canViewListing = $listing && ($market->listingStatus($listing, $conversation->service) === 'active'
+                || $request->user()->is_admin || $market->owns($request->user(), $listing, $conversation->service));
+            $listingUrl = $canViewListing ? "/offers/{$conversation->service}/{$conversation->listing_id}" : null;
+        }
         $messages = $conversation->messages()->orderByDesc('id')->paginate(40);
         $messages->setCollection($messages->getCollection()->reverse()->values()->map(fn (ListingMessage $message) => [
             'id' => $message->id, 'body' => $message->body, 'mine' => $message->sender_id === $request->user()->id,
@@ -49,7 +55,7 @@ class ListingConversationController extends Controller
             'conversations' => $this->conversationsFor($request->user(), 'conversation_page'),
             'conversation' => [
                 'id' => $conversation->id, 'listingTitle' => $conversation->listing_title,
-                'listingUrl' => $canViewListing ? "/offers/{$conversation->service}/{$conversation->listing_id}" : null,
+                'listingUrl' => $listingUrl,
                 'other' => ['id' => $other->id, 'name' => $other->name, 'avatar_url' => $other->avatar_url],
             ],
             'messages' => $messages,
@@ -129,7 +135,7 @@ class ListingConversationController extends Controller
     {
         $conversation->messages()->create(['sender_id' => $sender->id, 'body' => $body]);
         $conversation->touch();
-        $recipient->notify(new AppNotification('message', 'New listing message', $sender->name.' sent a message about '.$conversation->listing_title.'.', "/messages/{$conversation->id}"));
+        $recipient->notify(new AppNotification('message', 'New listing message', $sender->name.' sent a message about '.$conversation->listing_title.'.', "/messages/{$conversation->id}", service: $conversation->service));
         app(RealtimePublisher::class)->publish((string) $sender->id, 'message');
     }
 }

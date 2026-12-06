@@ -18,6 +18,7 @@ class NotificationController extends Controller
             'text' => $n->data['text'] ?? '',
             'href' => $n->data['href'] ?? null,
             'tone' => $n->data['tone'] ?? 'info',
+            'service' => $n->data['service'] ?? null,
             'read' => $n->read_at !== null,
             'createdAt' => $n->created_at->toIso8601String(),
         ])->values();

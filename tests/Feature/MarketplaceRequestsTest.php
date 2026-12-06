@@ -119,6 +119,8 @@ class MarketplaceRequestsTest extends TestCase
             if ($service === 'spaces') $this->post($url, $payload)->assertRedirect('/login');
             $this->actingAs($customer)->post($url, $payload)->assertRedirect('/requests');
             $item = MarketplaceRequest::where('service', $service)->firstOrFail();
+            $this->actingAs($provider)->getJson('/notifications')->assertJsonFragment(['service' => $service]);
+            $this->actingAs($customer);
             $this->assertSame('pending', $item->status);
             $this->assertSame($service === 'haul', $item->driver_requested);
             $this->get('/requests')->assertInertia(fn (Assert $page) => $page->component('Account/Requests')
@@ -126,6 +128,8 @@ class MarketplaceRequestsTest extends TestCase
             $this->actingAs($provider)->patch('/requests/'.$item->id, ['action' => 'accept'])->assertSessionHasErrors('shareContact');
             $this->patch('/requests/'.$item->id, ['action' => 'accept', 'shareContact' => true])->assertRedirect();
             $this->assertSame('accepted', $item->fresh()->status);
+            $this->actingAs($customer)->getJson('/notifications')->assertJsonFragment(['service' => $service]);
+            $this->actingAs($provider);
             $this->get('/requests')->assertInertia(fn (Assert $page) => $page
                 ->where('requests.data.0.contact.email', $customer->email)->where('requests.data.0.contact.phone', $customer->phone));
             $this->actingAs($customer)->get('/requests')->assertInertia(fn (Assert $page) => $page

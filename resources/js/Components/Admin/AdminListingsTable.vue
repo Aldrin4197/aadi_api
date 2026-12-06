@@ -37,7 +37,7 @@ const dateText = value => new Date(value).toLocaleDateString('en-PH', { year: 'n
 </script>
 
 <template>
-    <p class="table-hint">{{ (totals.live ?? 0).toLocaleString() }} live of {{ (totals.all ?? 0).toLocaleString() }} listings. Select a listing to inspect its photos, details, owner and status.</p>
+    <p class="table-hint">{{ (totals.live ?? 0).toLocaleString() }} live of {{ (totals.all ?? 0).toLocaleString() }} listings. Views are all-time marketplace detail views (excluding separate API counters); saves are current saves. Select a listing to inspect its photos, details, owner and status.</p>
 
     <AdminFilters :active="active" :summary="`${listings.total.toLocaleString()} ${listings.total === 1 ? 'listing' : 'listings'} found`" @reset="reset(keys)">
         <label class="grow">Search<input v-model="state.q" type="search" placeholder="Title, location, owner name or email" maxlength="150" @input="search" /></label>
@@ -63,6 +63,8 @@ const dateText = value => new Date(value).toLocaleDateString('en-PH', { year: 'n
                     <SortableTh column="price" :sort="state.sort" :dir="state.dir" @sort="sortBy($event)">Price</SortableTh>
                     <SortableTh column="owner" :sort="state.sort" :dir="state.dir" @sort="sortBy($event)">Owner / provider</SortableTh>
                     <SortableTh column="status" :sort="state.sort" :dir="state.dir" @sort="sortBy($event)">Status</SortableTh>
+                    <th scope="col">Views</th>
+                    <th scope="col">Saves</th>
                     <SortableTh column="created" :sort="state.sort" :dir="state.dir" @sort="sortBy($event, 'desc')">Listed</SortableTh>
                     <th scope="col"><span class="sr-only">Preview</span></th>
                 </tr>
@@ -86,10 +88,12 @@ const dateText = value => new Date(value).toLocaleDateString('en-PH', { year: 'n
                         <small :class="item.providerApproved ? 'ok' : 'warn'">{{ item.providerApproved ? 'Approved provider' : 'Role not approved' }}</small>
                     </td>
                     <td><span class="table-status" :class="{ 'is-active': live.has(item.sourceStatus) }">{{ item.sourceStatus }}</span></td>
+                    <td class="table-count"><span v-if="item.viewsCount == null" aria-label="View count unavailable" title="View count unavailable">—</span><template v-else>{{ item.viewsCount.toLocaleString() }}</template></td>
+                    <td class="table-count"><span v-if="item.savesCount == null" aria-label="Save count unavailable" title="Save count unavailable">—</span><template v-else>{{ item.savesCount.toLocaleString() }}</template></td>
                     <td class="nowrap">{{ dateText(item.createdAt) }}</td>
                     <td><button type="button" class="table-inspect" :aria-label="`Inspect ${item.title}`" aria-haspopup="dialog" @click="selected = item">Inspect ↗</button></td>
                 </tr>
-                <tr v-if="!listings.data.length"><td colspan="7" class="table-empty">No listings match these filters.</td></tr>
+                <tr v-if="!listings.data.length"><td colspan="9" class="table-empty">No listings match these filters.</td></tr>
             </tbody>
         </table>
     </div>
@@ -114,6 +118,7 @@ const dateText = value => new Date(value).toLocaleDateString('en-PH', { year: 'n
 .cap { text-transform:capitalize; }
 .nowrap { white-space:nowrap; color:#586e6c; }
 .table-price { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.table-count { font-variant-numeric:tabular-nums; }
 .table-status { display:inline-block; background:#eff3f1; padding:5px 8px; border-radius:6px; text-transform:capitalize; font-size:11px; }
 .table-status.is-active { background:#e0f4eb; color:#12675f; }
 .table-inspect { border:1px solid #b7d8d0; border-radius:8px; min-height:44px; padding:10px 12px; font-weight:600; color:#12675f; white-space:nowrap; }

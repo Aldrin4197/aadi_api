@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import { cityLabel, searchCities } from './citySearch.mjs';
-const props = defineProps({ selected: String, disabled: Boolean });
+const props = defineProps({ selected: String, disabled: Boolean, clearLabel: { type: String, default: 'All locations' }, loadError: { type: String, default: 'City search could not load. Try again or enter the location manually.' } });
 const emit = defineEmits(['select', 'clear']);
 const uid = useId();
 const open = ref(false), query = ref(''), cities = ref([]), loading = ref(false), error = ref(''), input = ref(null), trigger = ref(null);
@@ -15,7 +15,7 @@ async function load() {
     const body = await response.json();
     if (!Array.isArray(body.cities) || !body.cities.length) throw new Error('directory');
     cities.value = body.cities;
-  } catch { error.value = 'City search could not load. Try again or enter the location manually.'; }
+  } catch { error.value = props.loadError; }
   finally { loading.value = false; }
 }
 async function toggle() {
@@ -23,12 +23,16 @@ async function toggle() {
   if (open.value) { query.value = ''; load(); await nextTick(); input.value?.focus(); }
 }
 function close() { open.value = false; trigger.value?.focus(); }
+function escape(event) {
+  if (!open.value) return;
+  event.stopPropagation(); event.preventDefault(); close();
+}
 function select(city) { close(); emit('select', { ...city, label:cityLabel(city) }); }
 function clear() { close(); emit('clear'); }
 watch(() => props.disabled, disabled => { if(disabled) open.value=false; });
 </script>
 <template>
-<div class="city-picker" @keydown.esc.stop.prevent="close">
+<div class="city-picker" @keydown.esc="escape">
   <button ref="trigger" type="button" class="city-trigger" :disabled="disabled" :aria-expanded="open" :aria-controls="'city-search-panel-'+uid" @click="toggle"><span>{{ selected || 'Search a city or municipality' }}</span><span aria-hidden="true">⌄</span></button>
   <section v-if="open" :id="'city-search-panel-'+uid" class="city-search-panel" aria-label="Find a Philippine city">
     <div class="city-search-heading"><strong>Where are you looking?</strong><button type="button" aria-label="Close city search" @click="close">×</button></div>
@@ -42,7 +46,7 @@ watch(() => props.disabled, disabled => { if(disabled) open.value=false; });
       <p v-else class="sr-only" role="status">{{ matches.length }} matching locations. Tab to choose a result.</p>
       <ul class="city-results"><li v-for="city in matches" :key="city.id"><button type="button" @click="select(city)"><strong>{{ city.name }}</strong><span>{{ [city.province,city.region].filter(Boolean).join(' · ') }}</span></button></li></ul>
     </template>
-    <div class="city-search-footer"><button type="button" class="text-button" @click="clear">All locations</button><small>Location data: <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a></small></div>
+    <div class="city-search-footer"><button type="button" class="text-button" @click="clear">{{ clearLabel }}</button><small>Location data: <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a></small></div>
   </section>
 </div>
 </template>

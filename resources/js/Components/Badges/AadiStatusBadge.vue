@@ -4,7 +4,7 @@ import { statusBadges } from './statusBadges.js';
 const props = defineProps({
   type: { type: String, required: true, validator: value => Object.hasOwn(statusBadges, value) },
   active: { type: Boolean, default: false },
-  iconStyle: { type: String, default: 'filled', validator: value => ['outline', 'filled'].includes(value) },
+  iconStyle: { type: String, default: 'filled', validator: value => ['outline', 'filled', 'line'].includes(value) },
   variant: { type: String, default: 'pill', validator: value => ['pill', 'emblem', 'icon'].includes(value) },
   size: { type: String, default: 'md', validator: value => ['sm', 'md', 'lg'].includes(value) },
 });
@@ -42,6 +42,9 @@ const badge = computed(() => Object.hasOwn(statusBadges, props.type) ? statusBad
 .aadi-status--filled .aadi-status__glyph { stroke: white; }
 .aadi-status--filled.aadi-status--pill { color: white; background: var(--as-color); border-color: var(--as-color); }
 .aadi-status--filled.aadi-status--pill .aadi-status__tile { stroke: white; stroke-opacity: .5; }
+.aadi-status--line { color: var(--as-color); }
+.aadi-status--line .aadi-status__tile { fill: none; stroke: none; }
+.aadi-status--line .aadi-status__glyph { stroke: var(--as-color); }
 .aadi-status--emblem { flex-direction: column; gap: 14px; }
 .aadi-status--emblem .aadi-status__mark { width: var(--as-emblem); height: var(--as-emblem); }
 .aadi-status--emblem .aadi-status__label { font-size: var(--as-title); }

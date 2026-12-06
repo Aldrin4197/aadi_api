@@ -37,7 +37,7 @@ function backdrop(event) {
                 <ListingBadges :badges="item.badges" />
                 <h2>{{ item.title }}</h2>
                 <p class="preview-where">{{ item.location?.city || 'Location details available after login' }}<template v-if="item.type"> · <span class="preview-type">{{ item.type.replace(/([A-Z])/g, ' $1') }}</span></template></p>
-                <p v-if="item.availabilityPaused" class="preview-category">{{ item.service === 'spaces' ? 'Occupied / unavailable' : 'Currently unavailable' }}</p><p class="preview-rate"><strong>{{ formatPrice(item.price) }}</strong> / {{ item.priceUnit }}</p>
+                <p v-if="item.availableNow === false" class="preview-category">{{ item.bookedNow ? 'Booked today' : item.service === 'spaces' && item.availabilityPaused ? 'Occupied / unavailable' : 'Currently unavailable' }}</p><p class="preview-rate"><strong>{{ formatPrice(item.price) }}</strong> / {{ item.priceUnit }}</p>
                 <p class="preview-note">Listed rates may exclude additional charges. Confirm availability and terms with the provider.</p>
                 <ListingOwner :listing="item" preview />
                 <footer>

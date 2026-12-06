@@ -56,9 +56,10 @@ class UserListingsController extends Controller {
         $query=$market->model($service)::where($service==='raketeer'?'provider_id':'owner_id',$user->id)->with($service==='raketeer'?'provider':'owner');
         if ($service==='spaces') $query->where('category','space_rental');
         $page=$query->latest()->paginate(AdminTable::perPage($request, 12, [12, 24, 48]))->withQueryString();
-        $badges=app(ListingBadgeService::class)->forRecords($page->getCollection(),$service);
+        $booked=array_flip(app(\App\Services\ListingAvailability::class)->bookedIds($service,$page->getCollection()->pluck('id')->all()));
+        $badges=app(ListingBadgeService::class)->forRecords($page->getCollection(),$service,null,$booked);
         $results=$page->through(fn($record)=>[
-            ...$market->dto($record,$service,null,$badges[(string)$record->id]),
+            ...$market->dto($record,$service,null,$badges[(string)$record->id],isset($booked[(string)$record->id])),
             'sourceStatus'=>$record->status instanceof \BackedEnum ? $record->status->value : $record->status,
             'updatedAt'=>$record->updated_at?->toIso8601String(),
         ]);

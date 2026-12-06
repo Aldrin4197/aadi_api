@@ -13,7 +13,9 @@ const props = defineProps<{
     profile?: Record<string, any>;
     mustVerifyEmail?: Boolean;
     status?: String;
+    hideHeading?: boolean;
 }>();
+const emit = defineEmits<{ saved: [] }>();
 
 const user = { ...usePage().props.auth.user, ...props.profile };
 const isVerified = computed(() => usePage().props.auth.user?.emailVerified === true);
@@ -30,14 +32,14 @@ const form = useForm({
 });
 function saveProfile() {
     form.patch(route('profile.update'), {
-        onSuccess: () => showToast('Profile saved.'),
+        onSuccess: () => { showToast('Profile saved.'); emit('saved'); },
     });
 }
 </script>
 
 <template>
     <section>
-        <header>
+        <header v-if="!hideHeading">
             <h2 class="text-lg font-medium text-gray-900">
                 Profile Information
             </h2>

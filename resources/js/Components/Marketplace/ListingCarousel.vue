@@ -5,9 +5,11 @@ const props = defineProps<{ resetKey: string; visible?: boolean; selectedId?: st
 const emit = defineEmits<{ 'mode-change': [mode: string] }>();
 const id = useId();
 const preferredMode = ref('carousel');
-const mode = computed(() => preferredMode.value);
+const isMobile = ref(false);
+const mode = computed(() => preferredMode.value === 'single' && !isMobile.value ? 'carousel' : preferredMode.value);
 const position = ref(1), total = ref(0);
 const modes = [{key:'carousel', label:'Carousel', icon:'M3 5h5v14H3zM11 5h10v14H11z'}, {key:'list', label:'List', icon:'M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1'}, {key:'single', label:'Swipe', icon:'M7 4h10v16H7zM3 9l-2 3 2 3M21 9l2 3-2 3'}];
+const availableModes = computed(() => modes.filter(item => item.key !== 'single' || isMobile.value));
 const description = computed(() => mode.value === 'list' ? 'Matching listings' : 'Listing cards. Use left and right arrow keys to browse.');
 function revealSelected() {
     const element = rail.value;
@@ -22,6 +24,11 @@ const previous = ref<HTMLButtonElement>();
 const next = ref<HTMLButtonElement>();
 const canPrevious = ref(false), canNext = ref(false);
 let observer: ResizeObserver | undefined;
+let mobileQuery: MediaQueryList | undefined;
+function updateMobile() {
+    if (!mobileQuery?.matches && document.activeElement?.getAttribute('data-view') === 'single') rail.value?.focus({ preventScroll: true });
+    isMobile.value = mobileQuery?.matches ?? false;
+}
 
 function measure() {
     const element = rail.value;
@@ -62,6 +69,9 @@ async function refresh(reset = false) {
     measure();
 }
 onMounted(() => {
+    mobileQuery = window.matchMedia('(max-width: 700px)');
+    updateMobile();
+    mobileQuery.addEventListener('change', updateMobile);
     try { const saved = localStorage.getItem('aadi-listing-view'); if (modes.some(item => item.key === saved)) preferredMode.value = saved!; } catch {}
     emit('mode-change', mode.value);
     observer = new ResizeObserver(measure); refresh();
@@ -73,12 +83,13 @@ watch(() => props.resetKey, () => refresh(true));
 watch(() => props.visible, () => refresh());
 onBeforeUnmount(() => {
     observer?.disconnect();
+    mobileQuery?.removeEventListener('change', updateMobile);
 });
 </script>
 
 <template>
     <div class="listing-carousel" :class="'view-' + mode" role="region" aria-label="Matching listing cards">
-        <div class="view-toolbar"><div class="view-modes" role="group" aria-label="Listing view"><button v-for="view in modes" :key="view.key" type="button" :aria-pressed="mode === view.key" :aria-controls="id" @click="preferredMode = view.key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path :d="view.icon"/></svg>{{ view.label }}</button></div><span v-if="mode === 'single'" class="view-position" aria-live="polite">{{ position }} / {{ total }}</span></div>
+        <div class="view-toolbar"><div class="view-modes" role="group" aria-label="Listing view"><button v-for="view in availableModes" :key="view.key" type="button" :data-view="view.key" :aria-pressed="mode === view.key" :aria-controls="id" @click="preferredMode = view.key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path :d="view.icon"/></svg>{{ view.label }}</button></div><span v-if="mode === 'single'" class="view-position" aria-live="polite">{{ position }} / {{ total }}</span></div>
         <div :id="id" ref="rail" class="map-card-rail carousel-rail" tabindex="0"
             :aria-label="description" @scroll.passive="measure" @keydown="keydown">
             <slot />

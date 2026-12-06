@@ -50,17 +50,6 @@ const policy = computed(() => parsePublicDocument(props.document.content));
                 </article>
             </div>
         </main>
-        <template #footer>
-            <footer class="policy-footer">
-                <Link href="/">Aadi</Link>
-                <nav aria-label="Legal footer">
-                    <Link href="/privacy-policy">Privacy Policy</Link>
-                    <Link href="/terms-of-service">Terms of Service</Link>
-                    <Link href="/data-deletion">Data Deletion</Link>
-                    <a href="mailto:info@aadirentals.com">Contact</a>
-                </nav>
-            </footer>
-        </template>
     </Layout>
 </template>
 
@@ -85,14 +74,10 @@ const policy = computed(() => parsePublicDocument(props.document.content));
 .policy-section p { margin:0 0 16px; white-space:pre-line; }
 .policy-section ul { display:grid; gap:8px; padding-left:24px; margin:0 0 16px; list-style:disc; }
 .policy-section :last-child { margin-bottom:0; }
-.policy-footer { display:flex; justify-content:space-between; gap:24px; padding:26px max(4%, calc((100% - 1136px) / 2)); border-top:1px solid var(--line); font-size:13px; font-weight:700; }
-.policy-footer nav { display:flex; flex-wrap:wrap; gap:20px; color:var(--muted); }
-.policy-footer a:hover { color:var(--teal); text-decoration:underline; }
 @media (max-width:760px) {
     .policy-page { padding:40px 20px 70px; }
     .policy-header { margin-bottom:32px; }
     .policy-layout { grid-template-columns:minmax(0, 1fr); gap:32px; }
     .policy-contents { position:static; }
-    .policy-footer { flex-direction:column; padding:24px 20px 90px; }
 }
 </style>

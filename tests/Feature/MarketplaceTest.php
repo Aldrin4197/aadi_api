@@ -72,6 +72,22 @@ class MarketplaceTest extends TestCase {
             $this->getJson('/api/v1/offers/'.$service.'/'.$id)->assertNotFound();
         }
     }
+    public function test_property_price_periods_are_saved_exposed_and_preserved_on_edit(): void {
+        $owner = $this->provider();
+        $this->actingAs($owner);
+        $response = $this->postJson('/api/v1/offers/spaces', $this->payload('spaces'))->assertCreated()->assertJsonPath('data.priceUnit', 'month');
+        $id = $response->json('data.id');
+        foreach (array_keys(Marketplace::SPACE_RATE_PERIODS) as $period) {
+            $this->putJson("/api/v1/offers/spaces/$id", [...$this->payload('spaces'), 'priceUnit' => $period])
+                ->assertOk()->assertJsonPath('data.priceUnit', $period);
+            $this->getJson('/api/v1/offers?service=spaces')->assertOk()->assertJsonPath('data.0.priceUnit', $period);
+        }
+        $this->putJson("/api/v1/offers/spaces/$id", $this->payload('spaces'))->assertOk()->assertJsonPath('data.priceUnit', 'year');
+        $this->putJson("/api/v1/offers/spaces/$id", [...$this->payload('spaces'), 'priceUnit' => 'invalid'])->assertUnprocessable()->assertJsonValidationErrors('priceUnit');
+        $this->putJson("/api/listings/$id", ['priceUnit' => 'half month'])->assertOk()->assertJsonPath('priceUnit', 'half month');
+        $this->putJson("/api/listings/$id", ['title' => 'Edited'])->assertOk()->assertJsonPath('priceUnit', 'half month');
+        $this->putJson("/api/listings/$id", ['priceUnit' => 'invalid'])->assertUnprocessable()->assertJsonValidationErrors('priceUnit');
+    }
     public function test_non_owner_cannot_read_drafts_update_or_delete(): void {
         $owner=$this->provider();
         foreach (array_keys(Marketplace::TYPES) as $service) {
