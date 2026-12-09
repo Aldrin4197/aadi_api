@@ -1,0 +1,138 @@
+/*
+ * Shared admin and account UI primitives built on the --ds-* tokens in admin-theme.css.
+ * Pages use these class names instead of redefining them, so every screen shares one set of
+ * type sizes, control heights, radii and spacing. Page styles only add layout and content.
+ *
+ * Scale: type 11 / 12 / 13 / 16 / 24 · controls 40px (32px compact) · radius 8 controls, 12 surfaces.
+ * Tabs: 12 outer = 8 inner + 3 padding + 1 border.
+ */
+
+/* Page header */
+.admin-shell .page-title { margin: 0; font-size: var(--ds-text-title); font-weight: 700; color: var(--ds-text-strong); letter-spacing: -.01em; }
+.admin-shell .page-sub { margin: 2px 0 0; font-size: var(--ds-text-base); color: var(--ds-text-muted); }
+.admin-shell .lead,
+.admin-shell .table-hint { margin: 0 0 var(--ds-space-4); font-size: var(--ds-text-base); color: var(--ds-text-muted); }
+
+/* Form controls: zero specificity so a component can still override deliberately */
+:where(.admin-shell) :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="color"]), select, textarea) {
+  min-height: var(--ds-control-h);
+  padding: var(--ds-space-2) 10px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-input-bg);
+  color: var(--ds-text);
+  font: inherit;
+  font-size: var(--ds-text-base);
+  font-weight: 500;
+}
+
+:where(.admin-shell) textarea { min-height: 88px; }
+:where(.admin-shell) :where(input[type="checkbox"], input[type="radio"]) { accent-color: var(--ds-accent); }
+:where(.admin-shell) :where(input, select, textarea):focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 1px; }
+:where(.admin-shell) :where(input, select, textarea):disabled { background: var(--ds-bg-subtle); color: var(--ds-text-muted); cursor: not-allowed; }
+:where(.admin-shell) :where(input, textarea)::placeholder { color: var(--ds-text-muted); opacity: .8; }
+
+/* Buttons */
+.admin-shell .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-2);
+  min-height: var(--ds-control-h);
+  padding: 0 var(--ds-space-4);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-bg-surface);
+  color: var(--ds-text);
+  font-size: var(--ds-text-base);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .16s var(--ds-ease), border-color .16s var(--ds-ease), transform .16s var(--ds-ease);
+}
+
+.admin-shell .btn:active:not(:disabled) { transform: scale(.97); }
+.admin-shell .btn:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.admin-shell .btn:disabled { opacity: .5; cursor: not-allowed; }
+.admin-shell .btn-sm { min-height: var(--ds-control-h-sm); padding: 0 var(--ds-space-3); }
+.admin-shell .btn-quiet { color: var(--ds-accent); }
+.admin-shell .btn-primary { background: var(--ds-bg-selected); border-color: var(--ds-bg-selected); color: var(--ds-text-on-selected); }
+.admin-shell .btn-danger { background: var(--ds-danger-bg); border-color: var(--ds-danger-border); color: var(--ds-danger-text); }
+.admin-shell .btn .count { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--ds-info-bg); color: var(--ds-info); font-size: var(--ds-text-xs); text-align: center; }
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-shell .btn:hover:not(:disabled) { background: var(--ds-bg-subtle); }
+  .admin-shell .btn-primary:hover:not(:disabled) { background: var(--ds-bg-selected); filter: brightness(1.12); }
+  .admin-shell .btn-danger:hover:not(:disabled) { background: var(--ds-danger-bg); filter: brightness(.96); }
+}
+
+/* Segmented tabs: button, router link, aria-selected, aria-pressed or aria-current */
+.admin-shell .tabs {
+  display: flex;
+  gap: var(--ds-space-1);
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: var(--ds-space-4);
+  padding: 3px;
+  overflow-x: auto;
+  background: var(--ds-bg-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+}
+
+.admin-shell .tabs > :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-md);
+  background: transparent;
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-base);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.admin-shell .tabs > :is(button, a) > span:not(.dot) { min-width: 22px; padding: 2px 7px; border-radius: 999px; background: var(--ds-bg-subtle); font-size: var(--ds-text-xs); text-align: center; }
+.admin-shell .tabs > :is(button, a):focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.admin-shell .tabs > :is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"]) { background: var(--ds-bg-selected); color: var(--ds-text-on-selected); }
+.admin-shell .tabs > :is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"]) > span { background: var(--ds-info-bg); color: var(--ds-info); }
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-shell .tabs > :is(button, a):hover:not([aria-selected="true"], [aria-pressed="true"], [aria-current="page"]) { background: var(--ds-bg-subtle); color: var(--ds-text); }
+}
+
+/* Data tables */
+.admin-shell .table-wrap {
+  overflow: auto;
+  max-height: 75vh;
+  background: var(--ds-bg-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  color: var(--ds-text);
+}
+
+.admin-shell .table-wrap table { width: 100%; border-collapse: collapse; text-align: left; font-size: var(--ds-text-base); }
+.admin-shell .table-wrap th { position: sticky; top: 0; z-index: 1; padding: 10px var(--ds-space-4); background: var(--ds-bg-subtle); color: var(--ds-text-muted); font-size: var(--ds-text-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.admin-shell .table-wrap td { padding: 14px var(--ds-space-4); border-top: 1px solid var(--ds-border-subtle); vertical-align: middle; }
+.admin-shell .table-wrap td small { display: block; margin-top: var(--ds-space-1); color: var(--ds-text-muted); font-size: var(--ds-text-xs); overflow-wrap: anywhere; }
+.admin-shell .table-wrap tbody tr:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: -2px; }
+.admin-shell .table-wrap .empty { padding: 44px var(--ds-space-4); color: var(--ds-text-muted); text-align: center; cursor: default; }
+.admin-shell .table-wrap .empty .btn { display: flex; margin: var(--ds-space-3) auto 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-shell .table-wrap tbody tr:hover { background: var(--ds-bg-subtle); }
+}
+
+/* Row that opens a detail dialog */
+.admin-shell .table-wrap tbody tr.is-clickable { cursor: pointer; }
+
+/* Filter bar extras shared by every list page */
+.admin-shell .admin-filters .more-fields { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ds-space-3); }
+.admin-shell .admin-filters :is(.filter-error, .filter-note) { flex-basis: 100%; margin: 0; font-size: var(--ds-text-sm); }
+.admin-shell .admin-filters .filter-error { color: var(--ds-danger-text); }
+.admin-shell .admin-filters .filter-note { color: var(--ds-text-muted); }

@@ -1,13 +1,11 @@
 <script setup>
-import ListingViewButton from '@/Components/Marketplace/ListingViewButton.vue';
-import ListingPreviewLink from '@/Components/Marketplace/ListingPreviewLink.vue';
+import ListingCard from './ListingCard.vue';
+import ListingPreviewModal from './ListingPreviewModal.vue';
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import ListingImage from './ListingImage.vue';
-import ListingBadges from './ListingBadges.vue';
-import { formatPrice } from './comparison.mjs';
 const props = defineProps({ items: { type: Array, default: () => [] } });
 const active = ref('all');
+const selected = ref(null);
 const categories = { all: 'All finds', spaces: 'Spaces', haul: 'Vehicles', raketeer: 'Rakets' };
 const visible = computed(() => props.items.filter(item => active.value === 'all' || item.service === active.value));
 </script>
@@ -25,16 +23,7 @@ const visible = computed(() => props.items.filter(item => active.value === 'all'
             <p aria-live="polite" aria-atomic="true">{{ visible.length }} featured {{ visible.length === 1 ? 'listing' : 'listings' }}</p>
         </div>
         <div v-if="visible.length" class="featured-grid">
-            <article v-for="item in visible" :key="item.service + ':' + item.id" class="featured-listing">
-                <ListingPreviewLink :item="item" class="featured-photo" :aria-label="`View ${item.title}`"><ListingImage :src="item.photos?.[0]" :alt="item.title" :service="item.service" :type="item.type" /></ListingPreviewLink>
-                <div class="featured-listing-copy">
-                    <span class="featured-category">{{ categories[item.service] }}</span>
-                    <h3><ListingPreviewLink :item="item">{{ item.title }}</ListingPreviewLink></h3>
-                    <ListingBadges :badges="item.badges" />
-                    <p>{{ item.location?.city || item.location?.address || 'Ask the provider for the location' }}</p>
-                    <div class="featured-listing-bottom"><strong>{{ formatPrice(item.price) }} <small>/ {{ item.priceUnit }}</small></strong><ListingViewButton :item="item"/></div>
-                </div>
-            </article>
+            <ListingCard v-for="item in visible" :key="item.service + ':' + item.id" :listing="item" @open="selected = $event" />
         </div>
         <div v-else class="featured-empty">
             <h3>No featured {{ active === 'all' ? 'listings' : categories[active].toLowerCase() }} yet.</h3>
@@ -43,5 +32,6 @@ const visible = computed(() => props.items.filter(item => active.value === 'all'
             <Link v-else href="/become-provider" class="landing-text-link">List what you offer <span aria-hidden="true">↗</span></Link>
         </div>
         <p class="featured-note">Rates keep their original billing units. Preview freely; log in for full details.</p>
+        <ListingPreviewModal v-if="selected" :item="selected" @close="selected = null" />
     </section>
 </template>

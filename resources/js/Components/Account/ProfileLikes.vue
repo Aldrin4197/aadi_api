@@ -82,7 +82,7 @@ watch(() => props.userId, () => { sequence++; open.value = false; people.value =
 .like-button:disabled { opacity:.6; }
 .like-count, nav button, .error button { min-height:44px; padding:0 10px; color:#42665e; font-size:13px; font-weight:700; cursor:pointer; }
 .like-count:hover, nav button:hover, .error button:hover { text-decoration:underline; }
-.likers { max-width:440px; margin-top:12px; padding:16px; border:1px solid #dcece9; border-radius:12px; background:white; }
+.likers { max-width:440px; margin-top:12px; padding:16px; border:1px solid #dcece9; border-radius:12px; background:var(--ds-bg-surface,white); }
 .likers h2 { margin:0 0 12px; font-size:15px; font-weight:700; }
 .likers p { font-size:13px; }
 .likers ul { margin:0; padding:0; list-style:none; }

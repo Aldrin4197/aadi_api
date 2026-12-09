@@ -1,0 +1,197 @@
+﻿/*
+ * Public marketplace on the --ds-* tokens. marketplace.css and map-explorer.css hard-code light
+ * colours, so the dark theme remaps them here. Light mode is left exactly as designed.
+ * Scoped with [data-theme="dark"] so it also beats those files on specificity.
+ */
+.marketplace[data-theme="dark"] {
+  --aadi-dark: var(--ds-text-strong);
+  --aadi-tint: var(--ds-bg-subtle);
+  background: var(--ds-bg-page);
+  color: var(--ds-text);
+}
+
+.marketplace[data-theme="dark"] :is(.market-header, .button, .listing-card, .detail-aside, .provider-card, .form-section, .confirm-dialog, .price-comparison, .explorer-controls, .map-results-heading, .map-listing, .map-empty, .map-compare-bar, .map-hint, table) {
+  background: var(--ds-bg-surface);
+  color: var(--ds-text);
+}
+
+.marketplace[data-theme="dark"] .market-header { border-color: var(--ds-border); }
+.marketplace[data-theme="dark"] .market-header .current,
+.marketplace[data-theme="dark"] .text-button { color: var(--ds-accent); }
+
+.marketplace[data-theme="dark"] .market-header nav .button.primary,
+.marketplace[data-theme="dark"] .button.primary {
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+  color: #062321;
+}
+
+.marketplace[data-theme="dark"] :is(input:not([type=file]), select, textarea) {
+  background: var(--ds-input-bg);
+  border-color: var(--ds-border);
+  color: var(--ds-text);
+}
+
+.marketplace[data-theme="dark"] ::placeholder { color: var(--ds-text-muted); }
+
+.marketplace[data-theme="dark"] :is(.service-tabs, .explorer-controls .service-tabs) { background: var(--ds-bg-subtle); }
+.marketplace[data-theme="dark"] .service-tabs button { color: var(--ds-text-muted); }
+.marketplace[data-theme="dark"] .service-tabs .active,
+.marketplace[data-theme="dark"] .explorer-controls .service-tabs .active {
+  background: var(--ds-bg-selected);
+  color: var(--ds-text-on-selected);
+  box-shadow: none;
+}
+
+.marketplace[data-theme="dark"] :is(.card-image, .photo-placeholder, .map-listing-photo, .status) {
+  background: var(--ds-bg-subtle);
+  color: var(--ds-text-muted);
+}
+
+.marketplace[data-theme="dark"] .card-tag { background: #111419e6; color: var(--ds-text); }
+.marketplace[data-theme="dark"] .map-explorer { background: var(--ds-bg-page); }
+.marketplace[data-theme="dark"] .map-rate,
+.marketplace[data-theme="dark"] .map-card-actions .compare-checkbox { color: var(--ds-text); }
+.marketplace[data-theme="dark"] .map-listing { border-color: var(--ds-bg-surface); }
+.marketplace[data-theme="dark"] .map-listing.selected { border-color: var(--ds-accent); }
+.marketplace[data-theme="dark"] .explorer-message { background: var(--ds-warn-bg); color: var(--ds-warn-text); }
+.marketplace[data-theme="dark"] .notice { background: var(--ds-warn-bg); color: var(--ds-warn-text); }
+.marketplace[data-theme="dark"] .notice.success { background: var(--ds-good-bg); color: var(--ds-good); }
+.marketplace[data-theme="dark"] .error,
+.marketplace[data-theme="dark"] .danger { color: var(--ds-danger-text); }
+.marketplace[data-theme="dark"] :is(th, td) { border-color: var(--ds-border); }
+
+.marketplace[data-theme="dark"] .price-comparison::backdrop,
+.marketplace[data-theme="dark"] .confirm-dialog { box-shadow: 0 0 0 100vmax var(--ds-overlay); }
+
+/* Price pins sit on the map, so they follow the surface tokens too. */
+.marketplace[data-theme="dark"] .price-pin,
+.marketplace[data-theme="dark"] .map-explorer .price-pin {
+  background: var(--ds-bg-surface);
+  border-color: var(--ds-border);
+  color: var(--ds-text);
+}
+
+.marketplace[data-theme="dark"] .price-pin.selected,
+.marketplace[data-theme="dark"] .map-explorer .price-pin.selected {
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+  color: #062321;
+}
+
+/* Header theme toggle, shared with the account shell. */
+/* Guest landing */
+.marketplace[data-theme="dark"] :is(.home-landing, .aadi-hero, .explorer-scroll-cue, .landing-provider-aside, .landing-scene-tabs button, .market-skip-link) { background: var(--ds-bg-page); }
+.marketplace[data-theme="dark"] :is(.landing-community, .landing-how, .featured-empty) { background: var(--ds-bg-surface); border-color: var(--ds-border); }
+.marketplace[data-theme="dark"] .landing-provider-aside,
+.marketplace[data-theme="dark"] .landing-scene-tabs button { background: var(--ds-bg-surface); border-color: var(--ds-border); color: var(--ds-text); }
+.marketplace[data-theme="dark"] .landing-scene-tabs button[aria-pressed=true] { background: var(--ds-bg-selected); border-color: var(--ds-accent); color: var(--ds-accent); }
+.marketplace[data-theme="dark"] .home-landing .landing-scene-label,
+.marketplace[data-theme="dark"] .home-landing .featured-toolbar p { color: var(--ds-text-muted); }
+.marketplace[data-theme="dark"] .landing-how .landing-steps li { border-color: var(--ds-border); }
+.marketplace[data-theme="dark"] .landing-step-number { background: var(--ds-bg-selected); color: var(--ds-accent); }
+.marketplace[data-theme="dark"] .aadi-hero h1 em,
+.marketplace[data-theme="dark"] .landing-provider h2 span,
+.marketplace[data-theme="dark"] .featured-category { color: var(--ds-accent); }
+.marketplace[data-theme="dark"] .featured-photo { background: var(--ds-bg-subtle); }
+.marketplace[data-theme="dark"] .featured-filters button[aria-pressed=true] { background: var(--ds-accent); color: #062321; border-color: var(--ds-accent); }
+.marketplace[data-theme="dark"] .landing-hero-search,
+.marketplace[data-theme="dark"] .aadi-hero :is(form, .hero-search, .search-card) { background: var(--ds-bg-surface); border-color: var(--ds-border); }
+
+.marketplace[data-theme="dark"] :is(.hero-search, .moment, .support-card) { background: var(--ds-bg-surface); border-color: var(--ds-border); box-shadow: none; }
+.marketplace[data-theme="dark"] .hero-tabs { background: var(--ds-bg-subtle); }
+.marketplace[data-theme="dark"] .hero-tabs button { color: var(--ds-text); }
+.marketplace[data-theme="dark"] .hero-tabs button[aria-pressed=true] { background: var(--ds-bg-selected); color: var(--ds-accent); box-shadow: none; }
+.marketplace[data-theme="dark"] .moment figure { background: var(--ds-bg-subtle); }
+.marketplace[data-theme="dark"] .support-card :is(input, select, textarea) { background: var(--ds-input-bg); color: var(--ds-text); border-color: var(--ds-border); }
+.marketplace[data-theme="dark"] .support-card :is(label, span, small, p, h3) { color: var(--ds-text-muted); }
+.marketplace[data-theme="dark"] .support-copy li { color: var(--ds-text-muted); }
+.marketplace[data-theme="dark"] .aadi-phone { --ink: #0b3a38; --muted: #4a525e; }
+.marketplace[data-theme="dark"] .aadi-phone * { color: #0b3a38; }
+
+.market-header .account-theme { margin: 0 -8px; }
+.market-header .market-menu-toggle { display: grid; place-items: center; width: 40px; height: 40px; flex: none; margin-right: -8px; border-radius: 10px; color: var(--ds-text, var(--ink)); }
+.market-header .market-menu-toggle:hover { background: var(--ds-bg-subtle, #eff5f1); }
+.market-header .market-menu-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+@media (max-width: 700px) { .market-header .market-menu-toggle { display: none; } }
+.map-rail { display: none; }
+.market-header nav > a.nav-icon { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 10px; }
+.market-header nav > a.nav-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.market-header nav > a.nav-icon.current { background: color-mix(in srgb, var(--teal) 14%, transparent); }
+
+/* Feed, footer, menus, dialogs */
+.marketplace[data-theme="dark"] .wanted-form,
+.marketplace[data-theme="dark"] .verify-notice,
+.marketplace[data-theme="dark"] .filter-options,
+.marketplace[data-theme="dark"] .wanted-list li,
+.marketplace[data-theme="dark"] .wanted-filters .filter-toggle,
+.marketplace[data-theme="dark"] .post-menu-options,
+.marketplace[data-theme="dark"] .post-dialog,
+.marketplace[data-theme="dark"] .post-dialog-actions .dialog-cancel,
+.marketplace[data-theme="dark"] .post-menu[open] summary {
+  background: var(--ds-bg-surface);
+  color: var(--ds-text);
+  border-color: var(--ds-border);
+}
+.marketplace[data-theme="dark"] .wanted-form input,
+.marketplace[data-theme="dark"] .wanted-form select,
+.marketplace[data-theme="dark"] .wanted-form textarea,
+.marketplace[data-theme="dark"] .reply textarea,
+.marketplace[data-theme="dark"] .wanted-filters input,
+.marketplace[data-theme="dark"] .post-dialog textarea {
+  background: var(--ds-input-bg);
+  color: var(--ds-text);
+  border-color: var(--ds-border);
+}
+.marketplace[data-theme="dark"] .wanted-list li :is(h2, h3, strong),
+.marketplace[data-theme="dark"] .post-dialog :is(h2, h3, label),
+.marketplace[data-theme="dark"] .post-menu-options :is(button, a),
+.marketplace[data-theme="dark"] .post-menu summary { color: var(--ds-text-strong); }
+.marketplace[data-theme="dark"] .details,
+.marketplace[data-theme="dark"] .post-dialog .post-dialog-note { color: var(--ds-text-muted); }
+.marketplace[data-theme="dark"] .tag { background: var(--ds-nav-active-bg); color: var(--ds-accent); }
+.marketplace[data-theme="dark"] .tag.muted { background: var(--ds-bg-subtle); color: var(--ds-text-muted); }
+.marketplace[data-theme="dark"] .wanted-map-placeholder { background: var(--ds-bg-subtle); }
+.marketplace[data-theme="dark"] .post-dialog::backdrop { background: var(--ds-overlay); }
+.marketplace[data-theme="dark"] .post-menu-options :is(button, a):hover,
+.marketplace[data-theme="dark"] .post-menu summary:hover { background: var(--ds-bg-selected); }
+.marketplace[data-theme="dark"] .wanted-filters nav button[aria-pressed=true],
+.marketplace[data-theme="dark"] .pager-current,
+.marketplace[data-theme="dark"] .wanted-cta {
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+  color: #062321;
+}
+.marketplace[data-theme="dark"] .site-footer {
+  background: var(--ds-bg-surface);
+  border-color: var(--ds-border);
+  color: var(--ds-text);
+}
+.marketplace[data-theme="dark"] .footer-group h2 { color: var(--ds-text-strong); }
+.marketplace[data-theme="dark"] .footer-group a,
+.marketplace[data-theme="dark"] .footer-bottom a,
+.marketplace[data-theme="dark"] .footer-description,
+.marketplace[data-theme="dark"] .footer-bottom p { color: var(--ds-text-muted); }
+.marketplace[data-theme="dark"] .footer-bottom { border-color: var(--ds-border); }
+.marketplace[data-theme="dark"] .profile-menu,
+.marketplace[data-theme="dark"] .profile-actions summary { background: var(--ds-bg-surface); color: var(--ds-text-strong); }
+.marketplace[data-theme="dark"] .city-trigger,
+.marketplace[data-theme="dark"] .city-search-panel,
+.marketplace[data-theme="dark"] .view-modes,
+.marketplace[data-theme="dark"] .view-position,
+.marketplace[data-theme="dark"] .feed-photo-dialog {
+  background: var(--ds-input-bg);
+  color: var(--ds-text);
+  border-color: var(--ds-border);
+}
+.marketplace[data-theme="dark"] .city-search-panel { background: var(--ds-bg-surface); }
+.marketplace[data-theme="dark"] .view-modes button { color: var(--ds-text); }
+.marketplace[data-theme="dark"] .view-modes button[aria-pressed=true] { background: var(--ds-bg-selected); color: var(--ds-text-strong); }
+.marketplace[data-theme="dark"] .feed-photo-grid { background: var(--ds-bg-surface); }
+.marketplace[data-theme="dark"] .feed-photo { background: var(--ds-bg-subtle); }
+.marketplace[data-theme="dark"] .leaflet-control-geolocate,
+.marketplace[data-theme="dark"] .locate-button { background: var(--ds-bg-surface); color: var(--ds-text-strong); }
+.marketplace[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); }
+.marketplace[data-theme="dark"] .leaflet-container { background: var(--ds-bg-page); }
+.marketplace[data-theme="dark"] .leaflet-control a,
+.marketplace[data-theme="dark"] .leaflet-bar a { background: var(--ds-bg-surface); color: var(--ds-text-strong); border-color: var(--ds-border); }

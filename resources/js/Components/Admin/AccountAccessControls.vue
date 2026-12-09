@@ -28,9 +28,9 @@ function sendReset() {
         <p v-else-if="!owner.deletion_scheduled_for">Account access is active<span v-if="owner.restriction_type === 'locked'"> (temporary lock expired)</span>.</p>
         <p>Restricted providers' listings stay visible but cannot receive requests. Existing requests are not cancelled.</p>
         <div v-if="!owner.is_admin && !action" class="actions">
-            <button type="button" class="button" @click="action = 'lock'">Temporary lock</button>
-            <button type="button" class="button" @click="action = 'disable'">Disable account</button>
-            <button v-if="owner.restriction_type" type="button" class="button" @click="action = 'restore'">Restore access</button>
+            <button type="button" class="btn" @click="action = 'lock'">Temporary lock</button>
+            <button type="button" class="btn" @click="action = 'disable'">Disable account</button>
+            <button v-if="owner.restriction_type" type="button" class="btn" @click="action = 'restore'">Restore access</button>
         </div>
         <form v-if="action" @submit.prevent="submit">
             <strong>{{ action === 'lock' ? 'Temporary lock' : action === 'disable' ? 'Disable account' : 'Restore account access' }}</strong>
@@ -39,11 +39,11 @@ function sendReset() {
             </label>
             <label v-if="action === 'lock'">Lock until ({{ Intl.DateTimeFormat().resolvedOptions().timeZone }}) <input v-model="form.until" type="datetime-local" required /></label>
             <p v-for="(error, key) in form.errors" :key="key" role="alert">{{ error }}</p>
-            <div class="actions"><button type="submit" class="button primary" :disabled="form.processing">Confirm</button><button type="button" class="button" @click="action = ''">Cancel</button></div>
+            <div class="actions"><button type="submit" class="btn btn-primary" :disabled="form.processing">Confirm</button><button type="button" class="btn" @click="action = ''">Cancel</button></div>
         </form>
         <div class="reset">
-            <button v-if="!resetConfirm" type="button" class="button" @click="resetConfirm = true">Send password reset email</button>
-            <div v-else class="actions"><span>Send a reset link to {{ owner.email }}?</span><button type="button" class="button primary" :disabled="reset.processing" @click="sendReset">Send email</button><button type="button" class="button" @click="resetConfirm = false">Cancel</button></div>
+            <button v-if="!resetConfirm" type="button" class="btn" @click="resetConfirm = true">Send password reset email</button>
+            <div v-else class="actions"><span>Send a reset link to {{ owner.email }}?</span><button type="button" class="btn btn-primary" :disabled="reset.processing" @click="sendReset">Send email</button><button type="button" class="btn" @click="resetConfirm = false">Cancel</button></div>
             <p v-for="(error, key) in reset.errors" :key="key" role="alert">{{ error }}</p>
         </div>
         <details v-if="history.length"><summary>Access history</summary><ul><li v-for="(entry, index) in history" :key="index">{{ entry.created_at }}: {{ entry.action }} by {{ entry.admin || 'Former administrator' }}<span v-if="entry.reason">, {{ reasons[entry.reason] }}</span><span v-if="entry.until">, until {{ entry.until }}</span></li></ul></details>
@@ -51,15 +51,12 @@ function sendReset() {
 </template>
 
 <style scoped>
-.account-access { margin: 20px 0; padding: 20px; border: 1px solid #dce7e4; border-radius: 12px; background: white; }
-.account-access h2 { font-size: 18px; font-weight: 700; }
+.account-access { color: var(--ds-text); margin: 20px 0; padding: 20px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-lg); background: var(--ds-bg-surface); }
+.account-access h2 { color: var(--ds-text-strong); font-size: 18px; font-weight: 700; }
 .account-access p, .account-access li { margin: 8px 0; font-size: 13px; line-height: 1.5; }
 .account-access form, .account-access label { display: grid; gap: 8px; margin-top: 12px; }
-.account-access input, .account-access select { max-width: 400px; padding: 10px; border: 1px solid #b5ceca; border-radius: 8px; font-size: 16px; }
-.account-access .button { min-height: 44px; padding: 9px 14px; border: 1px solid #b5ceca; border-radius: 8px; color: #12675f; background: white; font-weight: 700; cursor: pointer; }
-.account-access .button.primary { border-color: #137671; color: white; background: #137671; }
-.account-access .button:disabled { opacity: .6; cursor: wait; }
-.account-access [role="alert"] { color: #a12626; }
+.account-access input, .account-access select { max-width: 400px; }
+.account-access [role="alert"] { color: var(--ds-danger-text); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .reset, details { margin-top: 16px; }
 summary { cursor: pointer; font-weight: 700; }

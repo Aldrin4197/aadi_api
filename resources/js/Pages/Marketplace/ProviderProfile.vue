@@ -1,14 +1,13 @@
 <script setup>
 import ReportAccount from '@/Components/Account/ReportAccount.vue';
 import ProfileLikes from '@/Components/Account/ProfileLikes.vue';
-import ListingViewButton from '@/Components/Marketplace/ListingViewButton.vue';
+import ListingCard from '@/Components/Marketplace/ListingCard.vue';
+import ListingPreviewModal from '@/Components/Marketplace/ListingPreviewModal.vue';
 import ProviderBadge from '@/Components/Account/ProviderBadge.vue';
 import AadiPlusBadge from '@/Components/Badges/AadiPlusBadge.vue';
-import ListingBadges from '@/Components/Marketplace/ListingBadges.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import Layout from '@/Layouts/MarketplaceLayout.vue';
 import UserAvatar from '@/Components/Account/UserAvatar.vue';
-import ListingImage from '@/Components/Marketplace/ListingImage.vue';
 import ProfileFeed from '@/Components/Marketplace/ProfileFeed.vue';
 import AvatarEditor from '@/Components/Account/AvatarEditor.vue';
 import UpdateProfileInformationForm from '@/Pages/Profile/Partials/UpdateProfileInformationForm.vue';
@@ -20,6 +19,7 @@ const page = usePage();
 const isOwner = computed(() => page.props.auth?.user?.id === props.provider.id);
 const profilePath = computed(() => page.url.split(/[?#]/)[0] === '/profile' ? '/profile' : `/providers/${props.provider.id}`);
 const menu = ref(null);
+const selectedListing = ref(null);
 const editDialog = ref(null);
 const photoDialog = ref(null);
 
@@ -41,10 +41,6 @@ onMounted(() => {
 onBeforeUnmount(() => document.removeEventListener('pointerdown', closeMenuOutside));
 
 const labels = { spaces: 'Properties', haul: 'Vehicles', raketeer: 'Rakets' };
-const money = item => new Intl.NumberFormat('en-PH', {
-    style: 'currency',
-    currency: item.currency || 'PHP',
-}).format(item.price);
 </script>
 
 <template>
@@ -139,21 +135,7 @@ const money = item => new Intl.NumberFormat('en-PH', {
                     No listings in this category.
                 </p>
                 <div v-else class="provider-grid">
-                    <article v-for="item in results.data" :key="item.id" class="provider-listing">
-                        <div class="provider-photo">
-                            <ListingImage :src="item.photos?.[0]" :alt="item.title" :service="item.service" :type="item.type" />
-                        </div>
-                        <div class="provider-listing-content">
-                            <h3>{{ item.title }}</h3>
-                            <ListingBadges :badges="item.badges" />
-                            <p v-if="item.availableNow === false" class="provider-listing-status">{{ item.bookedNow ? 'Booked today' : 'Currently unavailable' }}</p>
-                            <p class="provider-listing-price">
-                                <strong>{{ money(item) }}</strong>
-                                <span>/ {{ item.priceUnit }}</span>
-                            </p>
-                            <ListingViewButton :item="item">View listing</ListingViewButton>
-                        </div>
-                    </article>
+                    <ListingCard v-for="item in results.data" :key="item.id" :listing="item" @open="selectedListing = $event" />
                 </div>
 
                 <nav v-if="results.last_page > 1" class="provider-pagination" aria-label="Listing pages">
@@ -162,6 +144,7 @@ const money = item => new Intl.NumberFormat('en-PH', {
                     <Link v-if="results.next_page_url" :href="results.next_page_url">Next</Link>
                 </nav>
             </section>
+            <ListingPreviewModal v-if="selectedListing" :item="selectedListing" @close="selectedListing = null" />
         </main>
     </Layout>
 </template>
@@ -187,8 +170,11 @@ const money = item => new Intl.NumberFormat('en-PH', {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 24px;
-    padding: 28px 0 20px;
-    border-bottom: 1px solid var(--line);
+    margin-top: 20px;
+    padding: 28px;
+    border: 1px solid var(--ds-border, var(--line));
+    border-radius: 20px;
+    background: var(--ds-bg-surface, #fff);
 }
 
 .provider-header {
@@ -203,6 +189,7 @@ const money = item => new Intl.NumberFormat('en-PH', {
     width: 112px;
     height: 112px;
     font-size: 32px;
+    box-shadow: 0 0 0 4px var(--ds-bg-surface, #fff), 0 0 0 5px var(--ds-border, var(--line));
 }
 
 .provider-identity {
@@ -246,7 +233,7 @@ const money = item => new Intl.NumberFormat('en-PH', {
 }
 .profile-actions { display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px; }
 .profile-more { position:relative; }
-.trust-score { display:flex; align-items:center; gap:7px; min-height:44px; color:var(--muted); font-size:13px; white-space:nowrap; }
+.trust-score { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border:1px solid var(--ds-border, var(--line)); border-radius:999px; background:var(--ds-bg-subtle, #f4f8f6); color:var(--muted); font-size:13px; white-space:nowrap; }
 .trust-score strong { color:var(--ink); font-variant-numeric:tabular-nums; }
 .profile-more summary { display:flex; align-items:center; justify-content:center; width:44px; height:44px; border:1px solid var(--line); border-radius:50%; background:#fff; color:var(--ink); cursor:pointer; list-style:none; }
 .more-dots { width:20px; height:20px; fill:currentColor; }
@@ -267,8 +254,11 @@ const money = item => new Intl.NumberFormat('en-PH', {
 .dialog-error { color:#a12828; }
 
 .provider-about {
-    padding: 22px 0 26px;
-    border-bottom: 1px solid var(--line);
+    margin-top: 16px;
+    padding: 24px 28px;
+    border: 1px solid var(--ds-border, var(--line));
+    border-radius: 16px;
+    background: var(--ds-bg-surface, #fff);
 }
 
 .provider-profile h2 {
@@ -297,7 +287,7 @@ const money = item => new Intl.NumberFormat('en-PH', {
 }
 
 .provider-listings {
-    padding-top: 24px;
+    padding-top: 40px;
 }
 .portfolio-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
 .portfolio-add { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 14px; border:1px solid var(--line); border-radius:8px; color:var(--teal); font-size:13px; font-weight:700; }
@@ -353,8 +343,13 @@ const money = item => new Intl.NumberFormat('en-PH', {
     min-width: 0;
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: 12px;
-    background: #fff;
+    border-radius: 16px;
+    background: var(--ds-bg-surface, #fff);
+    transition: border-color 160ms ease, transform 160ms cubic-bezier(.23, 1, .32, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .provider-listing:hover { border-color: var(--ds-accent, var(--teal)); transform: translateY(-2px); }
 }
 
 .provider-photo {
@@ -447,8 +442,9 @@ const money = item => new Intl.NumberFormat('en-PH', {
         grid-template-columns: minmax(0, 1fr);
         justify-items: start;
         gap: 17px;
-        padding-top: 24px;
+        padding: 20px;
     }
+    .provider-about { padding: 20px; }
 
     .provider-header {
         grid-template-columns: 88px minmax(0, 1fr);

@@ -35,8 +35,8 @@ const listingTotal = user => (user.listings_count || 0) + (user.vehicle_listings
 
 <template>
     <Head title="Users — Admin" />
-    <AdminLayout>
-        <template #header><h1 class="users-title">Users & listings</h1></template>
+    <AdminLayout themeable>
+        <template #header><h1 class="page-title">Users</h1></template>
 
         <div class="users-summary">
             <div><strong>{{ (summary.total ?? 0).toLocaleString() }}</strong><span>Accounts</span></div>
@@ -60,7 +60,7 @@ const listingTotal = user => (user.listings_count || 0) + (user.vehicle_listings
             </label>
         </AdminFilters>
 
-        <div class="users-table">
+        <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
@@ -101,7 +101,7 @@ const listingTotal = user => (user.listings_count || 0) + (user.vehicle_listings
                             </Link>
                         </td>
                     </tr>
-                    <tr v-if="!users.data.length"><td colspan="5" class="empty">No users match these filters.</td></tr>
+                    <tr v-if="!users.data.length"><td colspan="5" class="empty">No users match these filters.<button v-if="active" type="button" class="btn btn-quiet" @click="reset(keys)">Reset filters</button></td></tr>
                 </tbody>
             </table>
         </div>
@@ -110,40 +110,33 @@ const listingTotal = user => (user.listings_count || 0) + (user.vehicle_listings
 </template>
 
 <style scoped>
-.users-title { font-size:24px; font-weight:700; }
 .users-summary { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; margin-bottom:16px; }
-.users-summary > * { display:flex; flex-direction:column; gap:2px; padding:14px 16px; background:#fff; border:1px solid #dce7e4; border-radius:12px; }
+.users-summary > * { color:var(--ds-text); display:flex; flex-direction:column; gap:2px; padding:14px var(--ds-space-4); background:var(--ds-bg-surface); border:1px solid var(--ds-border); border-radius:var(--ds-radius-lg); }
 .users-summary strong { font-size:24px; line-height:1.1; letter-spacing:-.02em; }
-.users-summary span { font-size:12px; color:#637b76; }
-.users-summary .is-attention { border-color:#f2dba0; background:#fffaf0; }
-.users-summary .is-attention.quiet { border-color:#dce7e4; background:#fff; }
-.users-summary .is-attention span { color:#8a5a00; font-weight:700; }
-.users-summary .is-attention.quiet span { color:#637b76; }
-.users-table { overflow:auto; border:1px solid #dce7e4; border-radius:12px; background:#fff; }
-.users-table table { width:100%; text-align:left; font-size:13px; border-collapse:collapse; }
-.users-table th { background:#f8faf9; padding:10px 18px; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:#42665e; white-space:nowrap; }
-.users-table td { padding:12px 18px; border-top:1px solid #e5edeb; vertical-align:middle; }
-.users-table tbody tr:hover { background:#f8fbfa; }
+.users-summary span { font-size:12px; color:var(--ds-text-muted); }
+.users-summary .is-attention { border-color:var(--ds-warn-border); background:var(--ds-warn-soft); }
+.users-summary .is-attention.quiet { border-color:var(--ds-border); background:var(--ds-bg-surface); }
+.users-summary .is-attention span { color:var(--ds-warn-text); font-weight:700; }
+.users-summary .is-attention.quiet span { color:var(--ds-text-muted); }
 .user-identity { display:flex; align-items:center; gap:12px; min-width:230px; }
 .user-identity strong { display:flex; align-items:center; gap:8px; font-weight:700; }
-.user-identity .email { display:flex; align-items:center; gap:6px; color:#637b76; font-size:12px; margin-top:2px; overflow-wrap:anywhere; }
+.user-identity .email { display:flex; align-items:center; gap:6px; color:var(--ds-text-muted); font-size:12px; margin-top:2px; overflow-wrap:anywhere; }
 .mail-state { width:14px; height:14px; flex-shrink:0; fill:none; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
-.mail-state.ok { stroke:#12744a; }
-.mail-state.warn { stroke:#b45f12; }
-.tag { display:inline-block; padding:2px 7px; border-radius:5px; font-size:10px; font-weight:700; background:#eff3f1; color:#586e6c; }
-.tag.admin { background:#e8e4fb; color:#4b3fa8; }
+.mail-state.ok { stroke:var(--ds-good); }
+.mail-state.warn { stroke:var(--ds-warn); }
+.tag { display:inline-block; padding:2px 7px; border-radius:5px; font-size:10px; font-weight:700; background:var(--ds-bg-subtle); color:var(--ds-text-muted); }
+.tag.admin { background:var(--ds-info-bg); color:var(--ds-info); }
 .user-roles { display:flex; align-items:center; gap:12px; padding-right:6px; }
 .counts { display:flex; align-items:center; gap:12px; }
 .counts strong { min-width:18px; font-size:15px; }
-.count { display:inline-flex; align-items:center; gap:4px; font-size:12px; color:#42665e; font-variant-numeric:tabular-nums; }
+.count { display:inline-flex; align-items:center; gap:4px; font-size:12px; color:var(--ds-text-muted); font-variant-numeric:tabular-nums; }
 .count svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-.count.zero { color:#b0bfbc; }
-.nowrap { white-space:nowrap; color:#586e6c; }
+.count.zero { color:var(--ds-text-muted); }
+.nowrap { white-space:nowrap; color:var(--ds-text-muted); }
 .user-actions { width:1%; text-align:right; }
-.icon-action { display:inline-grid; place-items:center; width:40px; height:40px; border:1px solid #cbded8; border-radius:10px; color:#12675f; background:#fff; }
-.icon-action:hover { background:#e3f6f4; border-color:#9fd0c6; }
+.icon-action { display:inline-grid; place-items:center; width:var(--ds-control-h); height:var(--ds-control-h); border:1px solid var(--ds-border); border-radius:var(--ds-radius-md); color:var(--ds-accent); background:var(--ds-bg-surface); }
+.icon-action:hover { background:var(--ds-info-bg); border-color:var(--ds-accent); }
 .icon-action svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
-.icon-action:focus-visible { outline:2px solid #137671; outline-offset:3px; }
-.empty { text-align:center; padding:40px !important; color:#637b76; }
+.icon-action:focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
 @media (max-width:700px) { .users-summary { grid-template-columns:1fr; } }
 </style>

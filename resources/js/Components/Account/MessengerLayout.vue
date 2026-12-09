@@ -47,15 +47,15 @@ defineProps({
 </template>
 
 <style scoped>
-.messenger-shell { display:grid; grid-template-columns:minmax(230px,1fr) minmax(0,3fr); height:min(760px,calc(100dvh - 238px)); min-height:420px; overflow:hidden; border:1px solid var(--line); border-radius:14px; background:#fff; }
-.inbox-sidebar { display:flex; flex-direction:column; min-width:0; min-height:0; border-right:1px solid var(--line); background:#fff; }
+.messenger-shell { display:grid; grid-template-columns:minmax(230px,1fr) minmax(0,3fr); height:min(760px,calc(100dvh - 238px)); min-height:420px; overflow:hidden; border:1px solid var(--line); border-radius:var(--ds-radius-xl,14px); background:var(--ds-bg-surface,#fff); }
+.inbox-sidebar { display:flex; flex-direction:column; min-width:0; min-height:0; border-right:1px solid var(--line); background:var(--ds-bg-surface,#fff); }
 .inbox-header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex:none; min-height:62px; padding:12px 16px; border-bottom:1px solid var(--line); }
 .inbox-header h1 { margin:0; color:var(--ink); font-size:var(--aadi-text-body); font-weight:700; }
-.inbox-count { min-width:24px; padding:3px 7px; border-radius:10px; background:#e5f2ee; color:var(--teal); font-size:11px; font-variant-numeric:tabular-nums; text-align:center; }
+.inbox-count { min-width:24px; padding:3px 7px; border-radius:10px; background:var(--ds-bg-subtle,#e5f2ee); color:var(--teal); font-size:11px; font-variant-numeric:tabular-nums; text-align:center; }
 .inbox-list { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
-.inbox-row { display:flex; align-items:center; gap:10px; min-width:0; padding:12px; border-bottom:1px solid #edf1ef; color:var(--ink); text-decoration:none; transition:background 140ms ease; }
-.inbox-row:hover { background:#f4faf8; }
-.inbox-row.active { background:#eaf5f1; }
+.inbox-row { display:flex; align-items:center; gap:10px; min-width:0; padding:12px; border-bottom:1px solid var(--ds-border-subtle,#edf1ef); color:var(--ink); text-decoration:none; transition:background 140ms ease; }
+.inbox-row:hover { background:var(--ds-bg-subtle,#f4faf8); }
+.inbox-row.active { background:var(--ds-nav-active-bg,#eaf5f1); }
 .inbox-row :deep(.user-avatar) { width:42px; height:42px; flex:none; }
 .inbox-copy { display:grid; flex:1; gap:3px; min-width:0; }
 .inbox-copy>span,.inbox-row time { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

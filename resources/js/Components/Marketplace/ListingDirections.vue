@@ -3,7 +3,7 @@ import axios from 'axios';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import SearchIcon from './SearchIcon.vue';
 
-const props = defineProps({ listing: { type: Object, required: true } });
+const props = defineProps({ listing: { type: Object, required: true }, compact: Boolean });
 const emit = defineEmits(['route', 'origin', 'pick', 'close']);
 const busy = ref(false);
 const picking = ref(false);
@@ -126,8 +126,8 @@ onBeforeUnmount(cancelPending);
 <template>
     <section class="directions-panel" aria-label="Directions">
         <header class="directions-header">
-            <div><h2>Directions</h2><p>To {{ listing.title }}</p></div>
-            <button type="button" class="directions-close" aria-label="Close directions" @click="close"><SearchIcon name="close" /></button>
+            <div><h2>Directions</h2><p v-if="!compact">To {{ listing.title }}</p></div>
+            <button type="button" class="directions-close" :aria-label="compact ? 'Back to listing location' : 'Close directions'" @click="close"><SearchIcon name="close" /></button>
         </header>
         <div class="directions-modes" role="group" aria-label="Travel mode">
             <button type="button" :class="{ active: mode === 'driving' }" :aria-pressed="mode === 'driving'" :disabled="busy" @click="selectMode('driving')"><SearchIcon name="haul" />Driving</button>
@@ -165,31 +165,31 @@ onBeforeUnmount(cancelPending);
 </template>
 
 <style scoped>
-.directions-panel { padding:14px; border:1px solid #dce8e3; border-radius:12px; background:#fff; color:#183e3c; box-shadow:0 6px 24px rgb(18 43 40 / .12); }
+.directions-panel { padding:14px; border:1px solid var(--ds-border, #dce8e3); border-radius:12px; background:var(--ds-bg-surface, #fff); color:var(--ds-text, #183e3c); box-shadow:0 6px 24px rgb(18 43 40 / .12); }
 .directions-header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
 .directions-header h2 { margin:0; font-size:16px; line-height:1.3; }
-.directions-header p { margin:4px 0 0; color:#586e6c; font-size:12px; overflow-wrap:anywhere; }
+.directions-header p { margin:4px 0 0; color:var(--ds-text-muted, #586e6c); font-size:12px; overflow-wrap:anywhere; }
 .directions-close { display:grid; place-items:center; width:40px; height:40px; flex:none; margin:-8px -8px 0 0; border:0; border-radius:8px; background:transparent; color:inherit; cursor:pointer; }
-.directions-modes { display:flex; gap:4px; margin-top:8px; padding:4px; border-radius:10px; background:#edf5f2; }
-.directions-modes button { display:flex; align-items:center; justify-content:center; gap:6px; flex:1; min-height:40px; border:0; border-radius:7px; background:transparent; color:#486360; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.directions-modes { display:flex; gap:4px; margin-top:8px; padding:4px; border-radius:10px; background:var(--ds-bg-subtle, #edf5f2); }
+.directions-modes button { display:flex; align-items:center; justify-content:center; gap:6px; flex:1; min-height:40px; border:0; border-radius:7px; background:transparent; color:var(--ds-text-muted, #486360); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
 .directions-modes svg,.directions-actions svg,.directions-result svg { width:18px; height:18px; flex:none; }
-.directions-modes button.active { background:#fff; color:#0e6964; box-shadow:0 1px 4px rgb(18 43 40 / .12); }
+.directions-modes button.active { background:var(--ds-bg-surface, #fff); color:var(--ds-accent, #0e6964); box-shadow:0 1px 4px rgb(18 43 40 / .12); }
 .directions-modes button:disabled { cursor:wait; opacity:.7; }
 .directions-privacy,.directions-note,.directions-hint,.directions-error { margin:8px 0; font-size:12px; line-height:1.4; }
-.directions-privacy,.directions-note,.directions-hint { color:#586e6c; }
-.directions-error { color:#9c261d; }
+.directions-privacy,.directions-note,.directions-hint { color:var(--ds-text-muted, #586e6c); }
+.directions-error { color:var(--ds-danger-text, #9c261d); }
 .directions-actions { display:flex; flex-wrap:wrap; gap:8px; }
 .directions-actions .button { display:inline-flex; align-items:center; justify-content:center; gap:6px; }
 .directions-actions .button,.directions-coordinates .button { min-height:40px; padding:8px 10px; font-size:12px; }
 details { margin-top:8px; font-size:12px; }
-summary { color:#137671; font-weight:700; cursor:pointer; }
+summary { color:var(--ds-accent, #137671); font-weight:700; cursor:pointer; }
 .directions-coordinates { display:flex; align-items:end; flex-wrap:wrap; gap:8px; margin-top:8px; }
-.directions-coordinates label { display:grid; gap:4px; flex:1 1 100px; color:#586e6c; }
-.directions-coordinates input { width:100%; min-width:0; min-height:40px; border:1px solid #c9dbd8; border-radius:8px; padding:8px; font-size:16px; }
+.directions-coordinates label { display:grid; gap:4px; flex:1 1 100px; color:var(--ds-text-muted, #586e6c); }
+.directions-coordinates input { width:100%; min-width:0; min-height:40px; border:1px solid var(--ds-border, #c9dbd8); border-radius:8px; padding:8px; background:var(--ds-bg-surface, #fff); color:var(--ds-text, #183e3c); font-size:16px; }
 .directions-origin-row { display:flex; align-items:center; gap:8px; }
 .directions-origin-row .directions-hint { flex:1; }
-.directions-result { display:flex; align-items:center; gap:10px; margin-top:8px; padding:8px 10px; border-radius:8px; background:#e9f5f1; font-size:13px; }
-.directions-result svg { color:#137671; }
-.directions-clear { display:grid; place-items:center; width:40px; height:40px; flex:none; border:0; border-radius:8px; background:transparent; color:#137671; cursor:pointer; }
+.directions-result { display:flex; align-items:center; gap:10px; margin-top:8px; padding:8px 10px; border-radius:8px; background:var(--ds-bg-subtle, #e9f5f1); font-size:13px; }
+.directions-result svg { color:var(--ds-accent, #137671); }
+.directions-clear { display:grid; place-items:center; width:40px; height:40px; flex:none; border:0; border-radius:8px; background:transparent; color:var(--ds-accent, #137671); cursor:pointer; }
 .directions-panel :is(button,input,summary):focus-visible { outline:2px solid #137671; outline-offset:2px; }
 </style>

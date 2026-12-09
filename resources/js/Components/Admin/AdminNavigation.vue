@@ -1,11 +1,45 @@
 <script setup>
+import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
-defineProps({ compact:Boolean });
-const page=usePage();
-const sections=[{label:'Workspace',items:[['Dashboard','/admin/dashboard','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],['Users & listings','/admin/users','M16 7a4 4 0 11-8 0 4 4 0 018 0M4 21v-2a8 8 0 0116 0v2'],['Role approvals','/admin/approvals','m5 12 4 4L19 6M12 3l9 4v6c0 4-9 8-9 8S3 17 3 13V7z'],['Aadi Plus','/admin/aadiplus','M12 3l8 9-8 9-8-9zM12 9v6M9 12h6'],['Page management','/admin/pages','M5 3h10l4 4v14H5zM15 3v5h4M8 12h8M8 16h8']]},{label:'Marketplace',items:[['Properties','/admin/listings','m3 11 9-8 9 8M5 9v12h14V9M9 21v-8h6v8'],['Vehicles','/admin/vehicles','M3 5h12v12H3zM15 9h4l3 4v4h-7M5 17v3h3v-3M17 17v3h3v-3'],['Rakets & services','/admin/services','M3 7h18v14H3zM8 7V3h8v4M3 12l9 4 9-4']]},{label:'Operations',items:[['Account reports','/admin/reports','M12 3 2 21h20L12 3zM12 9v5M12 17v1'],['Feed posts','/admin/wanted','M4 4h16v12H9l-5 4zM8 9h8M8 12h5'],['Support tickets','/admin/tickets','M3 4h18v13H8l-5 4z'],['App feedback','/admin/app-feedback','m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z'],['Analytics','/admin/analytics','M4 21V11h4v10M10 21V6h4v15M16 21V3h4v18']]}];
-const active=href=>page.url.split(/[?#]/)[0]===href || page.url.startsWith(href+'/');
+import SidebarNav from '../Shell/SidebarNav.vue';
+
+defineProps({ compact: Boolean });
+const badges = computed(() => usePage().props.navBadges || {});
+const item = (label, href, icon, badge = 0) => ({ label, href, icon, badge });
+
+// Ordered by how often an admin reaches for each area: oversight, people, content, then support.
+const groups = computed(() => [
+    { key: 'overview', label: 'Overview', items: [
+        item('Dashboard', '/admin/dashboard', 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'),
+        item('Analytics', '/admin/analytics', 'M4 21V11h4v10M10 21V6h4v15M16 21V3h4v18'),
+    ] },
+    { key: 'people', label: 'People', items: [
+        item('Role approvals', '/admin/approvals', 'm5 12 4 4L19 6M12 3l9 4v6c0 4-9 8-9 8S3 17 3 13V7z', badges.value.approvals),
+        item('Account reports', '/admin/reports', 'M12 3 2 21h20L12 3zM12 9v5M12 17v1', badges.value.reports),
+        item('Users', '/admin/users', 'M16 7a4 4 0 11-8 0 4 4 0 018 0M4 21v-2a8 8 0 0116 0v2'),
+    ] },
+    { key: 'marketplace', label: 'Marketplace', items: [
+        item('Properties', '/admin/listings', 'm3 11 9-8 9 8M5 9v12h14V9M9 21v-8h6v8'),
+        item('Vehicles', '/admin/vehicles', 'M3 5h12v12H3zM15 9h4l3 4v4h-7M5 17v3h3v-3M17 17v3h3v-3'),
+        item('Rakets & services', '/admin/services', 'M3 7h18v14H3zM8 7V3h8v4M3 12l9 4 9-4'),
+        item('Feed posts', '/admin/wanted', 'M4 4h16v12H9l-5 4zM8 9h8M8 12h5', badges.value.feedReports),
+    ] },
+    { key: 'support', label: 'Support', items: [
+        item('Support tickets', '/admin/tickets', 'M3 4h18v13H8l-5 4z', badges.value.tickets),
+    ] },
+]);
+
+const settings = [
+    item('Aadi Plus', '/admin/aadiplus', 'M12 3l8 9-8 9-8-9zM12 9v6M9 12h6'),
+    item('Page management', '/admin/pages', 'M5 3h10l4 4v14H5zM15 3v5h4M8 12h8M8 16h8'),
+    item('App feedback', '/admin/app-feedback', 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z'),
+    item('Open marketplace', '/explore', 'M14 3h7v7M21 3l-11 11M10 3H3v18h18v-7'),
+];
 </script>
-<template><div class="admin-navigation" :class="{'is-compact':compact}"><Link href="/admin/dashboard" class="admin-brand" aria-label="Aadi administration"><img src="/images/logos/Aadi_icon.png" alt=""/><span v-if="!compact">Aadi<small>Administration</small></span></Link><nav aria-label="Admin navigation"><section v-for="section in sections" :key="section.label"><h2 v-if="!compact">{{ section.label }}</h2><Link v-for="[label,href,icon] in section.items" :key="href" :href="href" :aria-label="label" :title="compact ? label : undefined" :aria-current="active(href)?'page':undefined"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icon"/></svg><span v-if="!compact">{{ label }}</span></Link></section></nav><div class="admin-nav-footer"><Link href="/explore" :title="compact?'Open marketplace':undefined" aria-label="Open marketplace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M21 3l-11 11M10 3H3v18h18v-7"/></svg><span v-if="!compact">Open marketplace</span></Link></div></div></template>
-<style scoped>
-.admin-navigation{display:flex;flex-direction:column;height:100%;color:#def0ed}.admin-brand{display:flex;align-items:center;gap:12px;padding:24px 18px;color:white;font-weight:700;font-size:24px}.admin-brand img{width:38px;height:38px;object-fit:contain}.admin-brand small{display:block;font-size:11px;font-weight:500;letter-spacing:.04em;color:#b0ceca}.admin-navigation nav{flex:1;overflow-y:auto;padding:0 12px}.admin-navigation section{margin-bottom:22px}.admin-navigation h2{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9fc6c0;padding:0 12px;margin:12px 0 8px}.admin-navigation nav a,.admin-nav-footer>a,.admin-nav-footer>button{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;width:100%;text-align:left}.admin-navigation svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.admin-navigation a[aria-current]{background:#1ba8a1;color:#fff}.admin-navigation :is(a,button):hover{background-color:#ffffff14}.admin-navigation a[aria-current]:hover{background:#1ba8a1}.admin-navigation :is(a,button):focus-visible{outline:2px solid #f5b56f;outline-offset:2px}.admin-nav-footer{border-top:1px solid #ffffff24;padding:12px}.admin-identity{display:flex;gap:10px;align-items:center;margin:12px 0;padding-inline:8px;font-size:12px;overflow-wrap:anywhere}.is-compact .admin-brand{padding-inline:21px}.is-compact nav{padding:0 14px}.is-compact nav a,.is-compact .admin-nav-footer>a,.is-compact .admin-nav-footer>button{justify-content:center;padding:10px}.is-compact .admin-identity{padding:0;justify-content:center}
-</style>
+
+<template>
+    <div class="admin-navigation" :class="{ 'is-compact': compact }">
+        <Link href="/admin/dashboard" class="admin-brand" aria-label="Aadi administration"><img src="/images/logos/Aadi_icon.png" alt="" /><span v-if="!compact">Aadi<small>Admin</small></span></Link>
+        <SidebarNav :groups="groups" :settings="settings" :compact="compact" label="Admin navigation" storage-key="aadi-admin-nav" />
+    </div>
+</template>

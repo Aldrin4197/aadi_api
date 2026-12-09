@@ -5,6 +5,8 @@ import AdminLayout from '@/Layouts/AdminLayout.vue';
 import UserAvatar from '@/Components/Account/UserAvatar.vue';
 import AadiPlusBadge from '@/Components/Badges/AadiPlusBadge.vue';
 import AdminPagination from '@/Components/Admin/AdminPagination.vue';
+import AdminConfirmDialog from '@/Components/Admin/AdminConfirmDialog.vue';
+import AdminFilters from '@/Components/Admin/AdminFilters.vue';
 
 const props = defineProps({
     members: Object,
@@ -43,6 +45,8 @@ function visit() {
     router.get('/admin/aadiplus', Object.fromEntries(Object.entries(query).filter(([, value]) => value)), { preserveState: true, preserveScroll: true, replace: true });
 }
 function search() { clearTimeout(timer); timer = setTimeout(visit, 300); }
+const filtering = computed(() => Boolean(query.q || query.status));
+function resetFilters() { query.q = ''; query.status = ''; visit(); }
 
 const grant = useForm({ email: '', until: '' });
 const extendUntil = reactive({});
@@ -51,9 +55,9 @@ function submitGrant() { grant.post('/admin/aadiplus/members', { preserveScroll:
 function setUntil(member, until) {
     router.patch(`/admin/users/${member.id}/aadi-plus`, { aadi_plus_until: until }, { preserveScroll: true, onSuccess: () => { extendUntil[member.id] = ''; } });
 }
-function revoke(member) {
-    if (window.confirm(`Remove Aadi Plus from ${member.name}?`)) setUntil(member, null);
-}
+const revoking = ref(null);
+function revoke(member) { revoking.value = member; }
+function confirmRevoke() { const member = revoking.value; revoking.value = null; setUntil(member, null); }
 // The server sends the calendar date it stored, so the browser timezone cannot shift it by a day.
 const dateText = value => new Date(`${value}T12:00:00`).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
 const expiringSoon = member => member.active && new Date(member.until) < new Date(Date.now() + 30 * 864e5);
@@ -62,14 +66,15 @@ const limitText = value => (value === null || value === '' ? 'Unlimited' : Numbe
 
 <template>
     <Head title="Aadi Plus — Admin" />
-    <AdminLayout>
-        <template #header><h1 class="plus-title">Aadi Plus</h1></template>
+    <AdminLayout themeable>
+        <template #header><div><h1 class="page-title">Aadi Plus</h1><p class="page-sub">Membership perks, limits, and manually granted members.</p></div></template>
 
-        <p v-if="!plusEnabled" role="status">Aadi Plus is not launched. Perks, limits, and public badges are inactive; settings and membership dates are retained for future use.</p>
+        <div class="plus">
+        <p v-if="!plusEnabled" class="banner" role="status">Aadi Plus is not launched. Perks, limits, and public badges are inactive; settings and membership dates are retained for future use.</p>
         <div class="plus-summary">
-            <div><strong>{{ summary.active.toLocaleString() }}</strong><span>Active members</span></div>
-            <div :class="{ 'is-attention': summary.expiring }"><strong>{{ summary.expiring.toLocaleString() }}</strong><span>Expiring in 30 days</span></div>
-            <div><strong>{{ summary.expired.toLocaleString() }}</strong><span>Expired</span></div>
+            <div><span>Active members</span><strong>{{ summary.active.toLocaleString() }}</strong></div>
+            <div :class="{ 'is-attention': summary.expiring }"><span>Expiring in 30 days</span><strong>{{ summary.expiring.toLocaleString() }}</strong></div>
+            <div><span>Expired</span><strong>{{ summary.expired.toLocaleString() }}</strong></div>
         </div>
 
         <section class="panel" aria-labelledby="perks-heading">
@@ -88,7 +93,7 @@ const limitText = value => (value === null || value === '' ? 'Unlimited' : Numbe
                         <label>Free<input v-model="drafts[perk.key].freeLimit" type="number" min="0" :max="perk.max" placeholder="Unlimited" :aria-label="`${perk.label}: free limit`" /></label>
                         <label>Members<input v-model="drafts[perk.key].plusLimit" type="number" min="0" :max="perk.max" placeholder="Unlimited" :disabled="!drafts[perk.key].enabled" :aria-label="`${perk.label}: member limit`" /></label>
                         <span class="unit">{{ perk.unit }}</span>
-                        <button type="button" class="save" :disabled="!dirty(perk) || saving === perk.key" @click="savePerk(perk)">{{ saving === perk.key ? 'Saving…' : 'Save' }}</button>
+                        <button type="button" class="btn btn-primary" :disabled="!dirty(perk) || saving === perk.key" @click="savePerk(perk)">{{ saving === perk.key ? 'Saving…' : 'Save' }}</button>
                     </div>
                     <button type="button" class="switch" role="switch" :aria-checked="drafts[perk.key].enabled" :aria-label="`${perk.label} enabled`" :disabled="saving === perk.key" @click="toggle(perk)"><span /></button>
                     <p v-if="perk.type === 'limit'" class="perk-now">Now: {{ limitText(perk.freeLimit) }} free → {{ perk.enabled ? limitText(perk.plusLimit) : 'same as free' }} for members</p>
@@ -104,14 +109,14 @@ const limitText = value => (value === null || value === '' ? 'Unlimited' : Numbe
             <form class="grant" @submit.prevent="submitGrant">
                 <label>Account email<input v-model="grant.email" type="email" required placeholder="name@example.com" /></label>
                 <label>Valid until<input v-model="grant.until" type="date" required :min="today" /></label>
-                <button type="submit" :disabled="grant.processing">Grant Aadi Plus</button>
+                <button type="submit" class="btn btn-primary" :disabled="grant.processing">Grant Aadi Plus</button>
                 <p v-if="grant.errors.email || grant.errors.until" class="error" role="alert">{{ grant.errors.email || grant.errors.until }}</p>
             </form>
-            <div class="member-filters">
-                <input v-model="query.q" type="search" placeholder="Search members" maxlength="100" aria-label="Search members" @input="search" />
-                <select v-model="query.status" aria-label="Status" @change="visit"><option value="">All</option><option value="active">Active</option><option value="expiring">Expiring in 30 days</option><option value="expired">Expired</option></select>
-            </div>
-            <div class="table">
+            <AdminFilters flat :active="filtering" :summary="`${members.total.toLocaleString()} ${members.total === 1 ? 'member' : 'members'} found`" @reset="resetFilters">
+                <label class="grow">Search<input v-model="query.q" type="search" placeholder="Name or email" maxlength="100" @input="search" /></label>
+                <label>Status<select v-model="query.status" @change="visit"><option value="">Any status</option><option value="active">Active</option><option value="expiring">Expiring in 30 days</option><option value="expired">Expired</option></select></label>
+            </AdminFilters>
+            <div class="table-wrap">
                 <table>
                     <thead><tr><th scope="col">Member</th><th scope="col">Status</th><th scope="col">Valid until</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
                     <tbody>
@@ -122,8 +127,8 @@ const limitText = value => (value === null || value === '' ? 'Unlimited' : Numbe
                             <td>
                                 <div class="actions">
                                     <input v-model="extendUntil[member.id]" type="date" :min="today" :aria-label="`New expiry for ${member.name}`" />
-                                    <button type="button" :disabled="!extendUntil[member.id]" @click="setUntil(member, extendUntil[member.id])">Set date</button>
-                                    <button type="button" class="danger" @click="revoke(member)">Remove</button>
+                                    <button type="button" class="btn btn-sm" :disabled="!extendUntil[member.id]" @click="setUntil(member, extendUntil[member.id])">Set date</button>
+                                    <button type="button" class="btn btn-sm btn-danger" @click="revoke(member)">Remove</button>
                                 </div>
                             </td>
                         </tr>
@@ -133,62 +138,59 @@ const limitText = value => (value === null || value === '' ? 'Unlimited' : Numbe
             </div>
             <AdminPagination :paginator="members" label="Member pages" />
         </section>
+        </div>
+        <AdminConfirmDialog :open="!!revoking" :title="`Remove Aadi Plus from ${revoking?.name ?? ''}?`" message="They return to the free tier immediately. You can grant Aadi Plus again later." confirm-label="Remove Aadi Plus" cancel-label="Keep membership" danger @confirm="confirmRevoke" @cancel="revoking = null" />
     </AdminLayout>
 </template>
 
 <style scoped>
-.plus-title { font-size:22px; letter-spacing:-.02em; }
-.plus-summary { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; margin-bottom:16px; }
-.plus-summary > div { display:flex; flex-direction:column; gap:2px; padding:14px 16px; background:#fff; border:1px solid #dce7e4; border-radius:12px; }
-.plus-summary strong { font-size:24px; line-height:1.1; letter-spacing:-.02em; }
-.plus-summary span { font-size:12px; color:#637b76; }
-.plus-summary .is-attention { border-color:#f2dba0; background:#fffaf0; }
-.panel { background:#fff; border:1px solid #dce7e4; border-radius:12px; margin-bottom:16px; padding:18px 20px; }
-.panel > header { margin-bottom:12px; }
-.panel h2 { font-size:16px; margin:0; }
-.panel header p { margin:2px 0 0; font-size:13px; color:#637b76; }
-.perk-group h3 { margin:16px 0 6px; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:#42665e; }
-.perk { display:grid; grid-template-columns:minmax(0, 1fr) auto 52px; gap:4px 20px; align-items:center; padding:14px 0; border-top:1px solid #e5edeb; }
-.perk-copy h4 { margin:0; font-size:14px; }
-.perk-copy p { margin:2px 0 0; font-size:12.5px; color:#637b76; max-width:56ch; }
-.perk-now { grid-column:1 / -1; margin:0; font-size:12px; color:#42665e; }
-.perk.off .perk-copy h4 { color:#8a9d99; }
-.perk-limits { display:flex; align-items:flex-end; gap:10px; }
-.perk-limits label { display:flex; flex-direction:column; gap:3px; font-size:11px; color:#637b76; text-transform:uppercase; letter-spacing:.04em; }
-.perk-limits input, .member-filters input, .member-filters select, .grant input, .actions input { height:36px; padding:0 10px; border:1px solid #cfdcd8; border-radius:8px; font-size:13px; background:#fff; color:#183e3b; }
-.perk-limits input { width:104px; }
-.perk-limits input:disabled { background:#f3f6f5; color:#8a9d99; }
-.unit { align-self:center; font-size:12px; color:#637b76; }
-.switch { grid-column:3; grid-row:1; justify-self:end; width:44px; height:26px; padding:3px; border-radius:999px; border:0; background:#c9d6d2; cursor:pointer; transition:background-color .15s; }
-.switch[aria-checked='true'] { background:#167c71; }
-.switch span { display:block; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .15s; }
-.switch[aria-checked='true'] span { transform:translateX(18px); }
-.save, .grant button, .actions button { height:36px; padding:0 14px; border-radius:8px; border:1px solid #cfdcd8; background:#fff; color:#183e3b; font-size:13px; font-weight:700; cursor:pointer; }
-.save:not(:disabled), .grant button:not(:disabled) { background:#167c71; border-color:#167c71; color:#fff; }
-button:disabled { opacity:.5; cursor:not-allowed; }
-.actions .danger { color:#b42318; border-color:#f3c3c0; }
-.grant { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; padding:14px; margin-bottom:14px; background:#f8faf9; border-radius:10px; }
-.grant label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:#42665e; font-weight:600; }
+.plus { display:flex; flex-direction:column; gap:var(--ds-space-4); }
+.banner { margin:0; padding:var(--ds-space-3) var(--ds-space-4); border:1px solid var(--ds-warn-border); border-radius:var(--ds-radius-lg); background:var(--ds-warn-soft); color:var(--ds-warn-text); font-size:13px; }
+.plus-summary { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--ds-space-3); }
+.plus-summary > div { color:var(--ds-text); display:flex; flex-direction:column; gap:var(--ds-space-1); padding:var(--ds-space-4); background:var(--ds-bg-surface); border:1px solid var(--ds-border); border-radius:var(--ds-radius-lg); }
+.plus-summary strong { font-size:26px; line-height:1.15; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; color:var(--ds-text-strong); }
+.plus-summary span { font-size:12px; font-weight:700; color:var(--ds-text-muted); }
+.plus-summary .is-attention { border-color:var(--ds-warn-border); background:var(--ds-warn-soft); }
+.panel { color:var(--ds-text); background:var(--ds-bg-surface); border:1px solid var(--ds-border); border-radius:var(--ds-radius-xl); padding:var(--ds-space-5); }
+.panel > header { margin-bottom:var(--ds-space-4); }
+.panel h2 { font-size:16px; font-weight:700; margin:0 0 4px; color:var(--ds-text-strong); }
+.panel header p { margin:0; font-size:12px; line-height:1.5; color:var(--ds-text-muted); }
+.perk-group h3 { margin:var(--ds-space-4) 0 var(--ds-space-2); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ds-text-muted); }
+.perk { display:grid; grid-template-columns:minmax(0, 1fr) 456px 44px; gap:6px 24px; align-items:center; padding:16px 0; border-top:1px solid var(--ds-border-subtle); }
+.perk-copy h4 { margin:0; font-size:14px; font-weight:700; color:var(--ds-text-strong); }
+.perk-copy p { margin:2px 0 0; font-size:12px; color:var(--ds-text-muted); max-width:56ch; }
+.perk-now { grid-column:1; margin:0; font-size:12px; color:var(--ds-text-muted); }
+.perk.off .perk-copy h4 { color:var(--ds-text-muted); }
+.perk-limits { display:grid; grid-template-columns:104px 104px minmax(0, 1fr) 64px; align-items:end; gap:10px; }
+.perk-limits label { display:flex; flex-direction:column; gap:var(--ds-space-1); font-size:12px; font-weight:700; color:var(--ds-text-muted); }
+.perk-limits input { width:100%; }
+.perk-limits .btn { height:36px; }
+.perk-limits .btn:disabled { visibility:hidden; }
+.perk-limits input:disabled { background:var(--ds-bg-subtle); color:var(--ds-text-muted); }
+.unit { align-self:center; padding-top:20px; font-size:12px; line-height:1.3; color:var(--ds-text-muted); }
+.switch { grid-column:3; grid-row:1; justify-self:end; width:44px; height:26px; padding:3px; border-radius:999px; border:0; color:var(--ds-text); background:var(--ds-border); cursor:pointer; transition:background-color .15s var(--ds-ease); }
+.switch[aria-checked='true'] { background:var(--ds-accent); }
+.switch span { display:block; width:20px; height:20px; border-radius:50%; background:var(--ds-text-muted); transition:transform .15s; }
+.switch[aria-checked='true'] span { background:var(--ds-bg-page); transform:translateX(18px); }
+.grant { display:flex; flex-wrap:wrap; align-items:flex-end; gap:var(--ds-space-3); padding:var(--ds-space-4); margin-bottom:var(--ds-space-4); background:var(--ds-bg-subtle); border-radius:var(--ds-radius-lg); }
+.grant label { display:flex; flex-direction:column; gap:var(--ds-space-1); font-size:12px; color:var(--ds-text-muted); font-weight:600; }
 .grant input { min-width:240px; }
-.grant .error { flex-basis:100%; margin:0; font-size:12.5px; color:#b42318; }
-.member-filters { display:flex; gap:10px; margin-bottom:12px; }
-.member-filters input { flex:1; max-width:340px; }
-.table { overflow:auto; border:1px solid #dce7e4; border-radius:12px; }
-table { width:100%; text-align:left; font-size:13px; border-collapse:collapse; }
-th { background:#f8faf9; padding:10px 16px; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:#42665e; white-space:nowrap; }
-td { padding:10px 16px; border-top:1px solid #e5edeb; vertical-align:middle; }
+.grant .btn { height:36px; }
+.grant .error { flex-basis:100%; margin:0; font-size:12px; color:var(--ds-danger-text); }
 .who { display:flex; align-items:center; gap:10px; }
-.who a { display:block; font-weight:700; color:#183e3b; text-decoration:none; }
-.who small { color:#637b76; }
-.status { display:inline-flex; align-items:center; gap:6px; font-weight:700; color:#8a9d99; }
-.status.ok { color:#12744a; }
-.status.soon { color:#8a5a00; }
+.who a { display:block; font-weight:700; color:var(--ds-text); text-decoration:none; }
+.who small { color:var(--ds-text-muted); }
+.status { display:inline-flex; align-items:center; gap:6px; font-weight:700; color:var(--ds-text-muted); }
+.status.ok { color:var(--ds-good); }
+.status.soon { color:var(--ds-warn-text); }
 .actions { display:flex; gap:8px; justify-content:flex-end; }
-.empty { text-align:center; color:#637b76; padding:28px; }
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 @media (max-width:820px) {
     .plus-summary { grid-template-columns:1fr; }
-    .perk { grid-template-columns:minmax(0, 1fr) 52px; }
-    .perk-limits { grid-column:1 / -1; flex-wrap:wrap; }
+    .perk { grid-template-columns:minmax(0, 1fr) 44px; }
+    .perk-limits { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) auto; }
+    .perk-limits .unit { grid-column:1 / 3; padding-top:0; }
+    .perk-limits .btn { grid-column:3; grid-row:1; }
+    .perk-limits { grid-column:1 / -1; }
 }
 </style>

@@ -1,5 +1,6 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
+import StatePanel from '@/Components/State/StatePanel.vue';
 
 defineProps({
     icon: { type: String, required: true },
@@ -11,16 +12,7 @@ defineProps({
 </script>
 
 <template>
-    <section class="account-empty-state">
-        <span class="account-empty-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path :d="icon" /></svg>
-        </span>
-        <div class="account-empty-copy">
-            <h2>{{ title }}</h2>
-            <p>{{ description }}</p>
-        </div>
-        <Link v-if="actionHref && actionLabel" :href="actionHref" class="button primary">
-            {{ actionLabel }} <span aria-hidden="true">→</span>
-        </Link>
-    </section>
+    <StatePanel kind="empty" :icon="icon" :title="title" :description="description">
+        <Link v-if="actionHref && actionLabel" :href="actionHref" class="button primary">{{ actionLabel }} <span aria-hidden="true">→</span></Link>
+    </StatePanel>
 </template>

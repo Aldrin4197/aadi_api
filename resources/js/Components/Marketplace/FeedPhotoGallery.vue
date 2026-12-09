@@ -44,7 +44,7 @@ async function open(index) {
 .photo-count-3 .feed-photo:first-child { grid-column:1 / -1; }
 .feed-photo { display:block; min-width:0; min-height:0; padding:0; overflow:hidden; border:0; background:#e9f1ee; color:#405c57; cursor:pointer; }
 .feed-photo img { display:block; width:100%; height:100%; object-fit:cover; }
-.photo-count-1 img { object-fit:contain; }
+.photo-count-1 img { object-fit:cover; }
 .feed-photo:focus-visible { outline:3px solid #137671; outline-offset:-3px; }
 .feed-photo-dialog { width:min(900px, calc(100% - 32px)); max-height:calc(100dvh - 32px); padding:0; overflow:auto; border:1px solid #dce7e4; border-radius:14px; background:#fff; color:#193e3b; box-shadow:0 24px 64px #193e3b30; }
 .feed-photo-dialog::backdrop { background:#102a28b3; }

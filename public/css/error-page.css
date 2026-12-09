@@ -8,3 +8,5 @@ body { margin: 0; }
 .error-message { max-width: 40ch; margin: 1rem 0 2rem; color: #57736d; line-height: 1.6; }
 .error-link { display: inline-flex; align-items: center; gap: 1rem; min-height: 44px; padding: 0 1rem; border-radius: .6rem; background: #167c71; color: white; font-weight: 700; text-decoration: none; }
 .error-link:focus-visible, .error-brand:focus-visible { outline: 3px solid #d88b32; outline-offset: 3px; }
+
+.error-link { margin: 0 .5rem .5rem 0; border: 0; cursor: pointer; font-family: inherit; font-size: 1rem; }

@@ -1,9 +1,9 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
-import KpiCard from '@/Components/Admin/KpiCard.vue';
 import InsightList from '@/Components/Admin/InsightList.vue';
+import { useAdminTheme, readTokens } from '@/composables/useAdminTheme';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler } from 'chart.js';
 import { Line } from 'vue-chartjs';
 
@@ -19,14 +19,37 @@ function setRange(value) {
     router.get('/admin/analytics', { range: value }, { preserveScroll: true, preserveState: true, only: ['analytics'] });
 }
 
+const kpi = key => props.analytics.kpis.find(k => k.key === key);
+const lead = computed(() => kpi('views'));
+const secondary = computed(() => ['saves', 'viewings', 'reviews'].map(kpi).filter(Boolean));
+const context = computed(() => ['users', 'listings', 'reports'].map(kpi).filter(Boolean));
+const rates = computed(() => props.analytics.funnel.filter(s => ['saves', 'viewings'].includes(s.key)));
+const format = value => (value === null || value === undefined ? '—' : Number(value).toLocaleString());
+const signed = n => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toLocaleString()}`;
+function change(item) {
+    if (item.previousInRange >= 10 && item.delta !== null) return `${item.delta > 0 ? '+' : item.delta < 0 ? '−' : ''}${Math.abs(item.delta)}% vs previous ${days.value} days`;
+    return `${signed(item.newInRange - item.previousInRange)} vs ${item.previousInRange.toLocaleString()} previous ${days.value} days`;
+}
+const leadSpark = computed(() => {
+    const s = lead.value?.series || [];
+    if (s.length < 2 || !s.some(n => n > 0)) return null;
+    const max = Math.max(...s);
+    const pts = s.map((n, i) => `${((i / (s.length - 1)) * 100).toFixed(1)},${(28 - (n / max) * 24).toFixed(1)}`);
+    return {
+        line: pts.join(' '),
+        area: `0,32 ${pts.join(' ')} 100,32`,
+        lastTop: ((28 - (s[s.length - 1] / max) * 24) / 32) * 100,
+    };
+});
+
 const metrics = [
-    { key: 'views', label: 'Views', color: '#3b82f6' },
-    { key: 'saves', label: 'Saves', color: '#e08a2c' },
-    { key: 'reviews', label: 'Reviews', color: '#8b5cf6' },
-    { key: 'viewings', label: 'Viewings', color: '#1fa6a0' },
-    { key: 'users', label: 'New users', color: '#12744a' },
-    { key: 'listings', label: 'New listings', color: '#b45f12' },
-    { key: 'reports', label: 'Reports submitted', color: '#b45f12' },
+    { key: 'views', label: 'Views', color: 'var(--ds-info)', token: '--ds-info' },
+    { key: 'saves', label: 'Saves', color: 'var(--ds-warn)', token: '--ds-warn' },
+    { key: 'reviews', label: 'Reviews', color: 'var(--ds-accent)', token: '--ds-accent' },
+    { key: 'viewings', label: 'Viewings', color: 'var(--ds-info)', token: '--ds-info' },
+    { key: 'users', label: 'New users', color: 'var(--ds-good)', token: '--ds-good' },
+    { key: 'listings', label: 'New listings', color: 'var(--ds-warn)', token: '--ds-warn' },
+    { key: 'reports', label: 'Reports submitted', color: 'var(--ds-warn)', token: '--ds-warn' },
 ];
 const metric = ref(metrics.find(m => (props.analytics.trend.series[m.key] || []).some(n => n > 0))?.key ?? 'views');
 const active = computed(() => metrics.find(m => m.key === metric.value));
@@ -37,21 +60,29 @@ const caption = computed(() => {
     if (!total.value) return `No ${active.value.label.toLowerCase()} recorded in this period.`;
     return `${total.value.toLocaleString()} total · ${(total.value / days.value).toFixed(1)} per day · peak on ${dayLabel(props.analytics.trend.dates[peakIndex.value])} (${series.value[peakIndex.value]})`;
 });
+const { theme } = useAdminTheme();
+const colors = ref({});
+function syncColors() {
+    colors.value = readTokens(['--ds-info', '--ds-info-bg', '--ds-warn', '--ds-warn-bg', '--ds-accent', '--ds-good', '--ds-good-bg', '--ds-chart-grid', '--ds-text-muted', '--ds-text-strong', '--ds-bg-surface']);
+}
+onMounted(syncColors);
+watch(theme, () => nextTick(syncColors));
+
 const trendData = computed(() => ({
     labels: props.analytics.trend.dates.map(dayLabel),
-    datasets: [{ label: active.value.label, data: series.value, borderColor: active.value.color, backgroundColor: `${active.value.color}22`, fill: true, tension: .35, cubicInterpolationMode: 'monotone', pointRadius: days.value <= 30 ? 2 : 0, pointHoverRadius: 5, borderWidth: 2 }],
+    datasets: [{ label: active.value.label, data: series.value, borderColor: colors.value[active.value.token], backgroundColor: colors.value[active.value.token === '--ds-warn' ? '--ds-warn-bg' : active.value.token === '--ds-good' ? '--ds-good-bg' : '--ds-info-bg'], fill: true, tension: .35, cubicInterpolationMode: 'monotone', pointRadius: days.value <= 30 ? 2 : 0, pointHoverRadius: 5, borderWidth: 2 }],
 }));
-const trendOptions = {
+const trendOptions = computed(() => ({
     responsive: true, maintainAspectRatio: false,
     interaction: { mode: 'index', intersect: false },
-    plugins: { legend: { display: false }, tooltip: { padding: 10, displayColors: false } },
+    plugins: { legend: { display: false }, tooltip: { padding: 10, displayColors: false, backgroundColor: colors.value['--ds-text-strong'], titleColor: colors.value['--ds-bg-surface'], bodyColor: colors.value['--ds-bg-surface'] } },
     scales: {
-        x: { grid: { display: false }, ticks: { maxTicksLimit: 8, color: '#7b918d', font: { size: 11 } } },
-        y: { beginAtZero: true, ticks: { precision: 0, color: '#7b918d', font: { size: 11 } }, grid: { color: '#eef2f1' } },
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 8, color: colors.value['--ds-text-muted'], font: { size: 11 } } },
+        y: { beginAtZero: true, ticks: { precision: 0, color: colors.value['--ds-text-muted'], font: { size: 11 } }, grid: { color: colors.value['--ds-chart-grid'] } },
     },
-};
+}));
 
-const categoryColor = { spaces: '#1fa6a0', haul: '#e08a2c', raketeer: '#8b5cf6' };
+const categoryColor = { spaces: 'var(--ds-info)', haul: 'var(--ds-warn)', raketeer: 'var(--ds-accent)' };
 const humanize = value => String(value).replace(/_/g, ' ').replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase()).trim();
 const typeMax = computed(() => Math.max(1, ...props.analytics.types.map(t => t.count)));
 const visibleTypes = computed(() => props.analytics.types.slice(0, 8));
@@ -62,24 +93,63 @@ const hasFunnelData = computed(() => props.analytics.funnel.some(step => step.co
 <template>
     <Head title="Analytics — Admin" />
 
-    <AdminLayout>
+    <AdminLayout themeable>
         <template #header>
             <div>
-                <h1 class="dash-title">Analytics</h1>
-                <p class="dash-subtitle">How people use Aadi · {{ rangeText }}</p>
+                <h1 class="page-title">Analytics</h1>
+                <p class="page-sub">How people use Aadi · {{ rangeText }}</p>
             </div>
         </template>
 
         <div class="dash">
             <div class="dash-toolbar">
                 <p>What visitors do and what they respond to. Each trend compares with the previous {{ days }} days.</p>
-                <div class="range" role="group" aria-label="Time range">
+                <div class="tabs" role="group" aria-label="Time range">
                     <button v-for="option in analytics.range.options" :key="option" type="button" :aria-pressed="option === days" @click="setRange(option)">{{ option }} days</button>
                 </div>
             </div>
 
-            <section class="kpis" aria-label="Key metrics">
-                <KpiCard v-for="kpi in analytics.kpis" :key="kpi.key" :kpi="kpi" :days="days" />
+            <section class="overview" aria-label="Key metrics">
+                <div v-if="lead" class="panel lead-card">
+                    <span class="label">{{ lead.label }}</span>
+                    <strong class="lead-value">{{ format(lead.value) }}</strong>
+                    <span class="delta">{{ change(lead) }}</span>
+                    <div class="lead-spark" aria-hidden="true">
+                        <template v-if="leadSpark">
+                            <svg viewBox="0 0 100 32" preserveAspectRatio="none">
+                                <polygon :points="leadSpark.area" />
+                                <polyline :points="leadSpark.line" />
+                            </svg>
+                            <i :style="{ top: leadSpark.lastTop + '%' }"></i>
+                        </template>
+                        <p v-else>No views in this period</p>
+                    </div>
+                    <dl class="lead-subs">
+                        <div v-for="step in rates" :key="step.key">
+                            <dt>{{ step.label }}</dt>
+                            <dd class="sub-value">{{ step.per100 === null ? '—' : step.per100 }}<small> per 100 views</small></dd>
+                        </div>
+                        <div>
+                            <dt>Average per day</dt>
+                            <dd class="sub-value">{{ (lead.value / days).toFixed(1) }}</dd>
+                        </div>
+                    </dl>
+                </div>
+                <dl class="kpi-stack">
+                    <div v-for="item in secondary" :key="item.key" class="panel kpi">
+                        <dt class="label">{{ item.label }}</dt>
+                        <dd class="kpi-row"><span class="kpi-value">{{ format(item.value) }}</span><span class="delta">{{ change(item) }}</span></dd>
+                        <dd v-if="item.hint" class="delta">{{ item.hint }}</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="context" aria-label="Growth and trust">
+                <component :is="item.href ? Link : 'div'" v-for="item in context" :key="item.key" :href="item.href" class="panel kpi">
+                    <span class="label">{{ item.label }}</span>
+                    <span class="kpi-row"><span class="kpi-value">{{ format(item.value) }}</span><span class="delta">{{ change(item) }}</span></span>
+                    <span v-if="item.hint" class="delta">{{ item.hint }}</span>
+                </component>
             </section>
 
             <div class="grid-main">
@@ -161,61 +231,79 @@ const hasFunnelData = computed(() => props.analytics.funnel.some(step => step.co
 </template>
 
 <style scoped>
-.dash-title { font-size:24px; font-weight:700; color:#0f2f2c; margin:0; }
-.dash-subtitle { font-size:13px; color:#586e6c; margin:2px 0 0; }
-.dash { display:flex; flex-direction:column; gap:20px; color:#183e3b; }
+.dash { display:flex; flex-direction:column; gap:20px; color:var(--ds-text); }
 .dash-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-.dash-toolbar p { margin:0; font-size:13px; color:#586e6c; max-width:62ch; }
-.range, .tabs { display:flex; gap:4px; padding:3px; background:#fff; border:1px solid #dce7e4; border-radius:11px; }
-.range button, .tabs button { min-height:36px; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700; color:#42665e; cursor:pointer; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
-.range button[aria-pressed=true], .tabs button[aria-pressed=true] { background:#103f3b; color:#fff; }
-.range button:focus-visible, .tabs button:focus-visible, .dash a:focus-visible { outline:2px solid #137671; outline-offset:2px; }
-.kpis { display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:16px; }
-.kpis > * { grid-column:span 6; }
-@media (min-width:1100px) { .kpis > * { grid-column:span 4; } }
-@media (max-width:520px) { .kpis > * { grid-column:1 / -1; } }
+.dash-toolbar p { margin:0; font-size:13px; color:var(--ds-text-muted); max-width:62ch; }
+.dash a:focus-visible { outline:2px solid var(--ds-focus); outline-offset:2px; }
+.overview { display:grid; grid-template-columns:minmax(0, 2fr) minmax(260px, 1fr); gap:var(--ds-space-3); }
+.context { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--ds-space-3); }
+.lead-card { padding:var(--ds-space-5); gap:var(--ds-space-1); }
+.label { font-size:12px; font-weight:700; color:var(--ds-text-muted); }
+.lead-row { display:flex; align-items:flex-end; justify-content:space-between; gap:var(--ds-space-5); flex-wrap:wrap; }
+.lead-value { font-size:52px; line-height:1.05; font-weight:700; letter-spacing:-.03em; font-variant-numeric:tabular-nums; color:var(--ds-text-strong); }
+.delta { font-size:12px; color:var(--ds-text-muted); font-variant-numeric:tabular-nums; }
+.lead-spark { position:relative; flex:1; min-height:96px; margin-top:var(--ds-space-4); }
+.lead-spark svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.lead-spark polygon { fill:var(--ds-accent); opacity:.12; }
+.lead-spark polyline { fill:none; stroke:var(--ds-accent); stroke-width:2; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round; }
+.lead-spark i { position:absolute; right:0; width:8px; height:8px; margin:-4px -4px 0 0; border-radius:50%; background:var(--ds-accent); box-shadow:0 0 0 3px var(--ds-bg-surface); }
+.lead-spark p { margin:0; height:48px; display:flex; align-items:center; font-size:12px; color:var(--ds-text-muted); border-bottom:1px dashed var(--ds-border); }
+.lead-subs { margin:var(--ds-space-4) 0 0; padding-top:var(--ds-space-4); border-top:1px solid var(--ds-border-subtle); display:flex; gap:var(--ds-space-5) 48px; flex-wrap:wrap; }
+.lead-subs > div { display:flex; flex-direction:column; gap:2px; }
+.lead-subs dt { font-size:12px; font-weight:700; color:var(--ds-text-muted); }
+.lead-subs dd { margin:0; }
+.sub-value { font-size:24px; line-height:1.2; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; color:var(--ds-text-strong); }
+.sub-value small { font-size:12px; font-weight:500; color:var(--ds-text-muted); letter-spacing:0; }
+.kpi-stack { margin:0; display:grid; grid-template-rows:repeat(3, 1fr); gap:var(--ds-space-3); }
+.kpi { gap:2px; justify-content:center; }
+.kpi dt, .kpi dd { margin:0; }
+.kpi-row { display:flex; align-items:baseline; justify-content:space-between; gap:var(--ds-space-3); flex-wrap:wrap; }
+.kpi-value { font-size:26px; line-height:1.15; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; color:var(--ds-text-strong); }
+a.kpi:hover { border-color:var(--ds-accent); }
+@media (max-width:1200px) { .overview { grid-template-columns:1fr; } }
+@media (max-width:760px) { .context { grid-template-columns:1fr; } .lead-value { font-size:40px; } }
 .grid-main { display:grid; grid-template-columns:minmax(0, 2fr) minmax(300px, 1fr); gap:16px; }
 .grid-sub { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; }
-.panel { background:#fff; border:1px solid #dce7e4; border-radius:14px; padding:20px; min-width:0; display:flex; flex-direction:column; }
+.panel { background:var(--ds-bg-surface); border:1px solid var(--ds-border); border-radius:14px; padding:20px; min-width:0; display:flex; flex-direction:column; }
 .panel-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
-.panel-head h2 { font-size:16px; font-weight:700; margin:0 0 4px; color:#0f2f2c; }
-.panel-head p { font-size:12px; color:#586e6c; margin:0; line-height:1.5; }
-.panel-link { font-size:12px; font-weight:700; color:#137671; white-space:nowrap; }
+.panel-head h2 { font-size:16px; font-weight:700; margin:0 0 4px; color:var(--ds-text-strong); }
+.panel-head p { font-size:12px; color:var(--ds-text-muted); margin:0; line-height:1.5; }
+.panel-link { font-size:12px; font-weight:700; color:var(--ds-accent); white-space:nowrap; }
 .dot { display:inline-block; width:8px; height:8px; border-radius:50%; flex-shrink:0; }
 .chart { position:relative; height:290px; }
-.empty { font-size:13px; color:#586e6c; margin:0; }
-.more { margin:12px 0 0; font-size:12px; color:#7b918d; }
-.report-heading { margin:0 0 8px; font-size:12px; font-weight:700; color:#42665e; }
+.empty { font-size:13px; color:var(--ds-text-muted); margin:0; }
+.more { margin:12px 0 0; font-size:12px; color:var(--ds-text-muted); }
+.report-heading { margin:0 0 8px; font-size:12px; font-weight:700; color:var(--ds-text-muted); }
 .report-counts { list-style:none; margin:0 0 16px; padding:0; }
-.report-counts li { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid #eef2f1; font-size:13px; }
+.report-counts li { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid var(--ds-border-subtle); font-size:13px; }
 .report-counts strong { font-variant-numeric:tabular-nums; }
-.report-note { margin:0; font-size:11px; color:#637b76; line-height:1.5; }
+.report-note { margin:0; font-size:11px; color:var(--ds-text-muted); line-height:1.5; }
 
 .funnel, .types, .top { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
 .funnel { gap:18px; }
 .funnel-label { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:6px; font-size:13px; }
 .funnel-label span { font-weight:700; font-variant-numeric:tabular-nums; }
-.funnel-label small { font-weight:500; color:#7b918d; font-size:11px; }
-.bar { height:10px; border-radius:6px; background:#eef2f1; overflow:hidden; }
-.bar i { display:block; height:100%; border-radius:6px; background:#1fa6a0; }
-.funnel li:nth-child(1) .bar i { background:#3b82f6; }
-.funnel li:nth-child(2) .bar i { background:#e08a2c; }
-.funnel li:nth-child(3) .bar i { background:#1fa6a0; }
-.funnel li:nth-child(4) .bar i { background:#8b5cf6; }
+.funnel-label small { font-weight:500; color:var(--ds-text-muted); font-size:11px; }
+.bar { height:10px; border-radius:6px; background:var(--ds-bg-subtle); overflow:hidden; }
+.bar i { display:block; height:100%; border-radius:6px; background:var(--ds-info); }
+.funnel li:nth-child(1) .bar i { background:var(--ds-info); }
+.funnel li:nth-child(2) .bar i { background:var(--ds-warn); }
+.funnel li:nth-child(3) .bar i { background:var(--ds-info); }
+.funnel li:nth-child(4) .bar i { background:var(--ds-accent); }
 
 .types { gap:14px; }
 .types li { display:grid; grid-template-columns:minmax(110px, 1.1fr) minmax(0, 1.2fr) 28px; gap:12px; align-items:center; font-size:13px; }
 .type-name { display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; font-weight:600; min-width:0; }
 .type-name i { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
-.type-name small { flex-basis:100%; margin-left:16px; font-size:10px; font-weight:500; color:#7b918d; }
+.type-name small { flex-basis:100%; margin-left:16px; font-size:10px; font-weight:500; color:var(--ds-text-muted); }
 .types strong { text-align:right; font-variant-numeric:tabular-nums; }
 
 .top { gap:0; }
-.top li { display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:12px; align-items:center; padding:11px 0; border-top:1px solid #eef2f1; }
+.top li { display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:12px; align-items:center; padding:11px 0; border-top:1px solid var(--ds-border-subtle); }
 .top li:first-child { border-top:0; padding-top:0; }
-.rank { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:#e3f6f4; color:#137671; font-size:12px; font-weight:700; }
+.rank { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--ds-info-bg); color:var(--ds-accent); font-size:12px; font-weight:700; }
 .top strong { display:block; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.top small { display:block; font-size:11px; color:#637b76; margin-top:2px; }
+.top small { display:block; font-size:11px; color:var(--ds-text-muted); margin-top:2px; }
 .nums { text-align:right; }
 .nums b { font-size:15px; font-variant-numeric:tabular-nums; }
 

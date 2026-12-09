@@ -23,6 +23,30 @@ class MarketplaceTest extends TestCase {
         $this->getJson('/api/v1/offers?service=spaces')->assertOk()->assertJsonPath('meta.total',0);
         $this->postJson('/api/v1/offers/spaces',$this->payload('spaces'))->assertUnauthorized();
     }
+    public function test_map_handoff_resolves_only_public_listings_even_when_filtered_out(): void {
+        $this->withoutVite();
+        $market = app(Marketplace::class);
+        $owner = $this->provider();
+        $record = $market->save($owner, 'haul', $this->payload('haul'));
+        $params = ['mapService'=>'haul', 'mapListing'=>(string) $record->id, 'mapAction'=>'directions', 'q'=>'nothing matches'];
+        $this->get('/explore?'.http_build_query($params))->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Marketplace/Explore')->where('mapItem.id', (string) $record->id)
+            ->where('mapItem.service', 'haul')->where('mapAction', 'directions')
+            ->where('filters.service', 'haul')->where('results.meta.total', 0));
+        $draft = $market->save($owner, 'haul', $this->payload('haul', 'draft'));
+        $this->get('/explore?'.http_build_query([...$params, 'mapListing'=>(string) $draft->id]))->assertNotFound();
+        $this->get('/explore?'.http_build_query([...$params, 'mapListing'=>'missing']))->assertNotFound();
+        $this->getJson('/explore?'.http_build_query([...$params, 'mapService'=>'invalid']))->assertUnprocessable();
+        $this->getJson('/explore?'.http_build_query([...$params, 'mapAction'=>'invalid']))->assertUnprocessable();
+        $this->getJson('/explore?mapService=haul')->assertUnprocessable();
+        $noLocation = $market->save($owner, 'haul', [...$this->payload('haul'), 'location'=>['lat'=>null, 'lng'=>null, 'address'=>'Catbalogan']]);
+        $this->get('/explore?'.http_build_query([...$params, 'mapListing'=>(string) $noLocation->id]))->assertOk()
+            ->assertInertia(fn ($page) => $page->where('mapItem.id', (string) $noLocation->id)->where('mapItem.location.lat', null)->where('mapItem.location.lng', null));
+        $space = $market->save($owner, 'spaces', $this->payload('spaces'));
+        $space->category = \App\Enums\ListingCategory::VEHICLE_RENTAL;
+        $space->save();
+        $this->get('/explore?'.http_build_query([...$params, 'mapService'=>'spaces', 'mapListing'=>(string) $space->id]))->assertNotFound();
+    }
     public function test_guests_can_search_but_listing_details_require_login_for_every_category(): void {
         $this->withoutVite();
         $owner = $this->provider();

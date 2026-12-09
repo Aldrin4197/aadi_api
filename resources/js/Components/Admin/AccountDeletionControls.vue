@@ -28,9 +28,9 @@ function submit() {
         <p v-if="owner.deletion_scheduled_for">Deactivated and scheduled for permanent deletion on <strong>{{ new Date(owner.deletion_scheduled_for).toLocaleString() }}</strong>.</p>
         <p v-else>Not scheduled. Scheduling deactivates the account immediately and deletes it, with its listings and files, on the chosen date. Only the reason is kept, for 6 months.</p>
         <div v-if="!action" class="actions">
-            <button v-if="!owner.deletion_scheduled_for" type="button" class="button" @click="open('schedule')">Schedule deletion</button>
-            <button v-else type="button" class="button" @click="open('cancel')">Cancel scheduled deletion</button>
-            <button type="button" class="button danger" @click="open('delete_now')">Delete now</button>
+            <button v-if="!owner.deletion_scheduled_for" type="button" class="btn" @click="open('schedule')">Schedule deletion</button>
+            <button v-else type="button" class="btn" @click="open('cancel')">Cancel scheduled deletion</button>
+            <button type="button" class="btn btn-danger" @click="open('delete_now')">Delete now</button>
         </div>
         <form v-else @submit.prevent="submit">
             <strong>{{ action === 'schedule' ? 'Schedule deletion' : action === 'cancel' ? 'Cancel scheduled deletion' : 'Delete account permanently' }}</strong>
@@ -43,21 +43,17 @@ function submit() {
             <label v-if="action === 'schedule'">Delete on ({{ Intl.DateTimeFormat().resolvedOptions().timeZone }}) <input v-model="form.when" type="datetime-local" :min="minWhen()" required /></label>
             <label v-if="action === 'delete_now'">Type {{ owner.email }} to confirm. This cannot be undone. <input v-model="form.confirm" type="email" autocomplete="off" required /></label>
             <p v-for="(error, key) in form.errors" :key="key" role="alert">{{ error }}</p>
-            <div class="actions"><button type="submit" class="button primary" :disabled="form.processing">Confirm</button><button type="button" class="button" @click="action = ''">Back</button></div>
+            <div class="actions"><button type="submit" class="btn btn-primary" :disabled="form.processing">Confirm</button><button type="button" class="btn" @click="action = ''">Back</button></div>
         </form>
     </section>
 </template>
 
 <style scoped>
-.account-deletion { margin: 20px 0; padding: 20px; border: 1px solid #ecd3d3; border-radius: 12px; background: white; }
-.account-deletion h2 { font-size: 18px; font-weight: 700; }
+.account-deletion { color: var(--ds-text); margin: 20px 0; padding: 20px; border: 1px solid var(--ds-danger-border); border-radius: var(--ds-radius-lg); background: var(--ds-bg-surface); }
+.account-deletion h2 { color: var(--ds-text-strong); font-size: 18px; font-weight: 700; }
 .account-deletion p { margin: 8px 0; font-size: 13px; line-height: 1.5; }
 .account-deletion form, .account-deletion label { display: grid; gap: 8px; margin-top: 12px; font-size: 13px; }
-.account-deletion input, .account-deletion select, .account-deletion textarea { max-width: 400px; padding: 10px; border: 1px solid #b5ceca; border-radius: 8px; font-size: 16px; }
-.account-deletion .button { min-height: 44px; padding: 9px 14px; border: 1px solid #b5ceca; border-radius: 8px; color: #12675f; background: white; font-weight: 700; cursor: pointer; }
-.account-deletion .button.primary { border-color: #137671; color: white; background: #137671; }
-.account-deletion .button.danger { border-color: #a12626; color: #a12626; }
-.account-deletion .button:disabled { opacity: .6; cursor: wait; }
-.account-deletion [role="alert"] { color: #a12626; }
+.account-deletion input, .account-deletion select, .account-deletion textarea { max-width: 400px; }
+.account-deletion [role="alert"] { color: var(--ds-danger-text); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 </style>

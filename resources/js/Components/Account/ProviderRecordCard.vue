@@ -107,18 +107,18 @@ function voidPayment(entry) {
 </template>
 
 <style scoped>
-.record { background:#fff; border:1px solid #dce7e4; border-radius:10px; }
-.record-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; padding:16px; text-align:left; color:#183e3b; }
-.record-heading small { display:block; margin-top:4px; color:#637b76; }
+.record { background:var(--ds-bg-surface); border:1px solid var(--ds-border); border-radius:var(--ds-radius-lg,10px); }
+.record-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; padding:16px; text-align:left; color:var(--ds-text); }
+.record-heading small { display:block; margin-top:4px; color:var(--ds-text-muted); }
 .record-meta { margin-left:auto; text-align:right; font-size:13px; }
-.record-body { border-top:1px solid #e5edeb; padding:16px; font-size:14px; }
+.record-body { border-top:1px solid var(--ds-border-subtle); padding:16px; font-size:14px; }
 .record-form { display:flex; align-items:end; flex-wrap:wrap; gap:12px; margin:12px 0; }
-.record-form label { display:grid; gap:4px; color:#42665e; font-size:12px; font-weight:600; }
-.record-form input,.record-form select { min-height:40px; padding:8px; border:1px solid #cfdcd8; border-radius:8px; font-size:16px; }
-.record-form .error { width:100%; margin:0; color:#b42318; }
-.payments { margin-top:18px; border-top:1px solid #e5edeb; padding-top:14px; }
-.payments h3 { font-size:15px; }.payments p { margin:8px 0; color:#586e6c; }
-.period-check { display:grid; gap:4px; max-width:220px; font-size:12px; font-weight:600; }.period-check input { min-height:40px; padding:8px; border:1px solid #cfdcd8; border-radius:8px; font-size:16px; }
-.payment-list { padding:0; list-style:none; }.payment-list li { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:8px 0; border-top:1px solid #e5edeb; overflow-wrap:anywhere; }
-button:focus-visible { outline:2px solid #167c71; outline-offset:3px; }
+.record-form label { display:grid; gap:4px; color:var(--ds-text-muted); font-size:12px; font-weight:600; }
+.record-form input,.record-form select { min-height:40px; padding:8px; border:1px solid var(--ds-border); border-radius:8px; background:var(--ds-input-bg); color:var(--ds-text); font-size:16px; }
+.record-form .error { width:100%; margin:0; color:var(--ds-danger-text); }
+.payments { margin-top:18px; border-top:1px solid var(--ds-border-subtle); padding-top:14px; }
+.payments h3 { font-size:15px; }.payments p { margin:8px 0; color:var(--ds-text-muted); }
+.period-check { display:grid; gap:4px; max-width:220px; font-size:12px; font-weight:600; }.period-check input { min-height:40px; padding:8px; border:1px solid var(--ds-border); border-radius:8px; background:var(--ds-input-bg); color:var(--ds-text); font-size:16px; }
+.payment-list { padding:0; list-style:none; }.payment-list li { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:8px 0; border-top:1px solid var(--ds-border-subtle); overflow-wrap:anywhere; }
+button:focus-visible { outline:2px solid var(--ds-accent); outline-offset:3px; }
 </style>

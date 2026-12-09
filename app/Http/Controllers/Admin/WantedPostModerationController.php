@@ -14,9 +14,20 @@ class WantedPostModerationController extends Controller
 {
     public function index(Request $request)
     {
-        $status = $request->validate(['status' => ['nullable', Rule::in(['pending', 'removed', 'dismissed', 'all'])]])['status'] ?? 'pending';
+        $data = $request->validate([
+            'status' => ['nullable', Rule::in(['pending', 'removed', 'dismissed', 'all'])],
+            'q' => ['nullable', 'string', 'max:100'],
+        ]);
+        $status = $data['status'] ?? 'pending';
+        $search = trim($data['q'] ?? '');
+        $like = '%'.addcslashes($search, '\\%_').'%';
         $reports = WantedPostReport::with(['post.user:id,name', 'reporter:id,name'])
             ->when($status !== 'all', fn ($query) => $query->where('status', $status))
+            ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
+                ->where('reason', 'like', $like)
+                ->orWhereHas('reporter', fn ($r) => $r->where('name', 'like', $like))
+                ->orWhereHas('post', fn ($p) => $p->where('title', 'like', $like)->orWhere('details', 'like', $like)->orWhere('city', 'like', $like)
+                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', $like)))))
             ->latest()->latest('id')->paginate(15)->withQueryString()
             ->through(fn (WantedPostReport $report) => [
                 'id' => $report->id, 'status' => $report->status, 'reason' => $report->reason,
@@ -27,7 +38,7 @@ class WantedPostModerationController extends Controller
                 ],
             ]);
 
-        return Inertia::render('Admin/Wanted/Index', ['reports' => $reports, 'status' => $status]);
+        return Inertia::render('Admin/Wanted/Index', ['reports' => $reports, 'status' => $status, 'filters' => ['q' => $search]]);
     }
 
     public function update(Request $request, WantedPostReport $report)

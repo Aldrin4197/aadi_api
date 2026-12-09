@@ -1,0 +1,236 @@
+/*
+ * Design tokens for the admin and account workspaces. Components use only these semantic --ds-*
+ * names, never raw colours, so a theme is a single block of values. A page opts in to theming with
+ * <AdminLayout themeable> or <AccountLayout themeable>; pages that have not migrated stay light.
+ */
+.admin-shell,
+.account-layout,
+.marketplace {
+  color-scheme: light;
+
+  --ds-font-ui: Quicksand, sans-serif;
+  --ds-ease: cubic-bezier(.23, 1, .32, 1);
+
+  /* Radius: outer = inner + inset (border + padding), so nested surfaces stay concentric. */
+  --ds-radius-xl: 16px;
+  --ds-radius-lg: 12px;
+  --ds-radius-md: 8px;
+  --ds-radius-sm: 6px;
+
+  /* Spacing scale */
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 24px;
+  --ds-space-6: 32px;
+  --ds-space-7: 48px;
+
+  /* Control sizes: buttons, inputs, selects and file pickers share these heights */
+  --ds-control-h-sm: 32px;
+  --ds-control-h: 40px;
+  --ds-control-h-lg: 44px;
+  --ds-control-px: 16px;
+  --ds-control-px-sm: 12px;
+  --ds-control-font: 13px;
+
+  /* Type scale */
+  --ds-text-xs: 11px;
+  --ds-text-sm: 12px;
+  --ds-text-base: 13px;
+  --ds-text-lg: 16px;
+  --ds-text-title: 24px;
+
+  /* Type roles: reading content (public pages, descriptions, long copy). Dense UI uses the scale above. */
+  --ds-type-display: 700 44px/1.05 var(--ds-font-ui);
+  --ds-type-h1: 700 32px/1.1 var(--ds-font-ui);
+  --ds-type-h2: 700 24px/1.2 var(--ds-font-ui);
+  --ds-type-h3: 600 19px/1.3 var(--ds-font-ui);
+  --ds-type-body: 400 16px/1.6 var(--ds-font-ui);
+  --ds-type-small: 400 14px/1.5 var(--ds-font-ui);
+  --ds-type-caption: 600 12px/1.4 var(--ds-font-ui);
+  --ds-measure: 75ch;
+
+  /* Spacing roles */
+  --ds-gap-icon: var(--ds-space-1);
+  --ds-gap-control: var(--ds-space-2);
+  --ds-gap-field: var(--ds-space-3);
+  --ds-pad-card: var(--ds-space-4);
+  --ds-gap-group: var(--ds-space-5);
+  --ds-gap-block: var(--ds-space-6);
+  --ds-gap-section: var(--ds-space-7);
+
+  /* Surfaces and lines */
+  --ds-bg-page: #f3f6f5;
+  --ds-bg-surface: #fff;
+  --ds-bg-subtle: #f6faf9;
+  --ds-bg-selected: #103f3b;
+  --ds-border: #dce7e4;
+  --ds-border-subtle: #e7efec;
+
+  /* Text */
+  --ds-text: #183e3b;
+  --ds-text-strong: #0f2f2c;
+  --ds-text-muted: #586e6c;
+  --ds-text-on-selected: #fff;
+
+  /* Accent and focus */
+  --ds-accent: #137671;
+  --ds-focus: #137671;
+
+  /* Feedback: foreground, tinted background */
+  --ds-info: #137671;
+  --ds-info-bg: #e3f6f4;
+  --ds-good: #12744a;
+  --ds-good-bg: #e1f5ec;
+  --ds-warn: #b45f12;
+  --ds-warn-bg: #fdeadb;
+  --ds-warn-soft: #fff8f0;
+  --ds-warn-text: #8f4a0c;
+  --ds-warn-border: #f1c9a0;
+  --ds-danger: #d9625a;
+  --ds-error: #d32f2f;
+  --ds-progress: #137671;
+  --ds-pending: #f5b56f;
+  --ds-danger-bg: #fdeceb;
+  --ds-danger-text: #a8352d;
+  --ds-danger-border: #f1c0bc;
+  --ds-input-bg: #fff;
+  --ds-overlay: #0a1f1d66;
+  --ds-shadow: 0 12px 40px #0a1f1d33;
+
+  /* Chart.js reads these at runtime */
+  --ds-chart-line: #137671;
+  --ds-chart-grid: #eef2f1;
+
+  /* Navigation rail */
+  --ds-nav-bg: #103f3b;
+  --ds-nav-fg: #def0ed;
+  --ds-nav-strong: #fff;
+  --ds-nav-muted: #9fc6c0;
+  --ds-nav-line: #ffffff24;
+  --ds-nav-hover: #ffffff14;
+  --ds-nav-active-bg: #ffffff1f;
+  --ds-nav-active-fg: #fff;
+  --ds-nav-indicator: #5fd8cf;
+
+  /* Shell dimensions shared by admin, account and public chrome */
+  --ds-header-h: 60px;
+  --ds-sidebar-w: 232px;
+  --ds-sidebar-w-compact: 60px;
+  --ds-nav-focus: #f5b56f;
+  --ds-nav-backdrop: #082c2970;
+}
+
+/* Legacy names still used by admin pages that have not migrated (account sets its own in marketplace.css) */
+.admin-shell {
+  --line: #dde2e9;
+  --ink: #252a31;
+  --muted: #4a525e;
+}
+
+.admin-shell[data-theme="dark"],
+.account-layout[data-theme="dark"],
+.marketplace[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ds-bg-page: #0a0c0f;
+  --ds-bg-surface: #111419;
+  --ds-bg-subtle: #171b21;
+  --ds-bg-selected: #272c34;
+  --ds-border: #232830;
+  --ds-border-subtle: #1b2027;
+
+  --ds-text: #e6e9ed;
+  --ds-text-strong: #f6f7f9;
+  --ds-text-muted: #98a0ab;
+  --ds-text-on-selected: #f6f7f9;
+
+  --ds-accent: #36cfc4;
+  --ds-focus: #5fd8cf;
+
+  --ds-info: #5fd8cf;
+  --ds-info-bg: #12302e;
+  --ds-good: #5fd3a0;
+  --ds-good-bg: #123226;
+  --ds-warn: #f5b56f;
+  --ds-warn-bg: #3a2a14;
+  --ds-warn-soft: #1c1710;
+  --ds-warn-text: #f5b56f;
+  --ds-warn-border: #4d3a1d;
+  --ds-danger: #f0867f;
+  --ds-error: #f0867f;
+  --ds-progress: #5fd8cf;
+  --ds-pending: #e0a35c;
+  --ds-danger-bg: #351a19;
+  --ds-danger-text: #f0867f;
+  --ds-danger-border: #5a2d2a;
+  --ds-input-bg: #0e1115;
+  --ds-overlay: #000000a6;
+  --ds-shadow: 0 12px 40px #000000b3;
+
+  --ds-chart-line: #36cfc4;
+  --ds-chart-grid: #1b2027;
+
+  --ds-nav-bg: #0e1115;
+  --ds-nav-fg: #c9ced6;
+  --ds-nav-strong: #f6f7f9;
+  --ds-nav-muted: #7f8793;
+  --ds-nav-line: #232830;
+  --ds-nav-hover: #ffffff0f;
+  --ds-nav-active-bg: #ffffff14;
+  --ds-nav-active-fg: #f6f7f9;
+  --ds-nav-indicator: #36cfc4;
+  --ds-nav-focus: #5fd8cf;
+  --ds-nav-backdrop: #000000a6;
+
+  --line: #232830;
+  --ink: #e6e9ed;
+  --muted: #98a0ab;
+  --teal: #36cfc4;
+}
+
+/* Account shell chrome; marketplace.css/account.css hard-code these colours. */
+.account-layout[data-theme="dark"] {
+  background: var(--ds-bg-page);
+}
+
+.account-layout[data-theme="dark"] .account-header,
+.account-layout[data-theme="dark"] .account-skip {
+  background: var(--ds-bg-surface);
+  color: var(--ds-text);
+}
+
+.account-layout[data-theme="dark"] .workspace-tabs > :is(button, a) > span {
+  background: var(--ds-bg-subtle);
+  color: var(--ds-text-muted);
+}
+
+.account-layout[data-theme="dark"] .account-mobile-toggle {
+  color: var(--ds-text);
+}
+
+.account-theme {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--ds-text, var(--ink));
+  cursor: pointer;
+  transition: background-color .16s var(--ds-ease), transform .16s var(--ds-ease);
+}
+
+.account-theme:hover { background: var(--ds-bg-subtle); }
+.account-theme:active { transform: scale(.97); }
+
+.account-theme svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

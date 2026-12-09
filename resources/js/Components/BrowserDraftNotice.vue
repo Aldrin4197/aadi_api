@@ -29,6 +29,6 @@ defineEmits(['restore', 'discard', 'continue']);
 .browser-draft{padding:14px;margin:12px 0;border:1px solid #b7ceca;border-radius:10px;background:#f4faf8;color:#193e3b}
 .browser-draft p{margin:0 0 8px}
 .browser-draft-actions{display:flex;flex-wrap:wrap;gap:8px}
-.browser-draft-actions button{min-height:44px;padding:8px 12px;border:1px solid #137671;border-radius:6px;color:#137671;background:white;font-weight:600}
+.browser-draft-actions button{min-height:40px;padding:0 16px;border:1px solid #137671;border-radius:8px;color:#137671;background:white;font-weight:600}
 .browser-draft-hint{font-size:13px;color:#586e6c;margin:12px 0}
 </style>

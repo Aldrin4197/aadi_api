@@ -76,7 +76,7 @@ function submit() {
 </script>
 
 <template>
-    <Teleport to="body">
+    <Teleport to=".admin-shell">
         <dialog ref="dialog" class="review" aria-labelledby="review-title" @close="emit('close')" @cancel="form.processing && $event.preventDefault()">
             <header>
                 <div>
@@ -161,7 +161,7 @@ function submit() {
                     <p class="muted"><strong>{{ item.status === 'approved' ? 'Approved' : 'Rejected' }}</strong> on {{ date(item.decidedAt) }}<template v-if="item.reviewer"> by {{ item.reviewer }}</template>.</p>
                     <p v-if="application?.reviewNote" class="note"><strong>Note to applicant</strong>{{ application.reviewNote }}</p>
                     <p v-if="item.status === 'rejected'" class="muted">The applicant can update their documents and apply again from their account.</p>
-                    <footer><button type="button" class="secondary" @click="close">Close</button></footer>
+                    <footer><button type="button" class="btn" @click="close">Close</button></footer>
                 </template>
 
                 <form v-else @submit.prevent="submit">
@@ -170,9 +170,9 @@ function submit() {
                         <p class="muted">Approval grants this role only. It does not verify individual listings or replace email verification. Rejected applicants can update and apply again.</p>
                         <ul v-if="blockers.length" class="blockers" role="status"><li v-for="blocker in blockers" :key="blocker">{{ blocker }}</li></ul>
                         <footer>
-                            <button type="button" class="secondary" @click="close">Cancel</button>
-                            <button type="button" class="danger" @click="choose('reject')">Reject…</button>
-                            <button type="button" class="primary" :disabled="!canApprove" @click="choose('approve')">Approve…</button>
+                            <button type="button" class="btn" @click="close">Cancel</button>
+                                                        <button type="button" class="btn btn-danger" @click="choose('reject')">Reject…</button>
+                                                        <button type="button" class="btn btn-primary" :disabled="!canApprove" @click="choose('approve')">Approve…</button>
                         </footer>
                     </template>
 
@@ -183,8 +183,8 @@ function submit() {
                         <label class="field">Note to applicant (optional)<textarea v-model="form.reviewNote" maxlength="2000" rows="2" :disabled="form.processing" /></label>
                         <p v-for="(error, key) in form.errors" :key="key" class="error" role="alert">{{ error }}</p>
                         <footer>
-                            <button type="button" class="secondary" :disabled="form.processing" @click="choose('choose')">Back</button>
-                            <button type="submit" class="primary" :disabled="form.processing || !acknowledged">{{ form.processing ? 'Saving…' : 'Confirm approval' }}</button>
+                            <button type="button" class="btn" :disabled="form.processing" @click="choose('choose')">Back</button>
+                                                        <button type="submit" class="btn btn-primary" :disabled="form.processing || !acknowledged">{{ form.processing ? 'Saving…' : 'Confirm approval' }}</button>
                         </footer>
                     </template>
 
@@ -195,8 +195,8 @@ function submit() {
                         <label class="field">Reason (required, at least 10 characters)<textarea v-model="form.reviewNote" maxlength="2000" rows="3" required :disabled="form.processing" placeholder="Explain missing, unclear or expired documents." /></label>
                         <p v-for="(error, key) in form.errors" :key="key" class="error" role="alert">{{ error }}</p>
                         <footer>
-                            <button type="button" class="secondary" :disabled="form.processing" @click="choose('choose')">Back</button>
-                            <button type="submit" class="danger solid" :disabled="form.processing || !noteOk">{{ form.processing ? 'Saving…' : 'Confirm rejection' }}</button>
+                            <button type="button" class="btn" :disabled="form.processing" @click="choose('choose')">Back</button>
+                                                        <button type="submit" class="btn btn-danger" :disabled="form.processing || !noteOk">{{ form.processing ? 'Saving…' : 'Confirm rejection' }}</button>
                         </footer>
                     </template>
                 </form>
@@ -206,73 +206,67 @@ function submit() {
 </template>
 
 <style scoped>
-.review { margin:auto; width:min(1120px, calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain; border:0; border-radius:18px; padding:0; background:#fff; color:#183e3b; font-family:Quicksand, system-ui, sans-serif; }
-.review::backdrop { background:#082c2999; }
-.review header { display:flex; justify-content:space-between; gap:20px; padding:22px 24px; border-bottom:1px solid #dce7e4; }
-.review header p { font-size:12px; color:#637b76; margin:0 0 6px; }
+.review { margin:auto; width:min(1120px, calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain; border:0; border-radius:var(--ds-radius-xl); padding:0; background:var(--ds-bg-surface); color:var(--ds-text); box-shadow:var(--ds-shadow); font-family:Quicksand, system-ui, sans-serif; }
+.review::backdrop { background:var(--ds-overlay); }
+.review header { display:flex; justify-content:space-between; gap:20px; padding:22px 24px; border-bottom:1px solid var(--ds-border); }
+.review header p { font-size:12px; color:var(--ds-text-muted); margin:0 0 6px; }
 .review h2 { font-size:24px; font-weight:700; margin:0; overflow-wrap:anywhere; }
-.head-meta { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-top:12px; font-size:12px; color:#637b76; }
-.close { width:44px; height:44px; font-size:28px; flex:none; cursor:pointer; }
+.head-meta { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-top:12px; font-size:12px; color:var(--ds-text-muted); }
+.close { background:transparent; color:var(--ds-text); border:0; width:44px; height:44px; font-size:28px; flex:none; cursor:pointer; }
 .review-grid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr); }
 .review-grid > section { min-width:0; padding:22px 24px; }
-.attachments { background:#f4f8f6; border-left:1px solid #dce7e4; }
+.attachments { background:var(--ds-bg-subtle); border-left:1px solid var(--ds-border); }
 .review h3 { font-size:16px; font-weight:700; margin:0 0 12px; display:flex; align-items:baseline; gap:8px; }
-.review h3 span { color:#637b76; font-weight:500; }
-.review h3 small { margin-left:auto; font-size:12px; color:#637b76; font-weight:600; }
+.review h3 span { color:var(--ds-text-muted); font-weight:500; }
+.review h3 small { margin-left:auto; font-size:12px; color:var(--ds-text-muted); font-weight:600; }
 .review dl { display:grid; grid-template-columns:130px minmax(0, 1fr); gap:8px 16px; font-size:13px; margin:0 0 24px; }
-.review dt { color:#637b76; }
+.review dt { color:var(--ds-text-muted); }
 .review dd { margin:0; overflow-wrap:anywhere; white-space:pre-wrap; }
 .review p { font-size:13px; line-height:1.6; }
 .description { white-space:pre-wrap; overflow-wrap:anywhere; margin:0 0 14px; }
 .checklist { list-style:none; margin:0; padding:0; }
-.checklist li { display:flex; gap:12px; justify-content:space-between; padding:10px 0; border-bottom:1px solid #dce7e4; font-size:12px; }
-.checklist strong { white-space:nowrap; color:#137671; }
-.checklist .missing, .bad, .error { color:#b42318; }
-.muted { color:#637b76; }
-.callout { padding:14px 16px; background:#fff3d6; border-radius:10px; color:#6b4600; }
+.checklist li { display:flex; gap:12px; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--ds-border); font-size:12px; }
+.checklist strong { white-space:nowrap; color:var(--ds-accent); }
+.checklist .missing, .bad, .error { color:var(--ds-danger-text); }
+.muted { color:var(--ds-text-muted); }
+.callout { padding:14px 16px; background:var(--ds-warn-bg); border-radius:var(--ds-radius-md); color:var(--ds-warn-text); }
 .thumbs { list-style:none; margin:0 0 16px; padding:0; display:grid; gap:8px; }
-.thumbs button { display:flex; align-items:center; gap:12px; width:100%; padding:8px; text-align:left; border:1px solid #cbded8; border-radius:10px; background:#fff; cursor:pointer; }
-.thumbs button[aria-pressed=true] { border-color:#137671; box-shadow:0 0 0 2px #13767133; }
-.thumb { width:48px; height:48px; flex:none; border-radius:8px; overflow:hidden; background:#e5eeeb; display:grid; place-items:center; }
+.thumbs button { display:flex; align-items:center; gap:12px; width:100%; padding:8px; text-align:left; border:1px solid var(--ds-border); border-radius:var(--ds-radius-md); background:var(--ds-bg-surface); color:var(--ds-text); cursor:pointer; }
+.thumbs button[aria-pressed=true] { border-color:var(--ds-accent); box-shadow:0 0 0 2px var(--ds-focus); }
+.thumb { width:48px; height:48px; flex:none; border-radius:8px; overflow:hidden; background:var(--ds-bg-subtle); display:grid; place-items:center; }
 .thumb img { width:100%; height:100%; object-fit:cover; }
-.thumb svg { width:22px; height:22px; fill:none; stroke:#42665e; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.thumb svg { width:22px; height:22px; fill:none; stroke:var(--ds-text-muted); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 .thumb-text { min-width:0; display:flex; flex-direction:column; gap:2px; flex:1; }
 .thumb-text strong { font-size:13px; }
-.thumb-text small { font-size:11px; color:#637b76; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.flag { font-size:11px; font-weight:700; padding:3px 8px; border-radius:20px; flex:none; }
-.flag.ok { background:#e1f5ec; color:#12744a; }
-.flag.bad { background:#fdeaea; color:#b42318; }
+.thumb-text small { font-size:11px; color:var(--ds-text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.flag { font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; flex:none; }
+.flag.ok { background:var(--ds-good-bg); color:var(--ds-good); }
+.flag.bad { background:var(--ds-danger-bg); color:var(--ds-danger-text); }
 .doc-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; font-size:12px; margin-bottom:10px; overflow-wrap:anywhere; }
 .doc-meta strong { font-size:13px; flex-basis:100%; }
 .links { display:inline-flex; gap:16px; margin-left:auto; }
-.links a { color:#137671; text-decoration:underline; min-height:32px; display:inline-flex; align-items:center; }
-.preview { background:#e5eeeb; border:1px solid #dce7e4; border-radius:10px; overflow:hidden; }
+.links a { color:var(--ds-accent); text-decoration:underline; min-height:32px; display:inline-flex; align-items:center; }
+.preview { background:var(--ds-bg-subtle); border:1px solid var(--ds-border); border-radius:var(--ds-radius-md); overflow:hidden; }
 .preview img { display:block; width:100%; max-height:480px; object-fit:contain; }
 .preview iframe { display:block; width:100%; height:460px; border:0; }
 .preview p { padding:16px; margin:0; }
-.decision { padding:22px 24px; border-top:1px solid #dce7e4; }
+.decision { padding:22px 24px; border-top:1px solid var(--ds-border); }
 .decision h3 { margin-bottom:8px; }
-.blockers { margin:12px 0 0; padding:12px 16px 12px 30px; background:#fff3d6; border-radius:10px; font-size:12px; color:#6b4600; }
-.note { padding:12px 14px; background:#f4f8f6; border-radius:10px; }
-.note strong { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:#637b76; margin-bottom:4px; }
+.blockers { margin:12px 0 0; padding:12px 16px 12px 30px; background:var(--ds-warn-bg); border-radius:var(--ds-radius-md); font-size:12px; color:var(--ds-warn-text); }
+.note { padding:12px 14px; background:var(--ds-bg-subtle); border-radius:var(--ds-radius-md); }
+.note strong { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--ds-text-muted); margin-bottom:4px; }
 .check { display:flex; gap:10px; align-items:flex-start; margin:14px 0; font-size:13px; }
-.check input { width:18px; height:18px; margin-top:2px; flex:none; accent-color:#137671; }
+.check input { width:18px; height:18px; margin-top:2px; flex:none; accent-color:var(--ds-accent); }
 .field { display:grid; gap:6px; font-size:13px; margin-top:12px; }
-.review textarea { width:100%; border:1px solid #b7d8d0; background:#fff; border-radius:9px; padding:10px; color:#183e3b; font-size:13px; }
+.review textarea { width:100%; }
 .reasons { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 4px; }
-.reasons button { padding:7px 12px; font-size:12px; border:1px solid #cbded8; border-radius:20px; background:#fff; color:#42665e; cursor:pointer; text-align:left; }
-.reasons button:hover { background:#f4f8f6; }
+.reasons button { padding:7px 12px; font-size:12px; border:1px solid var(--ds-border); border-radius:999px; background:var(--ds-bg-surface); color:var(--ds-text-muted); cursor:pointer; text-align:left; }
+.reasons button:hover { background:var(--ds-bg-subtle); }
 .review footer { display:flex; justify-content:flex-end; gap:12px; margin-top:18px; flex-wrap:wrap; }
-.primary, .secondary, .danger { min-height:44px; border:1px solid #137671; border-radius:10px; padding:10px 18px; font-size:13px; font-weight:700; cursor:pointer; }
-.primary { background:#137671; color:#fff; }
-.secondary { background:#fff; color:#137671; }
-.danger { background:#fff; color:#b42318; border-color:#e5a29c; }
-.danger.solid { background:#b42318; color:#fff; border-color:#b42318; }
-.review button:disabled { opacity:.5; cursor:not-allowed; }
-.review :is(button, a, input, select, textarea):focus-visible { outline:3px solid #e6bb51; outline-offset:2px; }
+.review :is(button, a, input, select, textarea):focus-visible { outline:3px solid var(--ds-focus); outline-offset:2px; }
 @media (max-width:760px) {
   .review-grid { grid-template-columns:1fr; }
-  .attachments { border-left:0; border-top:1px solid #dce7e4; }
+  .attachments { border-left:0; border-top:1px solid var(--ds-border); }
   .review { width:calc(100% - 16px); max-height:calc(100dvh - 16px); }
   .review header, .review-grid > section, .decision { padding:18px; }
   .review dl { grid-template-columns:1fr; gap:2px; }

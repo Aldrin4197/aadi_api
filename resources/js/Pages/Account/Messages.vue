@@ -40,7 +40,7 @@ watch(() => props.conversations, value => { invalidate(); liveConversations.valu
 .messages-page { max-width:1440px; }
 .sync-status { margin:0 0 8px; color:var(--muted); font-size:12px; }
 .sync-status button { color:var(--teal); font-weight:700; text-decoration:underline; }
-.conversation-empty { display:grid; place-items:center; min-width:0; background:#f5f8f7; text-align:center; }
+.conversation-empty { display:grid; place-items:center; min-width:0; background:var(--ds-bg-page,#f5f8f7); text-align:center; }
 .empty-prompt { max-width:360px; padding:24px; }
 .empty-prompt h2 { margin:0 0 8px; color:var(--ink); font-size:var(--aadi-text-body); }
 .empty-prompt p { margin:0; color:var(--muted); font-size:var(--aadi-text-small); line-height:1.6; }

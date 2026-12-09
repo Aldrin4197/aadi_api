@@ -77,5 +77,5 @@ const roleAction = role => props.statuses[role.service] === 'approved'
 
 <style scoped>
 .verify-first { display:grid; gap:4px; margin:0 0 16px; }
-.role-feedback { padding:12px; background:#f7f2e7; border-left:2px solid #b48b44; color:#6f572c!important; overflow-wrap:anywhere; }
+.role-feedback { padding:12px; background:var(--ds-warn-soft); border-left:2px solid var(--ds-warn); color:var(--ds-warn-text)!important; overflow-wrap:anywhere; }
 </style>

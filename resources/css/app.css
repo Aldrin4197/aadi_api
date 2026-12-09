@@ -1,4 +1,7 @@
 @import "tailwindcss" source(none);
+@import "./admin-theme.css";
+@import "./admin-ui.css";
+@import "./states.css";
 
 /* Paths are relative to this stylesheet, including ignored Laravel views. */
 @source "../js";

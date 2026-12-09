@@ -54,7 +54,7 @@ const dateText = value => new Date(value).toLocaleDateString('en-PH', { year: 'n
         <label class="narrow">Max price<input v-model="state.maxPrice" type="number" min="0" inputmode="decimal" placeholder="Any" @input="search" /></label>
     </AdminFilters>
 
-    <div class="admin-listings-table">
+    <div class="table-wrap">
         <table>
             <thead>
                 <tr>
@@ -91,7 +91,7 @@ const dateText = value => new Date(value).toLocaleDateString('en-PH', { year: 'n
                     <td class="table-count"><span v-if="item.viewsCount == null" aria-label="View count unavailable" title="View count unavailable">—</span><template v-else>{{ item.viewsCount.toLocaleString() }}</template></td>
                     <td class="table-count"><span v-if="item.savesCount == null" aria-label="Save count unavailable" title="Save count unavailable">—</span><template v-else>{{ item.savesCount.toLocaleString() }}</template></td>
                     <td class="nowrap">{{ dateText(item.createdAt) }}</td>
-                    <td><button type="button" class="table-inspect" :aria-label="`Inspect ${item.title}`" aria-haspopup="dialog" @click="selected = item">Inspect ↗</button></td>
+                    <td><button type="button" class="btn btn-sm btn-quiet" :aria-label="`Inspect ${item.title}`" aria-haspopup="dialog" @click="selected = item">Inspect ↗</button></td>
                 </tr>
                 <tr v-if="!listings.data.length"><td colspan="9" class="table-empty">No listings match these filters.</td></tr>
             </tbody>
@@ -102,26 +102,18 @@ const dateText = value => new Date(value).toLocaleDateString('en-PH', { year: 'n
 </template>
 
 <style scoped>
-.table-hint { font-size:13px; color:#637b76; margin-bottom:16px; }
-.admin-listings-table { overflow-x:auto; border:1px solid #dce7e4; border-radius:12px; background:white; }
-.admin-listings-table table { width:100%; text-align:left; font-size:13px; border-collapse:collapse; }
-.admin-listings-table th { padding:10px 18px; background:#f7faf8; font-size:11px; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; color:#42665e; }
-.admin-listings-table td { padding:16px 18px; border-top:1px solid #e5edeb; vertical-align:middle; }
-.admin-listings-table tbody tr { cursor:pointer; }
-.admin-listings-table tbody tr:hover { background:#f4faf7; }
+.table-wrap tbody tr { cursor:pointer; }
 .table-listing { display:flex; align-items:center; gap:12px; min-width:260px; max-width:420px; }
-.table-photo { width:72px; height:58px; flex-shrink:0; border-radius:8px; overflow:hidden; }
-.table-title { font-weight:700; text-align:left; line-height:1.5; color:#12675f; overflow-wrap:anywhere; }
-.admin-listings-table small { display:block; color:#637b76; font-size:11px; margin-top:5px; }
-.admin-listings-table small.ok { color:#12744a; font-weight:700; }
-.admin-listings-table small.warn { color:#b45f12; font-weight:700; }
+.table-photo { background:var(--ds-bg-subtle); color:var(--ds-text); border-color:transparent; width:72px; height:58px; flex-shrink:0; border-radius:var(--ds-radius-md); overflow:hidden; }
+.table-title { background:transparent; border-color:transparent; font-weight:700; text-align:left; line-height:1.5; color:var(--ds-accent); overflow-wrap:anywhere; }
+.table-wrap small.ok { color:var(--ds-good); font-weight:700; }
+.table-wrap small.warn { color:var(--ds-warn-text); font-weight:700; }
 .cap { text-transform:capitalize; }
-.nowrap { white-space:nowrap; color:#586e6c; }
+.nowrap { white-space:nowrap; color:var(--ds-text-muted); }
 .table-price { white-space:nowrap; font-variant-numeric:tabular-nums; }
 .table-count { font-variant-numeric:tabular-nums; }
-.table-status { display:inline-block; background:#eff3f1; padding:5px 8px; border-radius:6px; text-transform:capitalize; font-size:11px; }
-.table-status.is-active { background:#e0f4eb; color:#12675f; }
-.table-inspect { border:1px solid #b7d8d0; border-radius:8px; min-height:44px; padding:10px 12px; font-weight:600; color:#12675f; white-space:nowrap; }
-.table-empty { text-align:center; padding:40px !important; color:#637b76; }
-.admin-listings-table :is(a, button):focus-visible { outline:2px solid #137671; outline-offset:3px; }
+.table-status { color:var(--ds-text); display:inline-block; background:var(--ds-bg-subtle); padding:5px 8px; border-radius:var(--ds-radius-sm); text-transform:capitalize; font-size:11px; }
+.table-status.is-active { background:var(--ds-good-bg); color:var(--ds-good); }
+.table-empty { text-align:center; padding:44px var(--ds-space-4) !important; color:var(--ds-text-muted); }
+.table-wrap :is(a, button):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
 </style>

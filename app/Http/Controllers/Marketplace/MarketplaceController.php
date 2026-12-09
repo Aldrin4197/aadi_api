@@ -20,9 +20,23 @@ class MarketplaceController extends Controller {
         // Signed-in users go straight to the map; the marketing landing page is for visitors.
         if ($r->user() && $r->path() === '/') return redirect(route('map', absolute: false).($r->getQueryString() ? '?'.$r->getQueryString() : ''));
         $filters = $this->filters($r);
+        $selection = $r->validate([
+            'mapService'=>['required_with:mapListing,mapAction', Rule::in(array_keys(Marketplace::TYPES))],
+            'mapListing'=>'required_with:mapService,mapAction|string|max:100',
+            'mapAction'=>['required_with:mapService,mapListing', Rule::in(['map', 'directions'])],
+        ]);
+        $mapItem = null;
+        if (isset($selection['mapListing'])) {
+            $record = $this->market->find($selection['mapService'], $selection['mapListing']);
+            abort_unless($this->market->listingStatus($record, $selection['mapService']) === 'active'
+                && ($selection['mapService'] !== 'spaces' || $record->category?->value === 'space_rental'), 404);
+            $mapItem = $this->market->dto($record, $selection['mapService'], $r->user());
+            $filters['service'] = $selection['mapService'];
+        }
         $searchFilters = $filters + ['availableNowOnly' => !$r->query()];
         return Inertia::render('Marketplace/Explore', [
             'results'=>$this->market->search($searchFilters, $r->user()), 'filters'=>(object)$filters, 'types'=>Marketplace::TYPES,
+            'mapItem'=>$mapItem, 'mapAction'=>$selection['mapAction'] ?? null,
             ...($r->path() === '/' ? ['landing'=>fn () => app(LandingPage::class)->content()] : []),
         ]);
     }

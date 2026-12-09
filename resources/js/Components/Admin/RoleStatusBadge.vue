@@ -37,9 +37,9 @@ const text = computed(() => `${role.value.label} role: ${state.value.label}`);
 </template>
 
 <style scoped>
-.role-wrap { --fg:#8a9d99; position:relative; display:inline-flex; vertical-align:middle; }
-.is-pending { --fg:#8a5a00; }
-.is-rejected { --fg:#b42318; }
-.dot { position:absolute; right:-3px; bottom:-3px; display:grid; place-items:center; width:14px; height:14px; border-radius:50%; background:var(--fg); border:2px solid #fff; box-sizing:content-box; }
-.dot svg { width:9px; height:9px; fill:none; stroke:#fff; stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round; }
+.role-wrap { --fg:var(--ds-text-muted); --dot-bg:var(--ds-bg-subtle); position:relative; display:inline-flex; vertical-align:middle; }
+.is-pending { --fg:var(--ds-warn-text); --dot-bg:var(--ds-warn-bg); }
+.is-rejected { --fg:var(--ds-danger-text); --dot-bg:var(--ds-danger-bg); }
+.dot { position:absolute; right:-3px; bottom:-3px; display:grid; place-items:center; width:14px; height:14px; border-radius:50%; background:var(--dot-bg); border:2px solid var(--ds-bg-surface); box-sizing:content-box; }
+.dot svg { width:9px; height:9px; fill:none; stroke:var(--fg); stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round; }
 </style>

@@ -20,7 +20,7 @@ function toggle(page) {
 
 <template>
     <Head title="Page management — Admin" />
-    <AdminLayout>
+    <AdminLayout themeable>
         <template #header><h1 class="page-title">Page management</h1></template>
         <section class="page-panel" aria-labelledby="pages-heading">
             <header>
@@ -43,21 +43,20 @@ function toggle(page) {
 </template>
 
 <style scoped>
-.page-title { font-size: 22px; letter-spacing: -.02em; }
-.page-panel { background: #fff; border: 1px solid #dce7e4; border-radius: 12px; padding: 20px; }
+.page-panel { background: var(--ds-bg-surface); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-lg); padding: 20px; }
 .page-panel header { margin-bottom: 16px; }
 .page-panel h2 { margin: 0; font-size: 16px; }
-.page-panel header p, .page-row p { margin: 4px 0 0; color: #637b76; font-size: 13px; line-height: 1.5; }
-.page-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 18px 0; border-top: 1px solid #e5edeb; }
+.page-panel header p, .page-row p { margin: 4px 0 0; color: var(--ds-text-muted); font-size: 13px; line-height: 1.5; }
+.page-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 18px 0; border-top: 1px solid var(--ds-border-subtle); }
 .page-row h3 { margin: 0; font-size: 14px; }
-.page-row code { display: block; margin-top: 6px; color: #637b76; font-size: 12px; overflow-wrap: anywhere; }
-.page-status { margin-left: 8px; color: #805c16; font-size: 12px; font-weight: 600; }
-.page-status.active { color: #167c71; }
-.page-toggle { flex: 0 0 auto; width: 44px; height: 26px; padding: 3px; border: 0; border-radius: 999px; background: #c9d6d2; cursor: pointer; }
-.page-toggle[aria-checked='true'] { background: #167c71; }
-.page-toggle span { display: block; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+.page-row code { display: block; margin-top: 6px; color: var(--ds-text-muted); font-size: 12px; overflow-wrap: anywhere; }
+.page-status { margin-left: 8px; color: var(--ds-warn-text); font-size: 12px; font-weight: 600; }
+.page-status.active { color: var(--ds-good); }
+.page-toggle { flex: 0 0 auto; width: 44px; height: 26px; padding: 3px; border: 0; border-radius: 999px; background: var(--ds-border); cursor: pointer; }
+.page-toggle[aria-checked='true'] { background: var(--ds-accent); }
+.page-toggle span { display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--ds-text-on-selected); }
 .page-toggle[aria-checked='true'] span { transform: translateX(18px); }
 .page-toggle:disabled { opacity: .5; cursor: wait; }
-.page-toggle:focus-visible { outline: 3px solid #d88b32; outline-offset: 3px; }
-.page-error { color: #b42318; font-size: 13px; }
+.page-toggle:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 3px; }
+.page-error { color: var(--ds-danger-text); font-size: 13px; }
 </style>

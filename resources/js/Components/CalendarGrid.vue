@@ -25,12 +25,12 @@ const unavailable = day => props.unavailableRanges.some(range => day >= range.st
 
 <style scoped>
 .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
-.weekday { padding:8px 0; text-align:center; font-size:12px; font-weight:700; color:#586e6c; }
-.calendar-day { position:relative; min-width:0; min-height:44px; border:1px solid transparent; border-radius:10px; color:#0b3a38; font-size:14px; touch-action:manipulation; }
-.calendar-day.today { border-color:#137671; }
-.calendar-day.selected { background:#137671; color:white; }
-.calendar-day:disabled { color:#a0aeac; cursor:not-allowed; }
-.calendar-day:active:not(:disabled) { background:#bde5dd; color:#0b3a38; }
+.weekday { padding:8px 0; text-align:center; font-size:12px; font-weight:700; color:var(--ds-text-muted,#586e6c); }
+.calendar-day { position:relative; min-width:0; min-height:44px; border:1px solid transparent; border-radius:10px; color:var(--ds-text,#0b3a38); font-size:14px; touch-action:manipulation; }
+.calendar-day.today { border-color:var(--ds-accent,#137671); }
+.calendar-day.selected { background:var(--ds-accent-strong,#137671); color:white; }
+.calendar-day:disabled { color:var(--ds-text-muted,#a0aeac); opacity:.55; cursor:not-allowed; }
+.calendar-day:active:not(:disabled) { background:var(--ds-bg-subtle,#bde5dd); color:var(--ds-text,#0b3a38); }
 .day-dot { position:absolute; bottom:4px; left:calc(50% - 3px); width:6px; height:6px; border-radius:50%; background:#db8c20; }
-@media(hover:hover) and (pointer:fine) { .calendar-day:hover:not(:disabled):not(.selected) { background:#e3f6f4; } }
+@media(hover:hover) and (pointer:fine) { .calendar-day:hover:not(:disabled):not(.selected) { background:var(--ds-bg-subtle,#e3f6f4); } }
 </style>

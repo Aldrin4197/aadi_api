@@ -5,6 +5,8 @@ import BaseInput from '@/Components/Aadi/Forms/Input.vue';
 import BaseButton from '@/Components/Aadi/UI/Button.vue';
 import Logo from '@/Components/Aadi/UI/Logo.vue';
 
+defineProps({ showDemoCredentials: { type: Boolean, default: false } });
+
 const form = useForm({
   email: '',
   password: '',
@@ -90,7 +92,7 @@ const submit = () => {
         </form>
 
         <!-- Test Credentials -->
-        <div class="mt-6 p-4 rounded-lg bg-slate-50 border border-slate-200">
+        <div v-if="showDemoCredentials" class="mt-6 p-4 rounded-lg bg-slate-50 border border-slate-200">
           <p class="text-xs font-semibold text-slate-700 mb-2">Test Credentials:</p>
           <p class="text-xs text-slate-600">Email: <span class="font-mono">admin@aadi.test</span></p>
           <p class="text-xs text-slate-600">Password: <span class="font-mono">password</span></p>

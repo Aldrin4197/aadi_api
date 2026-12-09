@@ -82,12 +82,12 @@ function choose(event) {
 .provider-documents p { margin:0; font-size:13px; line-height:1.5; color:#526764; }
 .document-card { display:grid; gap:10px; padding:14px; border:1px solid #dbe9e6; border-radius:12px; overflow-wrap:anywhere; }
 .document-card label { display:grid; gap:6px; font-size:13px; font-weight:700; }
-.document-card input:not([type=file]),.document-card select { width:100%; min-height:44px; padding:10px 12px; border:1px solid #cbded9; border-radius:9px; background:white; font-size:16px; }
+.document-card input:not([type=file]),.document-card select { width:100%; min-height:40px; padding:0 12px; border:1px solid #cbded9; border-radius:8px; background:white; font-size:13px; }
 .document-card a { color:#137671; text-decoration:underline; }
-.provider-documents button { width:fit-content; min-height:44px; padding:10px 14px; border:1px solid #cbded9; border-radius:9px; background:white; color:#103e3b; font-size:13px; font-weight:700; }
+.provider-documents button { width:fit-content; min-height:40px; padding:0 16px; border:1px solid #cbded9; border-radius:8px; background:white; color:#103e3b; font-size:13px; font-weight:700; }
 .provider-documents button:disabled { opacity:.6; }
 .document-upload { padding:12px; border:2px dashed #8dbbb4; border-radius:10px; background:#f3faf8; }
 .document-upload input[type=file] { display:block!important; position:static!important; opacity:1!important; clip:auto!important; clip-path:none!important; width:100%!important; height:auto!important; overflow:visible!important; padding:8px!important; color:#103e3b!important; background:white!important; }
-.document-upload input::file-selector-button { border:0; border-radius:7px; background:#137671; color:white; padding:10px 12px; margin-right:10px; font-weight:700; }
+.document-upload input::file-selector-button { height:40px; border:1px solid #cbded9; border-radius:8px; background:white; color:#103e3b; padding:0 16px; margin-right:12px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
 .provider-documents .document-error { color:#b42318; }
 </style>

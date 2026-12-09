@@ -1,4 +1,6 @@
 <script setup>
+import StatePanel from '@/Components/State/StatePanel.vue';
+import FormSummary from '@/Components/State/FormSummary.vue';
 import { computed, onBeforeUnmount, reactive, ref } from 'vue';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import Layout from '@/Layouts/MarketplaceLayout.vue';
@@ -12,6 +14,11 @@ import SearchIcon from '@/Components/Marketplace/SearchIcon.vue';
 const props = defineProps({ posts: { type: Object, required: true }, filters: { type: Object, required: true } });
 const user = computed(() => usePage().props.auth?.user);
 const services = { spaces: 'Properties', haul: 'Vehicles', raketeer: 'Rakets & services' };
+const serviceIcons = {
+    spaces: 'M3 11l9-8 9 8M5 9v12h14V9M9 21v-8h6v8',
+    haul: 'M3 5h12v12H3zM15 9h4l3 4v4h-7M5 17v3h3v-3M17 17v3h3v-3',
+    raketeer: 'M3 7h18v14H3zM8 7V3h8v4M3 12l9 4 9-4',
+};
 const hints = {
     spaces: 'Looking for a 2-bedroom apartment near the market',
     haul: 'Need a van for a house move',
@@ -124,6 +131,30 @@ const day = value => new Date(`${value}T00:00:00`).toLocaleDateString(undefined,
 <template>
     <Layout>
         <Head title="Feed" />
+        <div class="wanted-shell">
+        <aside class="wanted-side" aria-label="Feed navigation">
+            <section class="side-card">
+                <h2>Browse</h2>
+                <nav aria-label="Feed views">
+                    <a href="#" :class="{ current: !filters.service && !filters.mine }" @click.prevent="go({ service: '', mine: '' })"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>All posts</a>
+                    <a v-if="user" href="#" :class="{ current: filters.mine }" @click.prevent="go({ mine: 1 })"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0M4 21v-2a8 8 0 0116 0v2" /></svg>My posts</a>
+                    <a v-for="(label, key) in services" :key="key" href="#" :class="{ current: filters.service === key }" @click.prevent="go({ service: key })"><svg viewBox="0 0 24 24" aria-hidden="true"><path :d="serviceIcons[key]" /></svg>{{ label }}</a>
+                </nav>
+            </section>
+            <section v-if="user" class="side-card">
+                <h2>Quick links</h2>
+                <nav aria-label="Quick links">
+                    <Link href="/explore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3l6 3 6-3v15l-6 3-6-3-6 3V6zM9 3v15M15 6v15" /></svg>Map</Link>
+                    <Link href="/saved-listings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>Saved listings</Link>
+                    <Link href="/messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v13H8l-4 3zM8 9h8M8 13h5" /></svg>Inbox</Link>
+                    <Link :href="`/providers/${user.id}`"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0M4 21v-2a8 8 0 0116 0v2" /></svg>My public profile</Link>
+                </nav>
+            </section>
+            <section class="side-card side-tip">
+                <h2>How it works</h2>
+                <p>Post what you need. Providers reply privately in your inbox, and only your city or area is shown.</p>
+            </section>
+        </aside>
         <main class="wanted">
             <header class="wanted-head">
                 <div>
@@ -141,6 +172,7 @@ const day = value => new Date(`${value}T00:00:00`).toLocaleDateString(undefined,
                 <Link href="/verify-email">Verify your email</Link>
             </section>
             <form v-else-if="composing" class="wanted-form" @submit.prevent="submit">
+                <FormSummary :errors="form.errors" :labels="{ title: 'What you need', neededOn: 'Needed on', budget: 'Budget', details: 'Details', city: 'City', photos: 'Photos' }" />
                 <div class="wanted-fields">
                 <label>Category
                     <select v-model="form.service">
@@ -148,11 +180,11 @@ const day = value => new Date(`${value}T00:00:00`).toLocaleDateString(undefined,
                     </select>
                 </label>
                 <label class="wide">What do you need?
-                    <input v-model="form.title" maxlength="120" :placeholder="hints[form.service]" required />
+                    <input v-model="form.title" name="title" :aria-invalid="!!form.errors.title" maxlength="120" :placeholder="hints[form.service]" required />
                     <small v-if="form.errors.title" class="err">{{ form.errors.title }}</small>
                 </label>
                 <label>Needed on <span class="opt">(optional)</span>
-                    <input v-model="form.neededOn" type="date" :min="today" />
+                    <input v-model="form.neededOn" name="neededOn" :aria-invalid="!!form.errors.neededOn" type="date" :min="today" />
                     <small v-if="form.errors.neededOn" class="err">{{ form.errors.neededOn }}</small>
                 </label>
                 <label>Budget in ₱ <span class="opt">(optional)</span>
@@ -214,8 +246,8 @@ const day = value => new Date(`${value}T00:00:00`).toLocaleDateString(undefined,
                 </div>
             </div>
 
-            <p v-if="!posts.data.length && posts.current_page > posts.last_page" class="wanted-empty">No posts on this page. <Link :href="posts.first_page_url">Return to the first page</Link>.</p>
-            <p v-else-if="!posts.data.length" class="wanted-empty">{{ filters.mine && !filters.service && !filters.q ? 'You have not posted anything yet.' : 'No requests match. Try another category or area.' }}</p>
+            <StatePanel v-if="!posts.data.length && posts.current_page > posts.last_page" class="wanted-empty" kind="empty" title="No posts on this page"><Link :href="posts.first_page_url" class="button">Return to the first page</Link></StatePanel>
+            <StatePanel v-else-if="!posts.data.length" class="wanted-empty" :kind="filters.mine && !filters.service && !filters.q ? 'empty' : 'no-results'" :title="filters.mine && !filters.service && !filters.q ? 'You have not posted anything yet' : 'No requests match'" :description="filters.mine && !filters.service && !filters.q ? 'Post what you need and providers can respond.' : 'Try another category or area, or clear your search.'"><Link v-if="filters.q || filters.service" href="/wanted" class="button">Clear filters</Link></StatePanel>
 
             <ul class="wanted-list">
                 <li v-for="post in posts.data" :key="post.id" :class="{ closed: post.status === 'closed' }">
@@ -277,6 +309,7 @@ const day = value => new Date(`${value}T00:00:00`).toLocaleDateString(undefined,
                 <span v-else class="pager-disabled" aria-disabled="true">Next</span>
             </nav>
         </main>
+        </div>
         <Teleport to="body">
             <dialog ref="deleteDialog" class="post-dialog" aria-labelledby="delete-post-title" aria-describedby="delete-post-description" @keydown.esc.stop.prevent="!deleteForm.processing && deleteDialog.close()" @cancel="deleteForm.processing && $event.preventDefault()" @close="deleting = null">
                 <div class="post-dialog-content">
@@ -308,7 +341,20 @@ const day = value => new Date(`${value}T00:00:00`).toLocaleDateString(undefined,
 </template>
 
 <style scoped>
+.wanted-shell { display:grid; grid-template-columns:240px minmax(0, 1fr); gap:32px; max-width:1240px; margin:0 auto; padding:0 24px; align-items:start; }
+.wanted-side { position:sticky; top:88px; display:grid; gap:16px; margin-top:56px; }
+.side-card { padding:16px; border:1px solid var(--ds-border, var(--line)); border-radius:16px; background:var(--ds-bg-surface, #fff); }
+.side-card h2 { margin:0 0 10px; padding:0 8px; color:var(--ds-text-muted, var(--muted)); font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
+.side-card nav { display:grid; gap:2px; }
+.side-card nav a { display:flex; align-items:center; gap:10px; min-height:40px; padding:0 10px; border-radius:10px; color:var(--ds-text, var(--ink)); font-size:14px; font-weight:600; text-decoration:none; transition:background-color 150ms ease; }
+.side-card nav a svg { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.side-card nav a.current { background:color-mix(in srgb, var(--teal) 14%, transparent); color:var(--teal); }
+@media (hover:hover) and (pointer:fine) { .side-card nav a:hover { background:var(--ds-bg-subtle, #eff5f1); } }
+.side-tip p { margin:0; padding:0 8px; color:var(--ds-text-muted, var(--muted)); font-size:13px; line-height:1.55; }
+@media (max-width:1023px) { .wanted-shell { display:block; padding:0; } .wanted-side { display:none; } }
 .wanted { max-width:960px; margin:0 auto; padding:56px 24px 90px; }
+.wanted-shell .wanted { max-width:none; padding-left:0; padding-right:0; }
+@media (max-width:1023px) { .wanted-shell .wanted { padding-left:24px; padding-right:24px; } }
 .wanted-head { display:flex; flex-wrap:wrap; gap:20px; align-items:flex-end; justify-content:space-between; margin-bottom:32px; }
 .wanted-eyebrow { margin:0 0 10px; color:var(--teal); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
 .wanted-head h1 { margin:0 0 10px; text-wrap:balance; }
@@ -351,24 +397,27 @@ const day = value => new Date(`${value}T00:00:00`).toLocaleDateString(undefined,
 .wanted-filters button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wanted-empty { padding:48px 0; color:var(--muted); text-align:center; }
 .wanted-empty a { color:var(--teal); text-decoration:underline; }
-.wanted-list { display:grid; gap:16px; padding:0; margin:0; list-style:none; }
-.wanted-list li { padding:22px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+.wanted-list { display:grid; gap:20px; padding:0; margin:0; list-style:none; }
+.wanted-list li { padding:24px; border:1px solid var(--ds-border, var(--line)); border-radius:16px; background:var(--ds-bg-surface, #fff); transition:border-color 160ms ease; }
+@media (hover:hover) and (pointer:fine) { .wanted-list li:hover { border-color:color-mix(in srgb, var(--teal) 45%, var(--ds-border, var(--line))); } }
 .wanted-list li.closed { opacity:.65; }
 .meta { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; font-size:12px; }
-.tag { padding:3px 10px; border-radius:6px; background:#e4f1ee; color:var(--teal); font-weight:700; }
+.tag { padding:3px 10px; border-radius:999px; background:color-mix(in srgb, var(--teal) 14%, transparent); color:var(--teal); font-weight:700; }
 .tag.muted { background:#eee; color:#555; }
 .where { color:var(--muted); }
-.wanted-list h2 { margin:0 0 8px; font-size:19px; line-height:1.35; text-transform:none; text-wrap:balance; }
-.details { margin:0 0 12px; color:#405c57; line-height:1.65; white-space:pre-line; overflow-wrap:anywhere; }
-dl { display:flex; flex-wrap:wrap; gap:8px 28px; margin:0 0 14px; font-size:13px; }
+.wanted-list h2 { margin:0 0 8px; font-size:21px; line-height:1.3; letter-spacing:-.01em; text-transform:none; text-wrap:balance; }
+.details { margin:0 0 12px; color:var(--ds-text-muted, #405c57); line-height:1.65; white-space:pre-line; overflow-wrap:anywhere; }
+dl { display:flex; flex-wrap:wrap; gap:8px 12px; margin:0 0 14px; font-size:13px; }
+dl > div { padding:8px 14px; border:1px solid var(--ds-border-subtle, var(--line)); border-radius:10px; background:var(--ds-bg-subtle, #f6f9f7); }
 dt { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
 dd { margin:2px 0 0; font-weight:700; font-variant-numeric:tabular-nums; }
-.wanted-author { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
-.wanted-author-name { display:block; font-size:14px; font-weight:700; color:var(--ink); }
-.wanted-author time { display:block; color:var(--muted); font-size:11px; }
-.wanted-photos { margin:14px -22px; }
+.wanted-author { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.wanted-author > div:not(.post-menu) { flex:1; min-width:0; }
+.wanted-author-name { display:block; font-size:15px; font-weight:700; color:var(--ink); }
+.wanted-author time { display:block; color:var(--muted); font-size:12px; }
+.wanted-photos { margin:14px 0; overflow:hidden; border-radius:12px; }
 .upload-preview { overflow:hidden; border-radius:10px; }
-.actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:4px; padding-top:6px; border-top:1px solid var(--ds-border-subtle, var(--line)); }
 .actions button { display:inline-flex; align-items:center; min-height:38px; padding:0 16px; border:1px solid var(--line); border-radius:8px; background:transparent; font-size:13px; font-weight:700; cursor:pointer; }
 .actions .icon-action { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-width:44px; min-height:44px; padding:0 6px; border:0; background:transparent; color:var(--teal); cursor:pointer; text-decoration:none; font-size:13px; font-weight:700; }
 .icon-action svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }

@@ -11,7 +11,7 @@ class LoginController extends Controller
 {
     public function showLoginForm()
     {
-        return Inertia::render('Admin/Login');
+        return Inertia::render('Admin/Login', ['showDemoCredentials' => app()->environment(['local', 'testing'])]);
     }
 
     public function login(Request $request)

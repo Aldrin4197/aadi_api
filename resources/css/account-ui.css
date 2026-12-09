@@ -1,0 +1,146 @@
+﻿/*
+ * Account workspace on the --ds-* tokens from admin-theme.css, so user pages share the admin
+ * look (surfaces, radii, controls, status colours) and follow the light/dark theme.
+ * marketplace.css, account.css and provider.css still hard-code colours; this layer sits on top
+ * of them with higher specificity until those files are migrated.
+ */
+.marketplace.account-layout {
+  --ink: var(--ds-text);
+  --teal: var(--ds-accent);
+  --line: var(--ds-border);
+  --muted: var(--ds-text-muted);
+  --aadi-dark: var(--ds-text-strong);
+  --aadi-tint: var(--ds-info-bg);
+  background: var(--ds-bg-page);
+  color: var(--ds-text);
+}
+
+/* Shell */
+.marketplace.account-layout :is(.account-header, .account-skip) { background: var(--ds-bg-surface); color: var(--ds-text); border-color: var(--ds-border); }
+.marketplace.account-layout .account-header-title strong { color: var(--ds-text-strong); }
+.marketplace.account-layout .account-mobile-toggle { color: var(--ds-text); border-color: var(--ds-border); }
+.marketplace.account-layout :is(a, button, summary):focus-visible { outline-color: var(--ds-focus); }
+
+/* Page header: same title and subtitle as the admin pages */
+.marketplace.account-layout .account-page-heading { margin-bottom: var(--ds-space-5); }
+.marketplace.account-layout .account-page-heading h1 { margin: 0; color: var(--ds-text-strong); font-size: 24px; line-height: 1.25; letter-spacing: -.01em; }
+.marketplace.account-layout .account-page-heading p { margin: 2px 0 0; color: var(--ds-text-muted); font-size: 13px; line-height: 1.5; }
+.marketplace.account-layout .account-page-actions { padding-top: 0; }
+
+/* Surfaces */
+.marketplace.account-layout :is(.account-profile .profile-section, .account-panel, .form-section, .account-stats > div, .application-state, .application-review) {
+  background: var(--ds-bg-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-xl);
+  color: var(--ds-text);
+}
+.marketplace.account-layout :is(.provider-listing, .provider-map-panel, .photo-editor-item, .listing-card) {
+  background: var(--ds-bg-surface);
+  border-color: var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+}
+.marketplace.account-layout .account-profile .profile-section h2,
+.marketplace.account-layout .form-section h2,
+.marketplace.account-layout .account-panel h2 { color: var(--ds-text-strong); font-weight: 700; }
+.marketplace.account-layout .account-profile .profile-section label { color: var(--ds-text-muted); font-size: 12px; font-weight: 700; }
+.marketplace.account-layout .workspace-empty,
+.marketplace.account-layout .empty-state { background: var(--ds-bg-surface); border: 1px dashed var(--ds-border); border-radius: var(--ds-radius-xl); }
+.marketplace.account-layout .empty-state p { color: var(--ds-text-muted); }
+.marketplace.account-layout .account-empty-icon { background: var(--ds-info-bg); color: var(--ds-info); }
+.marketplace.account-layout .provider-listing-photo,
+.marketplace.account-layout .card-image,
+.marketplace.account-layout .photo-placeholder { background: var(--ds-bg-subtle); color: var(--ds-text-muted); }
+.marketplace.account-layout .provider-listing:hover { border-color: var(--ds-accent); }
+.marketplace.account-layout .account-initial { background: var(--ds-bg-subtle); color: var(--ds-text); }
+
+/* Buttons and links */
+.marketplace.account-layout .button {
+  min-height: 40px;
+  padding: 0 var(--ds-space-4);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-bg-surface);
+  color: var(--ds-text);
+  font-size: 13px;
+  font-weight: 700;
+  transition: background-color .16s var(--ds-ease), border-color .16s var(--ds-ease), transform .16s var(--ds-ease);
+}
+.marketplace.account-layout .button:active:not(:disabled) { transform: scale(.97); }
+.marketplace.account-layout .button.primary { background: var(--ds-bg-selected); border-color: var(--ds-bg-selected); color: var(--ds-text-on-selected); }
+.marketplace.account-layout .button.danger,
+.marketplace.account-layout .button.is-danger { background: var(--ds-danger-bg); border-color: var(--ds-danger-border); color: var(--ds-danger-text); }
+.marketplace.account-layout .button:disabled { opacity: .5; cursor: not-allowed; }
+.marketplace.account-layout .account-profile .profile-section button[type="submit"] { background: var(--ds-bg-selected); border-color: var(--ds-bg-selected); color: var(--ds-text-on-selected); font-weight: 700; }
+.marketplace.account-layout .text-button,
+.marketplace.account-layout :is(.account-panel-heading > a, .account-role-row > a, .account-pagination a) { color: var(--ds-accent) !important; font-weight: 700; }
+.marketplace.account-layout .account-page-heading .account-page-kicker { display: none; }
+.marketplace.account-layout .account-explore-link { color: var(--ds-accent) !important; }
+@media (hover: hover) and (pointer: fine) {
+  .marketplace.account-layout .button:hover:not(:disabled):not(.primary) { background: var(--ds-bg-subtle); }
+}
+
+/* Fields */
+.marketplace.account-layout :is(input:not([type="file"], [type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), select, textarea) {
+  min-height: 40px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-input-bg);
+  color: var(--ds-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+.marketplace.account-layout .account-profile .profile-section input { border-radius: var(--ds-radius-md); min-height: 40px; }
+.marketplace.account-layout :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--ds-accent); }
+.marketplace.account-layout :is(input, select, textarea):focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 1px; }
+.marketplace.account-layout :is(input, textarea)::placeholder { color: var(--ds-text-muted); opacity: .8; }
+.marketplace.account-layout :is(input, select, textarea):disabled { background: var(--ds-bg-subtle); color: var(--ds-text-muted); }
+@media (pointer: coarse) {
+  .marketplace.account-layout :is(.button, input:not([type="checkbox"], [type="radio"]), select, textarea) { min-height: 44px; }
+}
+
+/* Status and feedback */
+.marketplace.account-layout .account-status,
+.marketplace.account-layout .availability-tag,
+.marketplace.account-layout .status { background: var(--ds-bg-subtle); color: var(--ds-text-muted); }
+.marketplace.account-layout :is(.account-status, .availability-tag):is(.is-approved, .is-accepted, .is-active, .is-connected, .active) { background: var(--ds-good-bg); color: var(--ds-good); }
+.marketplace.account-layout :is(.account-status, .availability-tag):is(.is-pending, .reserved, .rented) { background: var(--ds-warn-bg); color: var(--ds-warn-text); }
+.marketplace.account-layout .account-status:is(.is-rejected, .is-declined) { background: var(--ds-danger-bg); color: var(--ds-danger-text); }
+.marketplace.account-layout .notice { background: var(--ds-warn-bg); color: var(--ds-warn-text); border: 1px solid var(--ds-warn-border); border-radius: var(--ds-radius-lg); }
+.marketplace.account-layout .notice.success { background: var(--ds-good-bg); color: var(--ds-good); border-color: transparent; }
+.marketplace.account-layout .account-feedback { background: var(--ds-info-bg); color: var(--ds-text); border-left-color: var(--ds-accent); }
+.marketplace.account-layout .role-notice { background: var(--ds-bg-subtle); border-left-color: var(--ds-accent); }
+.marketplace.account-layout .role-feedback { background: var(--ds-warn-bg); border-left-color: var(--ds-warn); color: var(--ds-warn-text); }
+.marketplace.account-layout :is(.error, .danger) { color: var(--ds-danger-text); }
+.marketplace.account-layout .application-steps li > span { border-color: var(--ds-border); color: var(--ds-accent); }
+
+/* Tables and dialogs */
+.marketplace.account-layout table { background: transparent; }
+.marketplace.account-layout th { color: var(--ds-text-muted); font-size: 12px; letter-spacing: 0; text-transform: none; font-weight: 700; }
+.marketplace.account-layout :is(th, td) { border-bottom-color: var(--ds-border-subtle); }
+.marketplace.account-layout .workspace-tabs { border-bottom-color: var(--ds-border); }
+.marketplace.account-layout .workspace-tabs > :is(button, a) > span,
+.marketplace.account-layout .workspace-services > button span { background: var(--ds-bg-subtle); color: var(--ds-text-muted); }
+.marketplace.account-layout .workspace-tabs > :is(button[aria-pressed="true"], a[aria-current="page"]) { color: var(--ds-accent); border-bottom-color: var(--ds-accent); }
+.confirm-dialog { background: var(--ds-bg-surface, #fff); color: var(--ds-text, inherit); }
+
+@media (max-width: 600px) {
+  .marketplace.account-layout :is(.account-profile .profile-section, .account-panel, .form-section) { padding: var(--ds-space-4); }
+}
+
+/*
+ * Control sizing: every button, text field and file picker uses the --ds-control-* tokens.
+ * Default 40px, .button-sm 32px, .button-lg 44px (touch-first primary actions). Page files must not set their own heights.
+ */
+.marketplace :is(.button, .text-button.button).button,
+.marketplace :is(.button, .text-button.button).button-sm,
+.marketplace :is(.button, .text-button.button).button-lg { box-sizing: border-box; min-height: var(--ds-control-h); padding: 0 var(--ds-control-px); font-size: var(--ds-control-font); line-height: 1.2; font-weight: 700; border-radius: var(--ds-radius-md); }
+.marketplace .button.button-sm { min-height: var(--ds-control-h-sm); padding: 0 var(--ds-control-px-sm); font-size: var(--ds-text-sm); }
+.marketplace .button.button-lg { min-height: var(--ds-control-h-lg); }
+.marketplace :is(input:not([type="file"], [type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), select) { min-height: var(--ds-control-h); font-size: var(--ds-control-font); }
+.marketplace input[type="file"] { font-size: var(--ds-control-font); color: var(--ds-text-muted); }
+.marketplace input[type="file"]::file-selector-button,
+.marketplace input[type="file"]:hover::file-selector-button {
+  box-sizing: border-box; height: var(--ds-control-h); margin-right: var(--ds-space-3); padding: 0 var(--ds-control-px);
+  border: 1px solid var(--ds-border); border-radius: var(--ds-radius-md); background: var(--ds-bg-surface); color: var(--ds-text);
+  font: inherit; font-size: var(--ds-control-font); font-weight: 700; cursor: pointer;
+}

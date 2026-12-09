@@ -28,11 +28,7 @@ const totals = computed(() => props.inventory.reduce((sum, row) => ({
     published: sum.published + row.published,
     drafts: sum.drafts + row.drafts,
 }), { total: 0, published: 0, drafts: 0 }));
-const stats = computed(() => [
-    { label: 'My listings', value: totals.value.total, icon: accountIcons.listings },
-    { label: 'Published', value: totals.value.published, icon: accountIcons.published },
-    { label: 'Drafts', value: totals.value.drafts, icon: accountIcons.drafts },
-]);
+const publishedShare = computed(() => totals.value.total ? Math.round(totals.value.published / totals.value.total * 100) : 0);
 const serviceTabs = computed(() => [
     { key: 'all', label: 'All listings', count: totals.value.total },
     ...props.inventory.map(row => ({
@@ -62,7 +58,7 @@ function roleAction(row) {
 </script>
 
 <template>
-    <AccountLayout>
+    <AccountLayout themeable>
         <Head title="My dashboard" />
         <main class="account-page account-dashboard">
             <AccountPageHeader
@@ -72,26 +68,31 @@ function roleAction(row) {
                 <Link href="/my-listings" class="button primary">Manage listings <span aria-hidden="true">→</span></Link>
             </AccountPageHeader>
 
-            <dl class="dashboard-stats" aria-label="Listing totals">
-                <div v-for="stat in stats" :key="stat.label" class="dashboard-stat">
-                    <dt>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="stat.icon" /></svg>
-                        {{ stat.label }}
-                    </dt>
-                    <dd>{{ stat.value }}</dd>
+            <section class="overview" aria-label="Overview">
+                <article class="lead">
+                    <p class="lead-label">Published listings</p>
+                    <div class="lead-main">
+                        <strong>{{ totals.published }}</strong>
+                        <span class="lead-share" :aria-label="`${totals.published} of ${totals.total} listings are published`">
+                            <i :style="{ width: publishedShare + '%' }" />
+                        </span>
+                    </div>
+                    <p class="lead-caption">{{ totals.total ? `${publishedShare}% of your listings are visible to customers` : 'No listings yet' }}</p>
+                    <dl class="lead-sub">
+                        <div><dt>All listings</dt><dd>{{ totals.total }}</dd></div>
+                        <div><dt>Drafts</dt><dd>{{ totals.drafts }}</dd></div>
+                        <div><dt>Payments recorded</dt><dd>{{ money(recordCounts.recordedCents) }}</dd><dd class="hint">All time, entered by you</dd></div>
+                    </dl>
+                </article>
+                <div class="kpis">
+                    <Link class="kpi" href="/requests?tab=received"><span>Pending requests</span><strong>{{ pendingRequests }}</strong></Link>
+                    <Link class="kpi" href="/provider/records?status=viewings"><span>Scheduled viewings</span><strong>{{ recordCounts.viewings }}</strong></Link>
+                    <Link class="kpi" href="/provider/records?status=current"><span>Current rentals &amp; jobs</span><strong>{{ recordCounts.current }}</strong></Link>
                 </div>
-            </dl>
+            </section>
+
             <section class="dashboard-section dashboard-work" aria-labelledby="work-title">
-                <header class="dashboard-section-heading"><h2 id="work-title">Your work</h2><Link href="/provider/records" class="text-button">Open rentals &amp; jobs →</Link></header>
-                <div class="dashboard-work-stats">
-                    <Link href="/requests?tab=received"><strong>{{ pendingRequests }}</strong><span>Pending requests</span></Link>
-                    <Link href="/provider/records?status=viewings"><strong>{{ recordCounts.viewings }}</strong><span>Scheduled viewings</span></Link>
-                    <Link href="/provider/records?status=current"><strong>{{ recordCounts.current }}</strong><span>Current rentals &amp; jobs</span></Link>
-                    <Link href="/provider/records?status=upcoming"><strong>{{ recordCounts.upcoming }}</strong><span>Upcoming records</span></Link>
-                    <Link href="/provider/records"><strong>{{ money(recordCounts.recordedCents) }}</strong><span>Payments recorded · all time</span></Link>
-                </div>
-                <p class="dashboard-note">Upcoming records start after today and include viewings. Payments are entered by you, not processed or verified by Aadi.</p>
-                <h3>Next scheduled starts</h3>
+                <header class="dashboard-section-heading"><h2 id="work-title">Next scheduled starts</h2><Link href="/provider/records" class="text-button">Open rentals &amp; jobs →</Link></header>
                 <ul v-if="upcomingRecords.length" class="dashboard-upcoming">
                     <li v-for="record in upcomingRecords" :key="record.id">
                         <Link :href="`/provider/records?service=${record.service}&listing=${record.listingId}`">
@@ -101,6 +102,7 @@ function roleAction(row) {
                     </li>
                 </ul>
                 <p v-else class="dashboard-note">No scheduled starts from today onward.</p>
+                <p class="dashboard-note">{{ recordCounts.upcoming }} upcoming {{ recordCounts.upcoming === 1 ? 'record' : 'records' }} start after today and include viewings. Payments are entered by you, not processed or verified by Aadi.</p>
             </section>
 
             <section class="dashboard-section" aria-labelledby="recent-listings-title">
@@ -197,52 +199,140 @@ function roleAction(row) {
     max-width: 1440px;
 }
 
-.dashboard-stats {
+.overview {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin: 0 0 32px;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--ds-space-4);
+    margin-bottom: 32px;
 }
 
-.dashboard-stat {
-    min-width: 0;
-    padding: 18px 24px;
+.lead,
+.kpi {
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-bg-surface);
+    color: var(--ds-text);
 }
 
-.dashboard-stat + .dashboard-stat {
-    border-left: 1px solid var(--line);
+.lead {
+    display: grid;
+    align-content: start;
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-5);
 }
 
-.dashboard-stat dt {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    color: var(--muted);
+.lead-label,
+.kpi > span {
+    margin: 0;
+    color: var(--ds-text-muted);
     font-size: var(--aadi-text-small);
     font-weight: 600;
 }
 
-.dashboard-stat svg,
+.lead-main {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-space-5);
+}
+
+.lead-main > strong {
+    color: var(--ds-text-strong);
+    font-size: 52px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.lead-share {
+    flex: 1;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--ds-bg-subtle);
+}
+
+.lead-share i {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--ds-accent);
+}
+
+.lead-caption {
+    margin: 0;
+    color: var(--ds-text-muted);
+    font-size: var(--aadi-text-small);
+}
+
+.lead-sub {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ds-space-4);
+    margin: var(--ds-space-2) 0 0;
+    padding-top: var(--ds-space-4);
+    border-top: 1px solid var(--ds-border-subtle);
+}
+
+.lead-sub dt {
+    color: var(--ds-text-muted);
+    font-size: var(--aadi-text-small);
+}
+
+.lead-sub dd {
+    margin: 4px 0 0;
+    color: var(--ds-text-strong);
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.lead-sub dd.hint {
+    margin-top: 2px;
+    color: var(--ds-text-muted);
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.kpis {
+    display: grid;
+    gap: var(--ds-space-3);
+}
+
+.kpi {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-3);
+    min-height: 72px;
+    padding: var(--ds-space-3) var(--ds-space-4);
+    text-decoration: none;
+    transition: border-color .16s var(--ds-ease), transform .16s var(--ds-ease);
+}
+
+.kpi > strong {
+    color: var(--ds-text-strong);
+    font-size: 26px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.kpi:active { transform: scale(.98); }
+
+@media (hover: hover) and (pointer: fine) {
+    .kpi:hover { border-color: var(--ds-accent); }
+}
+
 .dashboard-role-identity > svg,
 .dashboard-settings > svg {
     width: 20px;
     height: 20px;
     flex: none;
     fill: none;
-    stroke: var(--teal);
+    stroke: var(--ds-accent);
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
-}
-
-.dashboard-stat dd {
-    margin: 8px 0 0 29px;
-    color: var(--ink);
-    font-size: 30px;
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-    line-height: 1.1;
 }
 
 .dashboard-section-heading {
@@ -257,26 +347,7 @@ function roleAction(row) {
     margin-bottom: 32px;
 }
 
-.dashboard-work-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 12px;
-}
-
-.dashboard-work-stats a {
-    display: grid;
-    align-content: start;
-    gap: 5px;
-    padding: 14px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    color: var(--ink);
-    text-decoration: none;
-}
-
-.dashboard-work-stats strong { font-size: 22px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.dashboard-work-stats span, .dashboard-upcoming small { color: var(--muted); font-size: var(--aadi-text-small); }
-.dashboard-work h3 { margin: 20px 0 8px; font-size: var(--aadi-text-body); }
+.dashboard-upcoming small { color: var(--muted); font-size: var(--aadi-text-small); }
 .dashboard-upcoming { list-style: none; margin: 0; padding: 0; }
 .dashboard-upcoming li { border-top: 1px solid var(--line); }
 .dashboard-upcoming a { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; color: var(--ink); text-decoration: none; }
@@ -355,8 +426,8 @@ function roleAction(row) {
     min-height: 24px;
     padding: 3px 8px;
     border-radius: 5px;
-    background: #edf1ed;
-    color: #5f7068;
+    background: var(--ds-bg-subtle);
+    color: var(--ds-text-muted);
     font-size: 11px;
     font-weight: 600;
     line-height: 1.4;
@@ -364,18 +435,18 @@ function roleAction(row) {
 
 .dashboard-status.is-published,
 .dashboard-status.is-approved {
-    background: #e1f2e7;
-    color: #23694b;
+    background: var(--ds-good-bg);
+    color: var(--ds-good);
 }
 
 .dashboard-status.is-pending {
-    background: #faf0dc;
-    color: #86652a;
+    background: var(--ds-warn-bg);
+    color: var(--ds-warn-text);
 }
 
 .dashboard-status.is-rejected {
-    background: #f9e9e6;
-    color: #9e342b;
+    background: var(--ds-warn-soft);
+    color: var(--ds-danger);
 }
 
 .dashboard-recent-price {
@@ -473,6 +544,10 @@ function roleAction(row) {
 }
 
 @media (max-width: 900px) {
+    .overview {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
     .dashboard-lower {
         grid-template-columns: minmax(0, 1fr);
         gap: 24px;
@@ -486,24 +561,20 @@ function roleAction(row) {
 }
 
 @media (max-width: 600px) {
-    .dashboard-stats {
+    .overview {
         margin-bottom: 24px;
     }
 
-    .dashboard-stat {
-        padding: 14px 10px;
+    .lead {
+        padding: var(--ds-space-4);
     }
 
-    .dashboard-stat dt {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 6px;
-        font-size: 11px;
+    .lead-main > strong {
+        font-size: 42px;
     }
 
-    .dashboard-stat dd {
-        margin: 8px 0 0;
-        font-size: 25px;
+    .lead-sub {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .dashboard-section-heading {

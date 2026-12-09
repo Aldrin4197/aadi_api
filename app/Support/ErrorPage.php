@@ -28,6 +28,11 @@ class ErrorPage
             return response()->json(['message' => $message], $status, $headers);
         }
 
+        // Expired sessions answer Inertia visits with plain JSON so the client opens the sign-in dialog without leaving the page.
+        if ($status === 419 && $request->header('X-Inertia')) {
+            return response()->json(['message' => $message], $status, $headers);
+        }
+
         if ($request->header('X-Inertia')) {
             return response()->json([
                 'component' => 'Error',

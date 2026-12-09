@@ -40,6 +40,7 @@ class HandleInertiaRequests extends Middleware
                 'emailVerified' => fn () => $request->session()->get('email_verified'),
             ],
             'notifications' => ['unread' => fn () => $request->user() ? $request->user()->unreadNotifications()->count() : 0],
+            'navBadges' => fn () => $this->navBadges($request),
             'auth' => [
                 'user' => $request->user() ? [...$request->user()->only(['id', 'name', 'email', 'is_admin', 'avatar_url']), 'emailVerified' => $request->user()->hasVerifiedEmail(), 'aadiPlus' => app(\App\Services\AadiPlusPerks::class)->memberVisible($request->user())] : null,
                 'perks' => $request->user() ? app(\App\Services\AadiPlusPerks::class)->summary($request->user()) : null,
@@ -53,5 +54,31 @@ class HandleInertiaRequests extends Middleware
                 ] : [],
             ],
         ];
+    }
+
+    /**
+     * Counts of items waiting on the signed-in user, shown as badges beside sidebar links.
+     *
+     * @return array<string, int>
+     */
+    private function navBadges(Request $request): array
+    {
+        $user = $request->user();
+        if (! $user) {
+            return [];
+        }
+
+        $badges = ['inbox' => \App\Models\MarketplaceRequest::where('provider_id', $user->id)->where('status', 'pending')->count()];
+
+        if ($user->is_admin) {
+            $badges += [
+                'approvals' => \App\Models\User::where(fn ($q) => $q->where('landlord_status', 'pending')->orWhere('vehicle_owner_status', 'pending')->orWhere('service_provider_status', 'pending'))->count(),
+                'reports' => \App\Models\AccountReport::where('status', 'pending')->count(),
+                'feedReports' => \App\Models\WantedPostReport::where('status', 'pending')->count(),
+                'tickets' => \App\Models\SupportTicket::where('status', 'open')->count(),
+            ];
+        }
+
+        return $badges;
     }
 }

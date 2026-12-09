@@ -75,9 +75,9 @@ onBeforeUnmount(() => { dialog.value?.close(); window.document.body.style.overfl
 </script>
 
 <template>
-    <Teleport to="body">
+    <Teleport to=".admin-shell">
         <dialog ref="dialog" class="ticket" aria-labelledby="ticket-title" @close="emit('close')" @click="event => { if (event.target === dialog) dialog.close(); }">
-            <p v-if="loadError" class="load-error" role="alert">{{ loadError }} <button type="button" @click="load">Try again</button></p>
+            <p v-if="loadError" class="load-error" role="alert">{{ loadError }} <button type="button" class="btn btn-sm" @click="load">Try again</button></p>
             <template v-else-if="ticket">
                 <header>
                     <div>
@@ -108,7 +108,7 @@ onBeforeUnmount(() => { dialog.value?.close(); window.document.body.style.overfl
                         </div>
 
                         <form class="composer" @submit.prevent="post">
-                            <div class="kinds" role="group" aria-label="Message type">
+                            <div class="kinds tabs" role="group" aria-label="Message type">
                                 <button type="button" :aria-pressed="kind === 'reply'" @click="kind = 'reply'">Reply to {{ ticket.name.split(' ')[0] }}</button>
                                 <button type="button" :aria-pressed="kind === 'note'" @click="kind = 'note'">Internal note</button>
                             </div>
@@ -116,7 +116,7 @@ onBeforeUnmount(() => { dialog.value?.close(); window.document.body.style.overfl
                             <textarea id="ticket-body" v-model="body" rows="4" maxlength="4000" :placeholder="kind === 'reply' ? `Written to ${ticket.email} by email.` : 'Only visible to admins.'" :disabled="busy" />
                             <div class="composer-foot">
                                 <small>{{ kind === 'reply' ? 'Sends an email and marks the first response.' : 'Saved to the ticket history. Not emailed.' }}</small>
-                                <button type="submit" class="primary" :disabled="busy || body.trim().length < 2">{{ busy ? 'Sending…' : kind === 'reply' ? 'Send reply' : 'Save note' }}</button>
+                                <button type="submit" class="btn btn-primary" :disabled="busy || body.trim().length < 2">{{ busy ? 'Sending…' : kind === 'reply' ? 'Send reply' : 'Save note' }}</button>
                             </div>
                         </form>
                         <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -136,9 +136,9 @@ onBeforeUnmount(() => { dialog.value?.close(); window.document.body.style.overfl
                                     <option v-for="admin in options.staff" :key="admin.id" :value="admin.id">{{ admin.name }}{{ admin.id === me ? ' (you)' : '' }}</option>
                                 </select>
                             </label>
-                            <button v-if="!mine" type="button" :disabled="busy" @click="update({ assignee: 'me' })">Assign to me</button>
+                            <button v-if="!mine" type="button" class="btn" :disabled="busy" @click="update({ assignee: 'me' })">Assign to me</button>
                         </div>
-                        <button v-if="!['resolved', 'closed'].includes(ticket.status)" type="button" class="resolve" :disabled="busy" @click="update({ status: 'resolved' })">Mark as resolved</button>
+                        <button v-if="!['resolved', 'closed'].includes(ticket.status)" type="button" class="btn btn-primary" :disabled="busy" @click="update({ status: 'resolved' })">Mark as resolved</button>
                         <dl>
                             <dt>Opened</dt><dd>{{ dateText(ticket.createdAt) }}</dd>
                             <dt>First response</dt><dd>{{ ticket.firstResponseAt ? `${dateText(ticket.firstResponseAt)} (${span(ticket.createdAt, ticket.firstResponseAt)})` : 'Not yet' }}</dd>
@@ -153,57 +153,53 @@ onBeforeUnmount(() => { dialog.value?.close(); window.document.body.style.overfl
 </template>
 
 <style scoped>
-.ticket { margin:auto; width:min(1040px, calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain; border:0; border-radius:18px; padding:0; background:#fff; color:#183e3b; font-family:Quicksand, system-ui, sans-serif; }
-.ticket::backdrop { background:#082c2999; }
-.ticket header { display:flex; justify-content:space-between; gap:20px; padding:22px 24px; border-bottom:1px solid #dce7e4; }
-.ref { font-size:12px; color:#637b76; margin:0 0 6px; font-weight:700; letter-spacing:.03em; }
+.ticket { margin:auto; width:min(1040px, calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain; border:0; border-radius:var(--ds-radius-xl); padding:0; background:var(--ds-bg-surface); color:var(--ds-text); font-family:Quicksand, system-ui, sans-serif; box-shadow:var(--ds-shadow); }
+.ticket::backdrop { background:var(--ds-overlay); }
+.ticket header { display:flex; justify-content:space-between; gap:20px; padding:22px 24px; border-bottom:1px solid var(--ds-border); }
+.ref { font-size:12px; color:var(--ds-text-muted); margin:0 0 6px; font-weight:700; letter-spacing:.03em; }
 .ticket h2 { font-size:22px; font-weight:700; margin:0; overflow-wrap:anywhere; }
-.who { margin:10px 0 0; font-size:13px; color:#42665e; }
-.who a { color:#137671; text-decoration:underline; }
-.tag { margin-left:10px; padding:3px 8px; border-radius:20px; background:#e1f5ec; color:#12744a; font-size:11px; font-weight:700; }
-.tag.plain { background:#eef2f1; color:#586e6c; }
-.close { width:44px; height:44px; font-size:28px; flex:none; cursor:pointer; }
+.who { margin:10px 0 0; font-size:13px; color:var(--ds-text); }
+.who a { color:var(--ds-accent); text-decoration:underline; }
+.tag { margin-left:10px; padding:3px 8px; border-radius:999px; background:var(--ds-good-bg); color:var(--ds-good); font-size:11px; font-weight:700; }
+.tag.plain { background:var(--ds-bg-subtle); color:var(--ds-text-muted); }
+.close { width:var(--ds-control-h); height:var(--ds-control-h); font-size:26px; flex:none; border-radius:var(--ds-radius-md); cursor:pointer; background:transparent; color:var(--ds-text); border-color:transparent; }
 .grid { display:grid; grid-template-columns:minmax(0, 1fr) 290px; }
 .main { padding:20px 24px; min-width:0; display:flex; flex-direction:column; gap:16px; }
-aside { padding:20px 22px; background:#f4f8f6; border-left:1px solid #dce7e4; display:flex; flex-direction:column; gap:16px; }
+aside { padding:20px 22px; background:var(--ds-bg-subtle); border-left:1px solid var(--ds-border); display:flex; flex-direction:column; gap:16px; }
 .thread { display:flex; flex-direction:column; gap:12px; max-height:340px; overflow-y:auto; padding-right:4px; }
-.bubble { padding:12px 14px; border-radius:12px; background:#f4f8f6; max-width:92%; }
-.bubble.original { background:#fff; border:1px solid #dce7e4; }
-.bubble.reply { background:#e3f6f4; align-self:flex-end; }
-.bubble.note { background:#fff6dc; align-self:flex-end; }
+.bubble { padding:12px 14px; border-radius:var(--ds-radius-lg); background:var(--ds-bg-subtle); max-width:92%; }
+.bubble.original { background:var(--ds-bg-surface); border:1px solid var(--ds-border); }
+.bubble.reply { background:var(--ds-info-bg); align-self:flex-end; color:var(--ds-info); }
+.bubble.note { background:var(--ds-warn-bg); align-self:flex-end; color:var(--ds-warn-text); }
 .bubble p { margin:6px 0 0; font-size:13px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
-.meta { display:block; font-size:11px; color:#637b76; }
+.meta { display:block; font-size:11px; color:var(--ds-text-muted); }
 .meta em { margin-left:8px; font-style:normal; font-weight:700; }
-.meta em.ok { color:#12744a; }
-.meta em.warn { color:#b45f12; }
-.event { margin:0; text-align:center; font-size:12px; color:#586e6c; }
-.event span { display:block; font-size:11px; color:#8aa09c; }
+.meta em.ok { color:var(--ds-good); }
+.meta em.warn { color:var(--ds-warn-text); }
+.event { margin:0; text-align:center; font-size:12px; color:var(--ds-text-muted); }
+.event span { display:block; font-size:11px; color:var(--ds-text-muted); }
 .composer { display:flex; flex-direction:column; gap:10px; }
-.kinds { display:flex; gap:6px; }
-.kinds button { padding:7px 14px; border:1px solid #cbded8; border-radius:20px; font-size:12px; font-weight:700; color:#42665e; cursor:pointer; background:#fff; }
-.kinds button[aria-pressed=true] { background:#103f3b; border-color:#103f3b; color:#fff; }
-.ticket textarea, .ticket select { width:100%; border:1px solid #b7d8d0; border-radius:10px; padding:10px; font-size:13px; background:#fff; color:#183e3b; }
-.ticket select { min-height:42px; }
+.kinds { align-self:flex-start; }
+.ticket textarea, .ticket select { width:100%; }
+.ticket select { min-height:var(--ds-control-h); }
 .composer-foot { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-.composer-foot small { color:#637b76; font-size:12px; }
-.primary { min-height:42px; padding:0 18px; border-radius:10px; background:#137671; color:#fff; font-weight:700; font-size:13px; cursor:pointer; }
-.error { color:#b42318; font-size:13px; margin:0; }
-aside label { display:grid; gap:6px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#637b76; }
+.composer-foot small { color:var(--ds-text-muted); font-size:12px; }
+.error { color:var(--ds-danger-text); font-size:13px; margin:0; }
+aside label { display:grid; gap:6px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ds-text-muted); }
 .assign { display:flex; flex-direction:column; gap:6px; font-size:12px; }
-.assign span { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#637b76; }
+.assign span { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ds-text-muted); }
 .assign strong { font-size:14px; }
-.assign button, .resolve { min-height:40px; border:1px solid #b7d8d0; border-radius:10px; font-size:13px; font-weight:700; color:#12675f; background:#fff; cursor:pointer; }
-.resolve { background:#137671; border-color:#137671; color:#fff; }
 aside dl { margin:0; display:grid; gap:4px; font-size:12px; }
-aside dt { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#637b76; margin-top:8px; }
+aside dt { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ds-text-muted); margin-top:8px; }
 aside dd { margin:0; }
-.loading, .load-error { padding:48px 24px; text-align:center; font-size:14px; color:#586e6c; margin:0; }
-.load-error button { margin-left:8px; text-decoration:underline; color:#137671; cursor:pointer; }
+.loading, .load-error { padding:48px 24px; text-align:center; font-size:14px; color:var(--ds-text-muted); margin:0; }
+.load-error { color:var(--ds-danger-text); }
+.load-error button { margin-left:8px; text-decoration:underline; color:var(--ds-accent); cursor:pointer; background:transparent; border-color:transparent; }
 .ticket button:disabled, .ticket select:disabled { opacity:.55; cursor:not-allowed; }
-.ticket :is(button, a, select, textarea):focus-visible { outline:3px solid #e6bb51; outline-offset:2px; }
+.ticket :is(button, a, select, textarea):focus-visible { outline:3px solid var(--ds-focus); outline-offset:2px; }
 @media (max-width:820px) {
   .grid { grid-template-columns:1fr; }
-  aside { border-left:0; border-top:1px solid #dce7e4; order:-1; }
+  aside { border-left:0; border-top:1px solid var(--ds-border); order:-1; }
   .ticket { width:calc(100% - 16px); max-height:calc(100dvh - 16px); }
   .ticket header, .main { padding:18px; }
   .bubble { max-width:100%; }

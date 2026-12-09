@@ -36,12 +36,12 @@ onBeforeUnmount(() => clearInterval(timer));
   </section>
 </template>
 <style scoped>
-.verify-banner { display: flex; align-items: center; gap: 14px; margin: 0; padding: 8px clamp(16px, 4%, 48px); background: #fff5df; border-bottom: 1px solid #f0d9a4; color: #6b4a0a; font-size: 14px; }
+.verify-banner { display: flex; align-items: center; gap: 14px; margin: 0; padding: 8px clamp(16px, 4%, 48px); background: var(--ds-warn-bg,#fff5df); border-bottom: 1px solid var(--ds-warn-border,#f0d9a4); color: var(--ds-warn-text,#6b4a0a); font-size: 14px; }
 .verify-banner svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .verify-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .verify-copy span { font-size: 13px; line-height: 1.5; }
-.verify-resend { flex: none; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid #c58a1b; background: #fff; color: #6b4a0a; font-size: 13px; font-weight: 600; cursor: pointer; }
-.verify-resend:hover:not(:disabled) { background: #fff9ea; }
+.verify-resend { flex: none; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--ds-warn,#c58a1b); background: var(--ds-bg-surface,#fff); color: var(--ds-warn-text,#6b4a0a); font-size: 13px; font-weight: 600; cursor: pointer; }
+.verify-resend:hover:not(:disabled) { background: var(--ds-warn-soft,#fff9ea); }
 .verify-resend:disabled { opacity: .6; cursor: default; }
 @media (max-width: 640px) { .verify-banner { flex-wrap: wrap; } .verify-resend { width: 100%; } }
 </style>

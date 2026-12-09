@@ -47,7 +47,7 @@ const emptyText = computed(() => (filtering.value || state.status !== 'pending'
 
 <template>
     <Head title="Role approvals — Admin" />
-    <AdminLayout>
+    <AdminLayout themeable>
         <template #header><div><h1 class="page-title">Role approvals</h1><p class="page-sub">Review provider applications and their private documents.</p></div></template>
 
         <div class="tabs" role="tablist" aria-label="Application status">
@@ -56,7 +56,7 @@ const emptyText = computed(() => (filtering.value || state.status !== 'pending'
             </button>
         </div>
 
-        <AdminFilters :active="filtering" :summary="`${applications.total} ${applications.total === 1 ? 'application' : 'applications'}`" @reset="clear">
+        <AdminFilters :active="filtering" :summary="`${applications.total} ${applications.total === 1 ? 'application' : 'applications'} found`" @reset="clear">
             <label class="grow">Search<input v-model="state.q" type="search" placeholder="Applicant name or email" maxlength="150" @input="search" /></label>
             <label>Provider role
                 <select v-model="state.service" @change="visit()"><option value="">All roles</option><option v-for="(title, key) in titles" :key="key" :value="key">{{ title }}</option></select>
@@ -82,7 +82,7 @@ const emptyText = computed(() => (filtering.value || state.status !== 'pending'
                         <td><span class="tag" :class="{ warn: !item.application }">{{ item.application ? `${item.application.documents.length} uploaded` : 'Needs application' }}</span></td>
                         <td class="nowrap">{{ date(item.submittedAt) }}<small v-if="item.status === 'pending' && item.submittedAt">{{ waiting(item.submittedAt) }}</small></td>
                         <td v-if="state.status !== 'pending'" class="nowrap">{{ date(item.decidedAt) }}<small v-if="item.reviewer">{{ item.reviewer }}</small></td>
-                        <td><button type="button" class="open" :class="{ primary: item.status === 'pending' }" :aria-label="`${reviewLabel(item)} ${titles[item.service]} application from ${item.name}`" aria-haspopup="dialog" @click="active = item">{{ reviewLabel(item) }} application →</button></td>
+                        <td><button type="button" class="btn btn-quiet" :class="{ 'btn-primary': item.status === 'pending' }" :aria-label="`${reviewLabel(item)} ${titles[item.service]} application from ${item.name}`" aria-haspopup="dialog" @click="active = item">{{ reviewLabel(item) }} application →</button></td>
                     </tr>
                     <tr v-if="!applications.data.length"><td :colspan="state.status === 'pending' ? 5 : 6" class="empty">{{ emptyText }}</td></tr>
                 </tbody>
@@ -95,31 +95,10 @@ const emptyText = computed(() => (filtering.value || state.status !== 'pending'
 </template>
 
 <style scoped>
-.page-title { font-size:24px; font-weight:700; margin:0; }
-.page-sub { font-size:13px; color:#637b76; margin:2px 0 0; }
-.tabs { display:flex; gap:6px; margin-bottom:16px; padding:4px; background:#fff; border:1px solid #dce7e4; border-radius:12px; width:fit-content; max-width:100%; overflow-x:auto; }
-.tabs button { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:0 14px; border-radius:9px; font-size:13px; font-weight:700; color:#42665e; cursor:pointer; white-space:nowrap; }
-.tabs button span { min-width:22px; padding:2px 7px; border-radius:20px; background:#eef2f1; font-size:11px; text-align:center; }
-.tabs button[aria-selected=true] { background:#103f3b; color:#fff; }
-.tabs button[aria-selected=true] span { background:#ffffff26; }
-.tabs button.attention:not([aria-selected=true]) span { background:#f5b56f; color:#4a2c00; }
-.tabs button:focus-visible { outline:2px solid #137671; outline-offset:2px; }
-.table-wrap { overflow:auto; border:1px solid #dce7e4; border-radius:14px; background:#fff; }
-table { width:100%; border-collapse:collapse; min-width:760px; text-align:left; font-size:13px; }
-th { background:#f7faf8; padding:10px 16px; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:#42665e; white-space:nowrap; }
-td { padding:15px 16px; border-top:1px solid #e7efec; vertical-align:middle; }
-tbody tr:hover { background:#f8fbfa; }
-td strong, td small { display:block; overflow-wrap:anywhere; max-width:300px; }
-td small { margin-top:4px; color:#637b76; font-size:11px; }
-.nowrap { white-space:nowrap; color:#586e6c; }
-.tag { display:inline-block; background:#eef2f1; color:#42665e; padding:5px 9px; border-radius:6px; font-size:12px; white-space:nowrap; }
-.tag.warn { background:#fff3d6; color:#8a5a00; }
-.status { display:inline-block; padding:4px 9px; border-radius:20px; font-size:11px; font-weight:700; text-transform:capitalize; }
-.status.is-pending { background:#fff3d6; color:#8a5a00; }
-.status.is-approved { background:#e1f5ec; color:#12744a; }
-.status.is-rejected { background:#fdeaea; color:#b42318; }
-.open { min-height:40px; padding:0 14px; border:1px solid #b7d8d0; border-radius:9px; font-weight:700; color:#12675f; white-space:nowrap; cursor:pointer; background:#fff; }
-.open.primary { background:#137671; border-color:#137671; color:#fff; }
-.open:focus-visible { outline:3px solid #e6bb51; outline-offset:2px; }
-.empty { text-align:center; padding:44px 16px !important; color:#637b76; }
+.tabs button.attention:not([aria-selected=true]) span { background:var(--ds-warn-bg); color:var(--ds-warn-text); }
+.table-wrap table { min-width:760px; }
+.table-wrap td strong, .table-wrap td small { display:block; overflow-wrap:anywhere; max-width:300px; }
+.nowrap { white-space:nowrap; color:var(--ds-text-muted); }
+.tag { display:inline-block; background:var(--ds-bg-subtle); color:var(--ds-text-muted); padding:5px 9px; border-radius:var(--ds-radius-sm); font-size:12px; white-space:nowrap; }
+.tag.warn { background:var(--ds-warn-bg); color:var(--ds-warn-text); }
 </style>

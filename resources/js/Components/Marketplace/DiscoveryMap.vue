@@ -45,9 +45,10 @@ function draw() {
     const icon=L.divIcon({html:glyph,className:`aadi-category-pin${unavailable ? ' is-unavailable' : ''}`,iconSize:[44,44],iconAnchor:[22,22]});
     const availability = unavailable ? (item.bookedNow ? 'Booked today' : item.service === 'spaces' && item.availabilityPaused ? 'Occupied or unavailable' : 'Currently unavailable') : item.availableNow === true ? 'Available now' : null;
     const title=`${item.title}, ₱${money(item.price)} per ${item.priceUnit}${availability ? `, ${availability}` : ''}`;
-    const marker=L.marker([item.location.lat,item.location.lng],{icon,title,alt:title,keyboard:true}).on('click',()=>emit('select',item.id)).addTo(markers);
+    const selectMarker=()=>props.pickOrigin ? emit('pick-origin',[item.location.lat,item.location.lng]) : emit('select',item.id);
+    const marker=L.marker([item.location.lat,item.location.lng],{icon,title,alt:title,keyboard:true}).on('click',selectMarker).addTo(markers);
     marker.getElement()?.setAttribute('aria-label',title);
-    marker.getElement()?.addEventListener('keydown',event=>{if(event.key===' '){event.preventDefault();emit('select',item.id);}});
+    marker.getElement()?.addEventListener('keydown',event=>{if(event.key===' '){event.preventDefault();selectMarker();}});
     listingMarkers.set(item.id,marker);
   });
   selectStyles();
@@ -57,8 +58,10 @@ function mapPadding() {
   const controls=parent?.querySelector('.explorer-controls')?.getBoundingClientRect();
   const results=parent?.querySelector('.map-results');
   const panel=parent?.querySelector('.explore-directions');
-  const bottom=panel?.getBoundingClientRect() || (results && getComputedStyle(results).display!=='none'?results.getBoundingClientRect():null);
-  return {top:Math.min(bounds.height*.35,Math.max(24,(controls?.bottom||bounds.top)-bounds.top+16)),bottom:Math.min(bounds.height*.45,Math.max(24,bottom?bounds.bottom-bottom.top+16:40))};
+  const panelBounds=panel?.getBoundingClientRect();
+  const sidePanel=panelBounds && panelBounds.width < bounds.width*.7;
+  const bottom=(!sidePanel && panelBounds) || (results && getComputedStyle(results).display!=='none'?results.getBoundingClientRect():null);
+  return {top:Math.min(bounds.height*.35,Math.max(24,(controls?.bottom||bounds.top)-bounds.top+16)),bottom:Math.min(bounds.height*.45,Math.max(24,bottom?bounds.bottom-bottom.top+16:40)),left:sidePanel ? Math.min(bounds.width*.6,Math.max(54,panelBounds.right-bounds.left+16)) : 54};
 }
 onMounted(() => {
   map=L.map(el.value,{scrollWheelZoom:props.scrollWheelZoom,zoomControl:false}).setView(props.center,12);
@@ -102,7 +105,7 @@ function drawRoute() {
   const padding = mapPadding();
   const bounds = line.getBounds();
   if (props.origin) bounds.extend(props.origin.coordinates);
-  map.fitBounds(bounds, props.immersive ? { paddingTopLeft:[54,padding.top], paddingBottomRight:[54,padding.bottom], maxZoom:16 } : { padding:[36,36], maxZoom:16 });
+  map.fitBounds(bounds, props.immersive ? { paddingTopLeft:[padding.left,padding.top], paddingBottomRight:[54,padding.bottom], maxZoom:16 } : { padding:[36,36], maxZoom:16 });
 }
 watch(()=>props.route,drawRoute);
 watch(()=>props.origin,drawOrigin);
@@ -117,7 +120,7 @@ function fit() {
 }
 watch(()=>props.listings,fit,{deep:true});
 watch(()=>props.center,center=>{if(map) { drawCenter(); if(props.fitListings && !props.selected) fit(); else map.setView(center,Math.max(map.getZoom(),12)); }},{deep:true});
-watch(()=>props.selected,id=>{if(!props.immersive||!map)return;const item=props.listings.find(l=>l.id===id);if(item?.location.lat!=null&&item?.location.lng!=null){const padding=mapPadding();const point=map.project([item.location.lat,item.location.lng],map.getZoom());point.y-=(padding.top-padding.bottom)/2;map.panTo(map.unproject(point,map.getZoom()),{animate:!matchMedia('(prefers-reduced-motion: reduce)').matches});}});
+watch(()=>props.selected,id=>{if(!props.immersive||!map)return;const item=props.listings.find(l=>l.id===id);if(item?.location.lat!=null&&item?.location.lng!=null){if(el.value.closest('.map-explorer')?.querySelector('.explore-directions')) map.setView([item.location.lat,item.location.lng],Math.max(map.getZoom(),14),{animate:false});const padding=mapPadding();const point=map.project([item.location.lat,item.location.lng],map.getZoom());point.x-=(padding.left-54)/2;point.y-=(padding.top-padding.bottom)/2;map.panTo(map.unproject(point,map.getZoom()),{animate:!matchMedia('(prefers-reduced-motion: reduce)').matches});}});
 onBeforeUnmount(()=>{resize?.disconnect();map?.remove();});
 function search(){const c=map.getCenter();emit('search',[c.lat,c.lng]);}
 </script>

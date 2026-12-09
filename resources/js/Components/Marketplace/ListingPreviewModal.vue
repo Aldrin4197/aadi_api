@@ -1,13 +1,19 @@
 <script setup>
 import ListingOwner from './ListingOwner.vue';
 import ListingBadges from './ListingBadges.vue';
-import { onMounted, onBeforeUnmount, ref } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { computed, onMounted, onBeforeUnmount, ref } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import ListingImage from './ListingImage.vue';
+import SearchIcon from './SearchIcon.vue';
 import { formatPrice } from './comparison.mjs';
-defineProps({ item: { type: Object, required: true } });
-const emit = defineEmits(['close']);
+const props = defineProps({ item: { type: Object, required: true }, mapContext: Boolean });
+const emit = defineEmits(['close', 'map']);
 const dialog = ref(null);
+const hasLocation = computed(() => {
+    const location = props.item.location;
+    const coordinatesIncluded = location && Object.prototype.hasOwnProperty.call(location, 'lat') && Object.prototype.hasOwnProperty.call(location, 'lng');
+    return coordinatesIncluded ? location.lat != null && location.lng != null : !props.mapContext;
+});
 const page = usePage();
 const categories = { spaces: 'Space rental', haul: 'Vehicle rental', raketeer: 'Local service' };
 let previousOverflow;
@@ -21,6 +27,13 @@ onBeforeUnmount(() => {
     document.body.style.overflow = previousOverflow;
 });
 function close() { dialog.value?.close(); }
+function showMap(action) {
+    if (props.mapContext) {
+        emit('map', { item: props.item, action });
+        return;
+    }
+    router.get('/explore', { service: props.item.service, mapService: props.item.service, mapListing: props.item.id, mapAction: action });
+}
 function backdrop(event) {
     if (event.target !== dialog.value) return;
     const b = dialog.value.getBoundingClientRect();
@@ -36,11 +49,17 @@ function backdrop(event) {
                 <p class="preview-category">{{ categories[item.service] || 'Listing' }}</p>
                 <ListingBadges :badges="item.badges" />
                 <h2>{{ item.title }}</h2>
-                <p class="preview-where">{{ item.location?.city || 'Location details available after login' }}<template v-if="item.type"> · <span class="preview-type">{{ item.type.replace(/([A-Z])/g, ' $1') }}</span></template></p>
+                <p class="preview-where">{{ item.location?.city || item.location?.address || 'Location not provided' }}<template v-if="item.type"> · <span class="preview-type">{{ item.type.replace(/([A-Z])/g, ' $1') }}</span></template></p>
                 <p v-if="item.availableNow === false" class="preview-category">{{ item.bookedNow ? 'Booked today' : item.service === 'spaces' && item.availabilityPaused ? 'Occupied / unavailable' : 'Currently unavailable' }}</p><p class="preview-rate"><strong>{{ formatPrice(item.price) }}</strong> / {{ item.priceUnit }}</p>
                 <p class="preview-note">Listed rates may exclude additional charges. Confirm availability and terms with the provider.</p>
                 <ListingOwner :listing="item" preview />
                 <footer>
+                    <div class="preview-map-actions">
+                        <button type="button" :disabled="!hasLocation" :aria-label="`Show ${item.title} on map`" title="Show on map" @click="showMap('map')"><SearchIcon name="pin" /></button>
+                        <button type="button" :disabled="!hasLocation" :aria-label="`Directions to ${item.title}`" title="Directions" @click="showMap('directions')"><SearchIcon name="directions" /></button>
+                    </div>
+                    <p v-if="!hasLocation">Map location is not available for this listing.</p>
+                    <slot name="actions" />
                     <p v-if="!page.props.auth?.user">Preview freely. Log in or register to access full listing details.</p>
                     <Link :href="`/offers/${item.service}/${item.id}`" class="preview-primary">View Full Listing <span aria-hidden="true">→</span></Link>
                 </footer>
@@ -54,6 +73,9 @@ function backdrop(event) {
 .listing-preview::backdrop { background:#062b2970; }
 .listing-preview header { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; padding:6px 20px 6px 24px; font-size:13px; font-weight:700; border-bottom:1px solid #dcece9; }
 .listing-preview header button { width:44px; height:44px; border:0; background:transparent; font-size:26px; cursor:pointer; }
+.preview-map-actions button { display:grid; place-items:center; width:44px; height:44px; padding:0; border:1px solid var(--ds-border, #dce7e4); border-radius:8px; background:var(--ds-bg-surface, white); color:var(--ds-text-strong, #0b3a38); cursor:pointer; }
+.preview-map-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+.preview-map-actions button:disabled { opacity:.55; cursor:not-allowed; }
 .preview-image { overflow:hidden; min-height:320px; }
 .preview-body { display:flex; flex-direction:column; padding:24px 28px; min-width:0; }
 .preview-body h2 { font-size:var(--aadi-text-heading); line-height:1.3; font-weight:700; margin:8px 0 10px; overflow-wrap:anywhere; }

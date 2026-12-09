@@ -9,6 +9,8 @@ import PwaNotice from '@/Components/Pwa/PwaNotice.vue';
 import EmailFeedback from '@/Components/Account/EmailFeedback.vue';
 import AppToast from '@/Components/AppToast.vue';
 import NotificationBanners from '@/Components/Account/NotificationBanners.vue';
+import NetworkBanner from '@/Components/State/NetworkBanner.vue';
+import SessionExpired from '@/Components/State/SessionExpired.vue';
 import SeoHead from '@/Components/SeoHead.vue';
 import RealtimeBridge from '@/Components/RealtimeBridge.vue';
 import { ZiggyVue } from 'ziggy-js';
@@ -26,13 +28,11 @@ createInertiaApp({
             import.meta.glob<DefineComponent>('./Pages/**/*.vue'),
         ),
     setup({ el, App, props, plugin }) {
-        createApp({ render: () => h(Fragment, null, [h(PwaNotice), h(App, props), h(SeoHead), h(RealtimeBridge), h(PersonalOnboarding), h(EmailFeedback), h(AppToast), h(NotificationBanners)]) })
+        createApp({ render: () => h(Fragment, null, [h(PwaNotice), h(App, props), h(SeoHead), h(RealtimeBridge), h(PersonalOnboarding), h(EmailFeedback), h(AppToast), h(NotificationBanners), h(NetworkBanner), h(SessionExpired)]) })
             .use(plugin)
             .use(ZiggyVue)
             .use(createPinia())
             .mount(el);
     },
-    progress: {
-        color: '#4B5563',
-    },
+    progress: false,
 });

@@ -6,10 +6,39 @@ test('featured listings expose filter results and recovery from an empty categor
     const featured = await readFile(new URL('../../resources/js/Components/Marketplace/HomeFeatured.vue', import.meta.url), 'utf8');
     assert.match(featured, /aria-live="polite" aria-atomic="true">\{\{ visible\.length \}\}/);
     assert.match(featured, /v-if="active !== 'all' && items\.length"[^>]*@click="active = 'all'"/);
-    assert.match(featured, /<ListingViewButton :item="item"\s*\/>/);
+    assert.match(featured, /<ListingCard v-for="item in visible"/);
+    assert.match(featured, /@open="selected = \$event"/);
 });
 
-test('listing preview keeps only the full-listing action and opens reports in a dialog', async () => {
+test('listing cards and previews use separate comparison and existing-map actions', async () => {
+    const [card, preview, explore, image, map] = await Promise.all([
+        readFile(new URL('../../resources/js/Components/Marketplace/ListingCard.vue', import.meta.url), 'utf8'),
+        readFile(new URL('../../resources/js/Components/Marketplace/ListingPreviewModal.vue', import.meta.url), 'utf8'),
+        readFile(new URL('../../resources/js/Pages/Marketplace/Explore.vue', import.meta.url), 'utf8'),
+        readFile(new URL('../../resources/js/Components/Marketplace/ListingImage.vue', import.meta.url), 'utf8'),
+        readFile(new URL('../../resources/js/Components/Marketplace/DiscoveryMap.vue', import.meta.url), 'utf8'),
+    ]);
+    assert.match(card, /<button[^>]+aria-haspopup="dialog"/);
+    assert.match(card, /listing\.photos\?\.\[0\]/);
+    assert.doesNotMatch(card, /<ListingViewButton|map-card-actions|<a /);
+    assert.match(image, /!props\.src \|\| photoFailed\.value/);
+    assert.match(image, /listing photo unavailable/);
+    assert.match(card, /<\/button>\s*<button v-if="comparable"/);
+    assert.match(card, /:aria-pressed="compared"/);
+    assert.match(card, /:aria-disabled="compareFull && !compared"/);
+    assert.match(preview, /:disabled="!hasLocation"[^>]+@click="showMap\('map'\)"/);
+    assert.match(preview, /:disabled="!hasLocation"[^>]+@click="showMap\('directions'\)"/);
+    assert.doesNotMatch(preview, /DiscoveryMap|ListingDirections|preview-compare/);
+    assert.match(preview, /mapService: props\.item\.service, mapListing: props\.item\.id, mapAction: action/);
+    assert.match(preview, /coordinatesIncluded \? location\.lat != null && location\.lng != null : !props\.mapContext/);
+    assert.match(explore, /:listings="mapListings"[^>]+:route="directionsRoute"[^>]+:pick-origin="pickingOrigin"/);
+    assert.match(explore, /@pick-origin="directions\?\.choosePoint\(\$event\)"/);
+    assert.match(explore, /:compared="isCompared\(item\)"/);
+    assert.match(explore, /\[\.\.\.props\.results\.data,panelItem\.value\]/);
+    assert.match(map, /props\.pickOrigin \? emit\('pick-origin',\[item\.location\.lat,item\.location\.lng\]\) : emit\('select',item\.id\)/);
+});
+
+test('listing preview keeps the full-listing action and opens reports in a dialog', async () => {
     const [preview, owner, report, badge, verifiedBadge] = await Promise.all([
         readFile(new URL('../../resources/js/Components/Marketplace/ListingPreviewModal.vue', import.meta.url), 'utf8'),
         readFile(new URL('../../resources/js/Components/Marketplace/ListingOwner.vue', import.meta.url), 'utf8'),
@@ -19,7 +48,7 @@ test('listing preview keeps only the full-listing action and opens reports in a 
     ]);
     assert.match(preview, /<ListingOwner :listing="item" preview\s*\/>/);
     assert.match(preview, /View Full Listing/);
-    assert.doesNotMatch(preview, /preview-back|Keep exploring|Save listing|Review/);
+    assert.doesNotMatch(preview, /Keep exploring|Save listing|Review/);
     assert.match(owner, /listing-action\s*\/>/);
     assert.match(owner, /v-if="listing\.ownerId && !preview"/);
     assert.doesNotMatch(owner, /View profile/);
