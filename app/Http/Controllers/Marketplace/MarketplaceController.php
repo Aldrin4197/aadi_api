@@ -5,12 +5,23 @@ use App\Models\User;
 use App\Models\MarketplaceRequest;
 use App\Services\Marketplace;
 use App\Services\LandingPage;
+use App\Services\AadiPlusPerks;
+use App\Services\ListingAvailability;
+use App\Services\ListingBadgeService;
+use App\Services\ListingEngagement;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class MarketplaceController extends Controller {
-    public function __construct(private Marketplace $market) {}
+    public function __construct(
+        private Marketplace $market,
+        private LandingPage $landing,
+        private ListingEngagement $engagement,
+        private ListingAvailability $availability,
+        private ListingBadgeService $badges,
+        private AadiPlusPerks $perks,
+    ) {}
     private function filters(Request $r): array {
         return $r->validate(['service'=>['sometimes',Rule::in(array_keys(Marketplace::TYPES))], 'locationName'=>'nullable|string|max:255', 'q'=>'nullable|string|max:150', 'type'=>'nullable|string|max:80',
             'lat'=>'nullable|required_with:lng|numeric|between:-90,90','lng'=>'nullable|required_with:lat|numeric|between:-180,180',
@@ -37,7 +48,7 @@ class MarketplaceController extends Controller {
         return Inertia::render('Marketplace/Explore', [
             'results'=>$this->market->search($searchFilters, $r->user()), 'filters'=>(object)$filters, 'types'=>Marketplace::TYPES,
             'mapItem'=>$mapItem, 'mapAction'=>$selection['mapAction'] ?? null,
-            ...($r->path() === '/' ? ['landing'=>fn () => app(LandingPage::class)->content()] : []),
+            ...($r->path() === '/' ? ['landing'=>fn () => $this->landing->content()] : []),
         ]);
     }
     public function search(Request $r) { return response()->json($this->market->search($this->filters($r), $r->user())); }
@@ -46,7 +57,7 @@ class MarketplaceController extends Controller {
         $record = $this->market->find($service,$id); $item = $this->market->dto($record,$service,$r->user());
         if ($item['status'] !== 'active') { abort_unless($r->user(),404); $this->market->authorize($r->user(),$record,$service); }
         else {
-            try { app(\App\Services\ListingEngagement::class)->recordMarketplaceView($service, (string) $record->id, $r->user(), $r->ip(), $item['ownerId']); }
+            try { $this->engagement->recordMarketplaceView($service, (string) $record->id, $r->user(), $r->ip(), $item['ownerId']); }
             catch (\Throwable $error) { report($error); }
         }
         $unavailableDates = $service === 'spaces' ? [] : MarketplaceRequest::where('service', $service)
@@ -57,7 +68,7 @@ class MarketplaceController extends Controller {
         $alertSubscribed = $r->user() && \Illuminate\Support\Facades\DB::table('listing_availability_alerts')
             ->where('user_id', $r->user()->id)->where('service', $service)->where('listing_id', $id)->exists();
         return $r->is('api/*') ? response()->json(['data'=>$item, 'unavailableDates'=>$unavailableDates])
-            : Inertia::render('Marketplace/Show', ['listing'=>$item, 'unavailableDates'=>$unavailableDates, 'engagement'=>app(\App\Services\ListingEngagement::class)->summary($service, $id, $r->user()?->id), 'timezone'=>config('app.timezone'), 'alertSubscribed'=>(bool) $alertSubscribed])
+            : Inertia::render('Marketplace/Show', ['listing'=>$item, 'unavailableDates'=>$unavailableDates, 'engagement'=>$this->engagement->summary($service, $id, $r->user()?->id), 'timezone'=>config('app.timezone'), 'alertSubscribed'=>(bool) $alertSubscribed])
                 ->toResponse($r)->header('Cache-Control', 'private, no-store');
     }
     public function manage(Request $r, ?array $editing = null) {
@@ -66,12 +77,12 @@ class MarketplaceController extends Controller {
             $statuses[$service] = $r->user()->{$this->market->statusField($service)}?->value ?? 'none';
             $records = $this->market->model($service)::with($service === 'raketeer' ? 'provider' : 'owner')
                 ->where($service === 'raketeer' ? 'provider_id' : 'owner_id',$r->user()->id)->latest()->get();
-            $booked = array_flip(app(\App\Services\ListingAvailability::class)->bookedIds($service, $records->pluck('id')->all()));
-            $badges = app(\App\Services\ListingBadgeService::class)->forRecords($records, $service, $r->user(), $booked);
+            $booked = array_flip($this->availability->bookedIds($service, $records->pluck('id')->all()));
+            $badges = $this->badges->forRecords($records, $service, $r->user(), $booked);
             foreach ($records as $record) $listings->push($this->market->dto($record,$service,$r->user(),$badges[(string) $record->id],isset($booked[(string) $record->id])));
         }
-        if (app(\App\Services\AadiPlusPerks::class)->summary($r->user())['analytics'])
-            $listings = app(\App\Services\ListingEngagement::class)->withAnalytics($listings);
+        if ($this->perks->summary($r->user())['analytics'])
+            $listings = $this->engagement->withAnalytics($listings);
         return Inertia::render('Marketplace/Manage',['listings'=>$listings,'statuses'=>$statuses, 'listingTypes'=>Marketplace::TYPES, 'rentalPeriods'=>Marketplace::SPACE_RATE_PERIODS, 'initialEdit'=>$editing]);
     }
     public function form(Request $r, string $service, ?string $id = null) {

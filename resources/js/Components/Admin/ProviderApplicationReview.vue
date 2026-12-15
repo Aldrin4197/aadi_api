@@ -1,7 +1,8 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import RoleStatusBadge from './RoleStatusBadge.vue';
+import { useMountedDialog } from '@/composables/useMountedDialog.js';
 
 const props = defineProps({ item: { type: Object, required: true }, requirements: { type: Object, default: () => ({}) } });
 const emit = defineEmits(['close']);
@@ -15,7 +16,7 @@ const reasons = [
     'The documents do not show ownership or authority for this role.',
 ];
 
-const dialog = ref(null);
+const dialog = useMountedDialog({ restoreFocus: true });
 const documentIndex = ref(0);
 const imageFailed = ref(false);
 const viewed = ref([]);
@@ -55,15 +56,9 @@ function view(index) {
 function choose(next) { form.clearErrors(); step.value = next; acknowledged.value = false; }
 function addReason(text) { form.reviewNote = form.reviewNote.includes(text) ? form.reviewNote : `${form.reviewNote.trim()} ${text}`.trim(); }
 
-let overflow, opener;
 onMounted(() => {
-    opener = window.document.activeElement;
-    overflow = window.document.body.style.overflow;
-    window.document.body.style.overflow = 'hidden';
-    dialog.value.showModal();
     if (documents.value.length) view(0);
 });
-onBeforeUnmount(() => { dialog.value?.close(); window.document.body.style.overflow = overflow; opener?.focus?.(); });
 function close() { if (!form.processing) dialog.value.close(); }
 function submit() {
     if (form.processing) return;
@@ -77,7 +72,7 @@ function submit() {
 
 <template>
     <Teleport to=".admin-shell">
-        <dialog ref="dialog" class="review" aria-labelledby="review-title" @close="emit('close')" @cancel="form.processing && $event.preventDefault()">
+        <dialog ref="dialog" class="review" aria-labelledby="review-title" @keydown.esc.stop.prevent="close()" @close="emit('close')" @cancel="form.processing && $event.preventDefault()">
             <header>
                 <div>
                     <p>Provider verification</p>

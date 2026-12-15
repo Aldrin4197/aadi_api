@@ -1,12 +1,12 @@
 <script setup>
-import { onBeforeUnmount, ref } from 'vue';
+import { ref } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
-import axios from 'axios';
 import BrowserDraftNotice from '@/Components/BrowserDraftNotice.vue';
 import FormSummary from '@/Components/State/FormSummary.vue';
-import { IMAGE_UPLOAD_TYPES, formatUploadSize, isSupportedUpload } from '@/Components/fileUpload.mjs';
+import { formatUploadSize } from '@/Components/fileUpload.mjs';
 import AddressCityField from '@/Components/AddressCityField.vue';
 import { useBrowserDraft } from '@/composables/useBrowserDraft.mjs';
+import { useListingPhotoUpload } from '@/composables/useListingPhotoUpload.js';
 import DiscoveryMap from '@/Components/Marketplace/DiscoveryMap.vue';
 const props=defineProps({service:String,listing:Object,types:Array,rentalPeriods:Object,approved:Boolean,modal:Boolean});
 const emit=defineEmits(['close','saved']);
@@ -18,49 +18,17 @@ const {pending,error: draftError,blocked,reloadRequired,changedOnServer,restore,
   select:()=>({title:form.title,description:form.description,type:form.type,price:form.price,priceUnit:form.priceUnit,status:form.status,details:{brand:form.details.brand||'',model:form.details.model||'',year:form.details.year??''}}),
   apply:data=>{Object.assign(form,{title:data.title,description:data.description,type:data.type,price:data.price,priceUnit:data.priceUnit,status:data.status});Object.assign(form.details,data.details);},
 });
-const uploading=ref(false),uploadError=ref(''),locationError=ref(''),photoQueue=ref([]);
-let photoSequence=0,uploadController=null,disposed=false;
+const {uploading,uploadError,photoQueue,uploadController,choosePhotos,removeQueuedPhoto,retryPhoto}=useListingPhotoUpload(form,photoLimit,()=>page.props.auth?.perks?.enabled&&!page.props.auth?.user?.aadiPlus);
+const locationError=ref('');
 function featurePhoto(index){const [photo]=form.photos.splice(index,1);form.photos.unshift(photo);}
 function save(){if(uploading.value)return;if(photoQueue.value.length){uploadError.value='Retry or remove the remaining photos before saving.';return;}const url=`/my-listings/${props.service}`;const options={preserveScroll:props.modal,onSuccess:()=>{complete();if(props.modal)emit('saved');}};if(props.listing)form.put(url+'/'+props.listing.id,options);else form.post(url,options);}
 function requestClose(){if(form.processing)return;if((form.isDirty||photoQueue.value.length)&&!window.confirm('Close without saving? Some changes, including location and photos, will be lost.'))return;emit('close');}
 defineExpose({requestClose});
-function removeQueuedPhoto(item){if(item.preview)URL.revokeObjectURL(item.preview);photoQueue.value=photoQueue.value.filter(entry=>entry.id!==item.id);uploadError.value='';}
-function choosePhotos(event){
-  uploadError.value='';
-  const files=Array.from(event.target.files||[]);
-  event.target.value='';
-  if(files.length+form.photos.length+photoQueue.value.length>photoLimit){uploadError.value=`You can add up to ${photoLimit} photos.${page.props.auth?.perks?.enabled&&!page.props.auth?.user?.aadiPlus?' Aadi Plus members can add more.':''}`;return;}
-  for(const file of files){
-    const valid=isSupportedUpload(file,IMAGE_UPLOAD_TYPES);
-    photoQueue.value.push({id:++photoSequence,file,preview:valid?URL.createObjectURL(file):'',status:valid?'queued':'invalid',progress:0,error:valid?'':'Choose a JPG, PNG, or WebP image up to 5 MB.'});
-  }
-  processPhotos();
-}
-async function processPhotos(){
-  if(uploading.value)return;
-  uploading.value=true;
-  try{
-    let item;
-    while(!disposed && (item=photoQueue.value.find(entry=>entry.status==='queued'))){
-      item.status='uploading';item.error='';item.progress=0;
-      uploadController=new AbortController();
-      const data=new FormData();data.append('photo',item.file);
-      try{
-        const response=await axios.post('/listing-photos',data,{signal:uploadController.signal,onUploadProgress:event=>{if(event.total)item.progress=Math.round(event.loaded/event.total*100);}});
-        if(!disposed){form.photos.push(response.data.url);removeQueuedPhoto(item);}
-      }catch(error){
-        if(!disposed){item.status='failed';item.error=axios.isCancel(error)?'Upload cancelled. Retry or remove this photo.':(error.response?.data?.message||'Upload failed. Please try again.');}
-      }finally{uploadController=null;}
-    }
-  }finally{uploading.value=false;}
-}
-function retryPhoto(item){item.status='queued';processPhotos();}
 function locate(){
   locationError.value='';
   if(!navigator.geolocation){locationError.value='Location is unavailable. Set the point on the map instead.';return;}
   navigator.geolocation.getCurrentPosition(p=>{form.location.lat=p.coords.latitude;form.location.lng=p.coords.longitude;},()=>locationError.value='Could not get location. Set the point on the map instead.',{timeout:10000});
 }
-onBeforeUnmount(()=>{disposed=true;uploadController?.abort();photoQueue.value.forEach(item=>{if(item.preview)URL.revokeObjectURL(item.preview);});});
 </script>
 <template><div>
 <BrowserDraftNotice :pending="pending" :blocked="blocked" :reload-required="reloadRequired" :changed-on-server="changedOnServer" :error="draftError" excluded="location, photos, minimum stay, contract rules and driver availability" @restore="restore" @discard="discard" @continue="continueWithoutDrafts"/>

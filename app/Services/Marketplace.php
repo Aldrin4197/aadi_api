@@ -2,14 +2,20 @@
 namespace App\Services;
 
 use App\Models\{Listing, VehicleListing, ServiceListing, User};
+use App\Support\MarketplaceServices;
 use Illuminate\Database\Eloquent\{Builder, Model};
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 /** Canonical customer-facing contract over the existing admin/API tables. */
 class Marketplace
 {
-    public function __construct(private ListingBadgeService $listingBadges, private AadiPlusPerks $perks) {}
+    public function __construct(
+        private ListingBadgeService $listingBadges,
+        private AadiPlusPerks $perks,
+        private ListingAvailability $availability,
+        private ListingEngagement $engagement,
+        private MarketplaceListingValidator $validator,
+    ) {}
 
     public const TYPES = [
         'spaces' => ['bedspace', 'boardingHouse', 'apartment', 'house', 'commercial'],
@@ -25,13 +31,13 @@ class Marketplace
         'year' => 'Yearly',
     ];
     public function model(string $service): string {
-        return match($service) { 'spaces' => Listing::class, 'haul' => VehicleListing::class, 'raketeer' => ServiceListing::class, default => abort(404) };
+        return MarketplaceServices::get($service)['model'];
     }
     public function statusField(string $service): string {
-        return match($service) { 'spaces' => 'landlord_status', 'haul' => 'vehicle_owner_status', 'raketeer' => 'service_provider_status', default => abort(404) };
+        return MarketplaceServices::get($service)['status'];
     }
     public function approved(User $user, string $service): bool {
-        return $user->{$this->statusField($service)}?->value === 'approved';
+        return MarketplaceServices::approved($user, $service);
     }
     public function find(string $service, string $id): Model { return $this->model($service)::findOrFail($id); }
     public function ownerColumn(string $service): string { return $service === 'raketeer' ? 'provider_id' : 'owner_id'; }
@@ -62,7 +68,7 @@ class Marketplace
     public function dto(Model $r, string $service, ?User $viewer = null, ?array $badges = null, ?bool $bookedNow = null): array {
         $space = $service === 'spaces'; $vehicle = $service === 'haul';
         $owner = $service === 'raketeer' ? $r->provider : $r->owner;
-        $bookedNow ??= app(ListingAvailability::class)->bookedNow($r, $service);
+        $bookedNow ??= $this->availability->bookedNow($r, $service);
         $badges ??= $this->listingBadges->forRecords([$r], $service, $viewer, $bookedNow ? [(string) $r->id => true] : [])[(string) $r->id];
         return [
             'id' => (string) $r->id, 'service' => $service,
@@ -90,7 +96,7 @@ class Marketplace
             'status' => $this->listingStatus($r, $service),
             'availabilityPaused' => (bool) $r->availability_paused || ($owner && $owner->isRestricted()),
             'bookedNow' => $bookedNow,
-            'availableNow' => app(ListingAvailability::class)->availableNow($r, $service, $bookedNow),
+            'availableNow' => $this->availability->availableNow($r, $service, $bookedNow),
             'details' => $vehicle ? array_filter(['brand' => $r->brand, 'model' => $r->model, 'year' => $r->year, 'transmission' => $r->transmission, 'fuel' => $r->fuel_type, 'seats' => $r->seating_capacity], fn ($value) => $value !== null && $value !== '') : (!$space ? array_filter(['category' => $r->service_category, 'response minutes' => $r->response_time_minutes, 'estimated minutes' => $r->estimated_duration_minutes], fn ($value) => $value !== null && $value !== '') : []),
             'comparison' => [
                 'features' => array_values(array_filter(($space ? $r->amenities : ($vehicle ? $r->features : $r->skills_required)) ?? [], 'is_string')),
@@ -107,7 +113,7 @@ class Marketplace
         $query = $this->model($service)::query()->with($service === 'raketeer' ? 'provider' : 'owner')
             ->where('status', $space ? 'active' : 'available');
         if ($space) $query->where('category', 'space_rental');
-        if (!empty($filters['availableNowOnly'])) app(ListingAvailability::class)->onlyAvailable($query, $service);
+        if (!empty($filters['availableNowOnly'])) $this->availability->onlyAvailable($query, $service);
         if (!empty($filters['q'])) $query->where(function ($q) use ($filters, $service) {
             $term = '%'.$filters['q'].'%';
             $q->where('title', 'like', $term)->orWhere($service === 'spaces' ? 'city' : ($service === 'haul' ? 'location' : 'service_area'), 'like', $term);
@@ -124,9 +130,9 @@ class Marketplace
         if ($this->perks->enabled() && $this->perks->all()['priority_placement']['enabled']) {
             $records = $records->sortByDesc(fn ($r) => (int) (($service === 'raketeer' ? $r->provider : $r->owner)?->hasAadiPlus() ?? false))->values();
         }
-        $booked = array_flip(app(ListingAvailability::class)->bookedIds($service, $records->pluck('id')->all()));
+        $booked = array_flip($this->availability->bookedIds($service, $records->pluck('id')->all()));
         $badges = $this->listingBadges->forRecords($records, $service, $viewer, $booked);
-        $ratings = app(ListingEngagement::class)->ratingsForListings($service, $records->pluck('id')->all());
+        $ratings = $this->engagement->ratingsForListings($service, $records->pluck('id')->all());
         return ['data' => $records->map(function ($r) use ($service, $viewer, $badges, $booked, $ratings) {
             $rating = $ratings->get((string) $r->id);
             return [...$this->dto($r, $service, $viewer, $badges[(string) $r->id], isset($booked[(string) $r->id])),
@@ -136,25 +142,7 @@ class Marketplace
             'meta' => ['total' => $page->total(), 'currentPage' => $page->currentPage(), 'lastPage' => $page->lastPage()]];
     }
     public function validated(Request $request, string $service, ?Model $record = null): array {
-        $this->model($service);
-        // Keep what a listing already has, so an expired membership never blocks editing it.
-        $current = count(($service === 'spaces' ? $record?->photos : $record?->images) ?? []);
-        $photoLimit = max(min($this->perks->limit('listing_photos', $request->user()) ?? 12, 12), $current);
-        return $request->validate([
-            'title' => 'required|string|max:255', 'description' => 'required|string|max:10000',
-            'type' => ['required', Rule::in(self::TYPES[$service])], 'price' => 'required|numeric|min:0|max:99999999.99',
-            'status' => ['required', Rule::in($service === 'spaces' ? ['draft','active','reserved','rented','archived'] : ($service === 'haul' ? ['draft','active','reserved','rented'] : ['draft','active','reserved']))],
-            'location.lat' => 'required|numeric|between:-90,90', 'location.lng' => 'required|numeric|between:-180,180',
-            'location.address' => 'required|string|max:255', 'location.city' => 'nullable|string|max:255',
-            'photos' => 'present|array|max:'.$photoLimit, 'photos.*' => 'required|url:http,https|max:2048',
-            'details.brand' => ($service === 'haul' ? 'required' : 'nullable').'|string|max:100',
-            'details.model' => ($service === 'haul' ? 'required' : 'nullable').'|string|max:100',
-            'details.year' => ($service === 'haul' ? 'required' : 'nullable').'|integer|min:1950|max:'.(date('Y')+1),
-            'priceUnit' => ['nullable', Rule::in($service === 'spaces' ? array_keys(self::SPACE_RATE_PERIODS) : ['month', 'day', 'job', 'hour'])],
-            'minimumStayMonths' => 'nullable|integer|min:1|max:1200',
-            'contractRules' => 'nullable|string|max:5000',
-            'driverAvailable' => 'sometimes|boolean',
-        ]);
+        return $this->validator->validate($request, $service, $record);
     }
     /** Published listings across all categories; subject to the active listings perk. */
     public function activeCount(User $owner): int {

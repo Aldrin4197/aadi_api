@@ -1,19 +1,17 @@
 <script setup>
 import ProviderBadge from '@/Components/Account/ProviderBadge.vue';
 import AadiPlusBadge from '@/Components/Badges/AadiPlusBadge.vue';
-import { ref,onMounted,onBeforeUnmount } from 'vue';
+import { useMountedDialog } from '@/composables/useMountedDialog.js';
 import { Link } from '@inertiajs/vue3';
 import ListingGallery from '@/Components/Marketplace/ListingGallery.vue';
 import ListingBadges from '@/Components/Marketplace/ListingBadges.vue';
-defineProps({item:Object,owner:Object});const emit=defineEmits(['close']);const dialog=ref(null);let previousOverflow;
-onMounted(()=>{previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.value.showModal();});
-onBeforeUnmount(()=>{dialog.value?.close();document.body.style.overflow=previousOverflow;});
+defineProps({item:Object,owner:Object});const emit=defineEmits(['close']);const dialog=useMountedDialog();
 function backdrop(event){if(event.target!==dialog.value)return;const b=dialog.value.getBoundingClientRect();if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)dialog.value.close();}
 const date=value=>value?new Date(value).toLocaleString('en-PH'):'Not available';
 </script>
 <template>
     <Teleport to=".admin-shell">
-        <dialog ref="dialog" class="admin-listing-dialog" aria-labelledby="admin-listing-title" @close="emit('close')" @click="backdrop">
+        <dialog ref="dialog" class="admin-listing-dialog" aria-labelledby="admin-listing-title" @keydown.esc.stop.prevent="dialog.close()" @close="emit('close')" @click="backdrop">
             <header>
                 <div><p>ADMIN LISTING INSPECTION</p><h2 id="admin-listing-title">{{ item.title }}</h2><ListingBadges :badges="item.badges" /></div>
                 <button type="button" aria-label="Close listing inspection" autofocus @click="dialog.close()">×</button>

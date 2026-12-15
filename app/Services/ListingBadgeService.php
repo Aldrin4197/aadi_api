@@ -2,12 +2,15 @@
 
 namespace App\Services;
 
-use App\Models\{Listing, ServiceListing, User, VehicleListing};
+use App\Models\User;
+use App\Support\MarketplaceServices;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class ListingBadgeService
 {
+    public function __construct(private ListingAvailability $availability) {}
+
     /**
      * @param iterable<Model> $records
      * @return array<string, array<string, bool>>
@@ -17,16 +20,11 @@ class ListingBadgeService
         $records = collect($records)->values();
         if ($records->isEmpty()) return [];
 
-        $model = match ($service) {
-            'spaces' => Listing::class,
-            'haul' => VehicleListing::class,
-            'raketeer' => ServiceListing::class,
-            default => abort(404),
-        };
+        $model = MarketplaceServices::get($service)['model'];
         $space = $service === 'spaces';
         $activeStatus = $space ? 'active' : 'available';
         $ids = $records->map(fn (Model $record) => (string) $record->getKey())->all();
-        $booked ??= array_flip(app(ListingAvailability::class)->bookedIds($service, $ids));
+        $booked ??= array_flip($this->availability->bookedIds($service, $ids));
 
         $topRatedIds = DB::table('marketplace_reviews')
             ->where('service', $service)
@@ -69,7 +67,7 @@ class ListingBadgeService
         foreach ($records as $record) {
             $id = (string) $record->getKey();
             $status = $record->status instanceof \BackedEnum ? $record->status->value : $record->status;
-            $isAvailable = app(ListingAvailability::class)->availableNow($record, $service, isset($booked[$id]));
+            $isAvailable = $this->availability->availableNow($record, $service, isset($booked[$id]));
 
             $badges[$id] = [
                 'featured' => isset($featured[$id]),

@@ -4,16 +4,17 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\{ListingBadgeService, Marketplace};
 use App\Support\AdminTable;
+use App\Support\MarketplaceServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 class UserListingsController extends Controller {
-    private const ROLE_FIELDS = ['spaces'=>'landlord_status','haul'=>'vehicle_owner_status','raketeer'=>'service_provider_status'];
     public function users(Request $request) {
+        $roleFields = array_map(fn ($service) => $service['status'], MarketplaceServices::ALL);
         $filters=$request->validate([
             'q'=>'nullable|string|max:150',
-            'role'=>['nullable',Rule::in(array_keys(self::ROLE_FIELDS))],
+            'role'=>['nullable',Rule::in(array_keys($roleFields))],
             'roleStatus'=>['nullable',Rule::in(['approved','pending','rejected','none'])],
             'listings'=>['nullable',Rule::in(['with','without'])],
             'email'=>['nullable',Rule::in(['verified','unverified'])],
@@ -22,7 +23,7 @@ class UserListingsController extends Controller {
         $query=User::query()->select(['id','name','email','email_verified_at','is_admin','avatar_path','avatar_url','landlord_status','vehicle_owner_status','service_provider_status','restriction_type','restriction_reason','restricted_until','deletion_scheduled_for','aadi_plus_until','created_at'])
             ->withCount(['listings'=>fn($q)=>$q->where('category','space_rental'),'vehicleListings','serviceListings']);
         if (!empty($filters['q'])) { $like=AdminTable::like($filters['q']); $query->where(fn($q)=>$q->where('name','like',$like)->orWhere('email','like',$like)); }
-        $fields=!empty($filters['role']) ? [self::ROLE_FIELDS[$filters['role']]] : array_values(self::ROLE_FIELDS);
+        $fields=!empty($filters['role']) ? [$roleFields[$filters['role']]] : array_values($roleFields);
         $status=$filters['roleStatus'] ?? null;
         if ($status==='none') foreach ($fields as $field) $query->where(fn($q)=>$q->where($field,'none')->orWhereNull($field));
         elseif ($status) $query->where(function($q) use ($fields,$status){ foreach ($fields as $field) $q->orWhere($field,$status); });

@@ -64,6 +64,36 @@ class ListingAvailabilityTest extends TestCase
             $item = app(Marketplace::class)->search(['service' => $service, 'availableNowOnly' => true])['data']->firstWhere('id', (string) $listing->id);
             $this->assertTrue($item['availableNow']);
         }
+
+    }
+
+    public function test_current_booking_boundaries_match_available_search_for_each_service(): void
+    {
+        $owner = $this->provider();
+        $customer = User::factory()->create();
+        $market = app(Marketplace::class);
+        $availability = app(\App\Services\ListingAvailability::class);
+
+        foreach (['haul', 'raketeer'] as $service) {
+            $listing = $this->listing($owner, $service);
+            $booking = MarketplaceRequest::create([
+                'service' => $service, 'listing_id' => $listing->id, 'listing_title' => $listing->title,
+                'provider_id' => $owner->id, 'customer_id' => $customer->id, 'status' => 'accepted',
+                'requested_at' => today(), 'requested_until' => null,
+            ]);
+            foreach ([
+                ['start' => today(), 'end' => null, 'status' => 'accepted', 'booked' => true],
+                ['start' => today()->subDay(), 'end' => today(), 'status' => 'accepted', 'booked' => true],
+                ['start' => today()->subDay(), 'end' => null, 'status' => 'accepted', 'booked' => false],
+                ['start' => today()->addDay(), 'end' => null, 'status' => 'accepted', 'booked' => false],
+                ['start' => today(), 'end' => today(), 'status' => 'cancelled', 'booked' => false],
+            ] as $case) {
+                $booking->update(['requested_at' => $case['start'], 'requested_until' => $case['end'], 'status' => $case['status']]);
+                $this->assertSame($case['booked'], $availability->bookedNow($listing, $service));
+                $results = $market->search(['service' => $service, 'availableNowOnly' => true])['data'];
+                $this->assertSame(!$case['booked'], $results->contains('id', (string) $listing->id));
+            }
+        }
     }
 
     public function test_alerts_are_one_time_private_and_wait_for_all_unavailability_to_end(): void

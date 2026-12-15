@@ -1,6 +1,7 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import axios from 'axios';
+import { useMountedDialog } from '@/composables/useMountedDialog.js';
 
 const props = defineProps({
     ticketId: { type: String, required: true },
@@ -9,7 +10,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['close', 'changed']);
 
-const dialog = ref(null);
+const dialog = useMountedDialog({ restoreFocus: true });
 const thread = ref(null);
 const ticket = ref(null);
 const loadError = ref('');
@@ -63,20 +64,12 @@ async function post() {
     if (await send('post', `/admin/tickets/${props.ticketId}/messages`, { kind: kind.value, body: body.value.trim() })) body.value = '';
 }
 
-let overflow, opener;
-onMounted(() => {
-    opener = window.document.activeElement;
-    overflow = window.document.body.style.overflow;
-    window.document.body.style.overflow = 'hidden';
-    dialog.value.showModal();
-    load();
-});
-onBeforeUnmount(() => { dialog.value?.close(); window.document.body.style.overflow = overflow; opener?.focus?.(); });
+onMounted(load);
 </script>
 
 <template>
     <Teleport to=".admin-shell">
-        <dialog ref="dialog" class="ticket" aria-labelledby="ticket-title" @close="emit('close')" @click="event => { if (event.target === dialog) dialog.close(); }">
+        <dialog ref="dialog" class="ticket" aria-labelledby="ticket-title" @keydown.esc.stop.prevent="dialog.close()" @close="emit('close')" @click="event => { if (event.target === dialog) dialog.close(); }">
             <p v-if="loadError" class="load-error" role="alert">{{ loadError }} <button type="button" class="btn btn-sm" @click="load">Try again</button></p>
             <template v-else-if="ticket">
                 <header>

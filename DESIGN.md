@@ -45,7 +45,10 @@ Use 400–500 for body text, 600 for labels and subheadings, and 700 for heading
   secondary control uses a surface fill and border; primary uses selected fill
   and on-selected text; destructive uses danger roles. Default height is 40px,
   radius 8px, with 44px targets for touch. Name actions clearly, show progress,
-  prevent duplicate submissions, and provide visible keyboard focus.
+  prevent duplicate submissions, and provide visible keyboard focus. Existing
+  authentication and profile button wrappers share `BaseButton.vue` to preserve
+  their legacy appearance and native button behavior; use workspace styles for
+  new admin and account controls.
 - **Fields:** Use the shared input background, border, 8px radius and focus
   outline. Keep labels visible, associate errors with fields, and retain other
   entries when validation fails. Touch inputs use at least 44px height and
@@ -59,7 +62,9 @@ Use 400–500 for body text, 600 for labels and subheadings, and 700 for heading
 - **Dialogs and states:** Use the shared dialog and state components. Name
   dialogs, manage and restore focus, and preserve drafts on recoverable errors.
   Modal backdrops retain the themed scrim and shared blur; provide usable empty,
-  loading, and error states.
+  loading, and error states. For dialogs mounted only while open,
+  `useMountedDialog` shares opening and scroll cleanup; callers still handle
+  dismissal and any processing-specific guards.
 
 See `resources/css/account-ui.css`, `resources/css/admin-ui.css`, and
 `.impeccable/design-full.md` for the detailed component rules.

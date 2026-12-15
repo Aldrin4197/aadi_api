@@ -1,10 +1,10 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
+import { useMountedDialog } from '@/composables/useMountedDialog.js';
 
 const props = defineProps({ report: { type: Object, required: true } });
 const emit = defineEmits(['close']);
-const dialog = ref(null);
+const dialog = useMountedDialog({ restoreFocus: true });
 const form = useForm({ action: '', points: 0, note: '' });
 const dateText = value => value ? new Date(value.replace(' ', 'T')).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
 function review(action) {
@@ -16,23 +16,11 @@ function review(action) {
 function submit() {
     form.patch(`/admin/reports/${props.report.id}`, { preserveScroll: true, onSuccess: () => emit('close') });
 }
-let overflow, opener;
-onMounted(() => {
-    opener = document.activeElement;
-    overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    dialog.value.showModal();
-});
-onBeforeUnmount(() => {
-    dialog.value?.close();
-    document.body.style.overflow = overflow;
-    opener?.focus?.();
-});
 </script>
 
 <template>
     <Teleport to=".admin-shell">
-        <dialog ref="dialog" class="report-dialog" aria-labelledby="report-title" @close="emit('close')" @click="event => { if (event.target === dialog) dialog.close(); }">
+        <dialog ref="dialog" class="report-dialog" aria-labelledby="report-title" @keydown.esc.stop.prevent="dialog.close()" @close="emit('close')" @click="event => { if (event.target === dialog) dialog.close(); }">
             <header>
                 <div><p class="eyebrow">Account report · {{ report.status }}</p><h2 id="report-title">Report about {{ report.reported }}</h2><p class="who">Submitted by <strong>{{ report.reporter }}</strong> · {{ dateText(report.createdAt) }}</p></div>
                 <button type="button" class="close" aria-label="Close report" autofocus @click="dialog.close()">×</button>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import BaseButton from './BaseButton.vue';
+
 withDefaults(
     defineProps<{
         type?: 'button' | 'submit' | 'reset';
@@ -10,10 +12,7 @@ withDefaults(
 </script>
 
 <template>
-    <button
-        :type="type"
-        class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gray-700 shadow-xs transition duration-150 ease-in-out hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-25"
-    >
+    <BaseButton variant="secondary" :type="type">
         <slot />
-    </button>
+    </BaseButton>
 </template>

@@ -6,11 +6,10 @@ use App\Models\Listing;
 use App\Models\AccountReport;
 use App\Models\ListingView;
 use App\Models\ProviderApplication;
-use App\Models\ServiceListing;
 use App\Models\SupportTicket;
 use App\Models\User;
-use App\Models\VehicleListing;
 use App\Models\ViewingRequest;
+use App\Support\MarketplaceServices;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -20,11 +19,7 @@ class AdminOverview
     public const RANGES = [7, 30, 90];
     public const DASHBOARD_RANGES = [1, 7, 30, 90, 365];
 
-    private const SERVICES = [
-        'spaces' => ['label' => 'Spaces', 'model' => Listing::class, 'live' => 'active', 'status' => 'landlord_status'],
-        'haul' => ['label' => 'Vehicles', 'model' => VehicleListing::class, 'live' => 'available', 'status' => 'vehicle_owner_status'],
-        'raketeer' => ['label' => 'Rakets', 'model' => ServiceListing::class, 'live' => 'available', 'status' => 'service_provider_status'],
-    ];
+    private const SERVICES = MarketplaceServices::ALL;
 
     public function build(int $days): array
     {
