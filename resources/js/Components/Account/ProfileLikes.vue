@@ -80,17 +80,17 @@ watch(() => props.userId, () => { sequence++; open.value = false; people.value =
 .like-button[aria-pressed=true]:hover { background:#0b504a; }
 .like-button svg { width:20px; height:20px; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .like-button:disabled { opacity:.6; }
-.like-count, nav button, .error button { min-height:44px; padding:0 10px; color:#42665e; font-size:13px; font-weight:700; cursor:pointer; }
+.like-count, nav button, .error button { min-height:44px; padding:0 10px; color:#42665e; font-size:var(--aadi-type-body); font-weight:700; cursor:pointer; }
 .like-count:hover, nav button:hover, .error button:hover { text-decoration:underline; }
-.likers { max-width:440px; margin-top:12px; padding:16px; border:1px solid #dcece9; border-radius:12px; background:var(--ds-bg-surface,white); }
-.likers h2 { margin:0 0 12px; font-size:15px; font-weight:700; }
-.likers p { font-size:13px; }
+.likers { max-width:440px; margin-top:12px; padding:16px; border:1px solid var(--ds-border, var(--line)); border-radius:var(--ds-radius-xl, 16px); background:var(--ds-bg-surface,white); }
+.likers h2 { margin:0 0 12px; font-size:var(--aadi-type-body); font-weight:700; }
+.likers p { font-size:var(--aadi-type-body); }
 .likers ul { margin:0; padding:0; list-style:none; }
-.likers li { display:flex; align-items:center; gap:10px; padding:6px 0; font-size:13px; font-weight:700; }
-.likers :deep(.user-avatar) { width:36px; height:36px; font-size:13px; }
-nav { display:flex; align-items:center; gap:12px; font-size:12px; }
+.likers li { display:flex; align-items:center; gap:10px; padding:6px 0; font-size:var(--aadi-type-body); font-weight:700; }
+.likers :deep(.user-avatar) { width:36px; height:36px; font-size:var(--aadi-type-body); }
+nav { display:flex; align-items:center; gap:12px; font-size:var(--aadi-type-caption); }
 nav button:disabled { opacity:.4; cursor:default; }
-.error { color:#a12626; font-size:13px; }
+.error { color:#a12626; font-size:var(--aadi-type-body); }
 .profile-likes :is(button,a):focus-visible { outline:2px solid #137671; outline-offset:3px; }
 @media (max-width:480px) { .like-actions { gap:8px; } }
 </style>

@@ -14,6 +14,8 @@ Sanctum API contract (service: spaces, haul, raketeer):
 
 New saves/reviews require an active listing. Removal remains possible after a listing becomes unavailable. Public previews and the existing full-detail login policy are unchanged. Reviews are displayed on the authenticated full listing page. Aggregates derive from actual reviews, independent of legacy rating counters. No user email, address or verification documents are included in review responses.
 
+Explore search results include `ratingAverage` (one decimal, or null) and `ratingCount`, aggregated from marketplace reviews in a batch per service. Cards show the average and count or “No reviews yet”.
+
 Cross-category target IDs cannot have a foreign key to three tables. User deletion cascades; target access always resolves the listing and checks availability. Deleted vehicle/service targets can leave inaccessible review records and removable saved placeholders. Admin review moderation and automatic document-expiry revocation are outside this change.
 
 Validation: run `php artisan test --filter=ListingEngagementTest`, `npm run build`, and `npm run test:frontend`. PHP is unavailable in the implementation environment; PHP tests must run in CI or locally before merge.

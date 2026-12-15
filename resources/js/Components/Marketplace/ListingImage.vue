@@ -27,9 +27,9 @@ function failed() {
 </template>
 
 <style scoped>
-.listing-image { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; background: #e3f6f4; }
+.listing-image { display: block; position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; background: #e3f6f4; }
 .listing-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.listing-image-caption { position: absolute; bottom: 7px; left: 7px; right: 7px; width: fit-content; padding: 3px 6px; border-radius: 4px; background: #ffffffed; color: #0b3a38; font-size: 9px; line-height: 1.4; font-weight: 600; text-transform: none; }
-.listing-image-unavailable { display: flex; min-height: 160px; height: 100%; flex-direction: column; justify-content: center; align-items: center; padding: 12px; text-align: center; font-size: 13px; color: #0b3a38; }
-.listing-image-unavailable small { font-size: 11px; margin-top: 5px; }
+.listing-image-caption { position: absolute; bottom: 7px; left: 7px; right: 7px; width: fit-content; padding: 3px 6px; border-radius: 4px; background: #ffffffed; color: #0b3a38; font-size: var(--aadi-type-caption); line-height: 1.4; font-weight: 600; text-transform: none; }
+.listing-image-unavailable { box-sizing: border-box; display: flex; min-height: 0; height: 100%; flex-direction: column; justify-content: center; align-items: center; padding: 12px; text-align: center; font-size: var(--aadi-type-body); color: #0b3a38; }
+.listing-image-unavailable small { font-size: var(--aadi-type-caption); margin-top: 5px; }
 </style>

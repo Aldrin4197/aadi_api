@@ -90,10 +90,10 @@ onBeforeUnmount(() => { disposed = true; controller?.dispose(); controller = nul
 .aadi-3d-canvas.is-dragging{cursor:grabbing}
 .aadi-3d-canvas:focus-visible{outline:2px solid #50b8af;outline-offset:-5px;border-radius:20px}
 .aadi-3d-fallback{position:absolute;inset:0;display:block!important;width:100%!important;height:100%!important;object-fit:contain}
-.aadi-3d-controls{position:absolute;z-index:1;top:8px;right:10px;display:flex;align-items:center;gap:12px;color:#637b76;font-size:11px}
+.aadi-3d-controls{position:absolute;z-index:1;top:8px;right:10px;display:flex;align-items:center;gap:12px;color:#637b76;font-size:var(--aadi-type-caption)}
 .aadi-3d-controls button{min-height:36px;padding:6px 10px;border:1px solid #dbe5df;border-radius:999px;color:#42665e;background:#ffffffed;font:inherit;font-weight:650;cursor:pointer}
 .aadi-3d-controls button:focus-visible{outline:2px solid #137671;outline-offset:2px}
 .aadi-3d-controls button:disabled{opacity:.6;cursor:default}
-@media(max-width:700px){.aadi-3d-scene{aspect-ratio:1.1}.aadi-3d-controls{font-size:10px}}
+@media(max-width:700px){.aadi-3d-scene{aspect-ratio:1.1}.aadi-3d-controls{font-size:var(--aadi-type-caption)}}
 @media(pointer:coarse){.aadi-3d-controls button{min-height:44px}}
 </style>

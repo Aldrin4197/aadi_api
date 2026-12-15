@@ -22,8 +22,8 @@ const path = computed(() => icons[props.tone] ?? icons.neutral);
 </template>
 
 <style scoped>
-.status-pill { display:inline-flex; align-items:center; gap:5px; padding:4px 9px 4px 7px; border-radius:999px; font-size:11px; font-weight:700; white-space:nowrap; background:var(--ds-bg-subtle); color:var(--ds-text-muted); }
-.status-pill svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.status-pill { display:inline-flex; align-items:center; gap:5px; padding:4px 9px 4px 7px; border-radius:999px; font-size:var(--aadi-type-caption); font-weight:700; white-space:nowrap; background:var(--ds-bg-subtle); color:var(--ds-text-muted); }
+.status-pill svg { width:var(--aadi-icon-size); height:var(--aadi-icon-size); fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
 [data-tone=success] { background:var(--ds-good-bg); color:var(--ds-good); }
 [data-tone=warning] { background:var(--ds-warn-bg); color:var(--ds-warn-text); }
 [data-tone=info] { background:var(--ds-info-bg); color:var(--ds-info); }

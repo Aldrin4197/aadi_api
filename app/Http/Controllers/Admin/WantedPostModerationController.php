@@ -38,7 +38,10 @@ class WantedPostModerationController extends Controller
                 ],
             ]);
 
-        return Inertia::render('Admin/Wanted/Index', ['reports' => $reports, 'status' => $status, 'filters' => ['q' => $search]]);
+        $counts = WantedPostReport::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $counts['all'] = $counts->sum();
+
+        return Inertia::render('Admin/Wanted/Index', ['reports' => $reports, 'status' => $status, 'filters' => ['q' => $search], 'counts' => $counts]);
     }
 
     public function update(Request $request, WantedPostReport $report)

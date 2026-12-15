@@ -52,11 +52,11 @@ function submit() {
 <style scoped>
 .request-trigger { width:100%; justify-content:center; }
 .request-form { display:grid; gap:12px; margin:16px 0; }
-.request-form h2 { font-size:18px; margin:0; }
-.request-form p { font-size:13px; line-height:1.6; color:#586e6c; margin:0; }
-.request-form label:not(.request-check) { display:grid; gap:6px; font-size:13px; font-weight:700; }
-.request-form input:not([type=checkbox]), .request-form textarea { width:100%; border:1px solid #c9dbd8; border-radius:8px; padding:10px; font-size:16px; }
-.request-check { display:flex; gap:8px; align-items:flex-start; font-size:13px; line-height:1.5; }
+.request-form h2 { font-size:var(--aadi-type-body); margin:0; }
+.request-form p { font-size:var(--aadi-type-body); line-height:1.6; color:#586e6c; margin:0; }
+.request-form label:not(.request-check) { display:grid; gap:6px; font-size:var(--aadi-type-body); font-weight:700; }
+.request-form input:not([type=checkbox]), .request-form textarea { width:100%; border:1px solid #c9dbd8; border-radius:8px; padding:10px; font-size:var(--aadi-type-body); }
+.request-check { display:flex; gap:8px; align-items:flex-start; font-size:var(--aadi-type-body); line-height:1.5; }
 .request-check input { flex:none; margin-top:3px; }
 .request-actions { display:flex; flex-wrap:wrap; gap:8px; }
 .request-rules { white-space:pre-wrap; overflow-wrap:anywhere; }

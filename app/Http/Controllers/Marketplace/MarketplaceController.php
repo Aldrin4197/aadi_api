@@ -60,7 +60,7 @@ class MarketplaceController extends Controller {
             : Inertia::render('Marketplace/Show', ['listing'=>$item, 'unavailableDates'=>$unavailableDates, 'engagement'=>app(\App\Services\ListingEngagement::class)->summary($service, $id, $r->user()?->id), 'timezone'=>config('app.timezone'), 'alertSubscribed'=>(bool) $alertSubscribed])
                 ->toResponse($r)->header('Cache-Control', 'private, no-store');
     }
-    public function manage(Request $r) {
+    public function manage(Request $r, ?array $editing = null) {
         $listings = collect(); $statuses = [];
         foreach (array_keys(Marketplace::TYPES) as $service) {
             $statuses[$service] = $r->user()->{$this->market->statusField($service)}?->value ?? 'none';
@@ -72,13 +72,14 @@ class MarketplaceController extends Controller {
         }
         if (app(\App\Services\AadiPlusPerks::class)->summary($r->user())['analytics'])
             $listings = app(\App\Services\ListingEngagement::class)->withAnalytics($listings);
-        return Inertia::render('Marketplace/Manage',['listings'=>$listings,'statuses'=>$statuses]);
+        return Inertia::render('Marketplace/Manage',['listings'=>$listings,'statuses'=>$statuses, 'listingTypes'=>Marketplace::TYPES, 'rentalPeriods'=>Marketplace::SPACE_RATE_PERIODS, 'initialEdit'=>$editing]);
     }
     public function form(Request $r, string $service, ?string $id = null) {
         $this->market->model($service);
         if (!$this->market->approved($r->user(),$service) && !$r->user()->is_admin) return redirect('/provider-applications/'.$service);
         $record = $id ? $this->market->find($service,$id) : null;
         if ($record) $this->market->authorize($r->user(),$record,$service);
+        if ($record) return $this->manage($r, ['listing'=>$this->market->dto($record,$service), 'approved'=>$this->market->approved($r->user(),$service)]);
         return Inertia::render('Marketplace/Form',['service'=>$service,'listing'=>$record ? $this->market->dto($record,$service) : null,'types'=>Marketplace::TYPES[$service], 'rentalPeriods'=>Marketplace::SPACE_RATE_PERIODS, 'approved'=>$this->market->approved($r->user(),$service)]);
     }
     public function store(Request $r, string $service) {

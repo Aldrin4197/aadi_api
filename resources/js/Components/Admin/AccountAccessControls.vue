@@ -52,8 +52,8 @@ function sendReset() {
 
 <style scoped>
 .account-access { color: var(--ds-text); margin: 20px 0; padding: 20px; border: 1px solid var(--ds-border); border-radius: var(--ds-radius-lg); background: var(--ds-bg-surface); }
-.account-access h2 { color: var(--ds-text-strong); font-size: 18px; font-weight: 700; }
-.account-access p, .account-access li { margin: 8px 0; font-size: 13px; line-height: 1.5; }
+.account-access h2 { color: var(--ds-text-strong); font-size: var(--aadi-type-body); font-weight: 700; }
+.account-access p, .account-access li { margin: 8px 0; font-size: var(--aadi-type-body); line-height: 1.5; }
 .account-access form, .account-access label { display: grid; gap: 8px; margin-top: 12px; }
 .account-access input, .account-access select { max-width: 400px; }
 .account-access [role="alert"] { color: var(--ds-danger-text); }

@@ -58,8 +58,8 @@ function onCancel(event) {
 @starting-style { .admin-confirm[open] { opacity:0; transform:scale(.97); } }
 .admin-confirm::backdrop { background:var(--ds-overlay); }
 .body { padding:22px 22px 8px; }
-h2 { color:var(--ds-text-strong); margin:0; font-size:18px; font-weight:700; overflow-wrap:anywhere; }
-p { margin:8px 0 0; font-size:14px; line-height:1.55; color:var(--ds-text-muted); overflow-wrap:anywhere; }
+h2 { color:var(--ds-text-strong); margin:0; font-size:var(--aadi-type-body); font-weight:700; overflow-wrap:anywhere; }
+p { margin:8px 0 0; font-size:var(--aadi-type-body); line-height:1.55; color:var(--ds-text-muted); overflow-wrap:anywhere; }
 .actions { display:flex; justify-content:flex-end; gap:10px; padding:16px 22px 20px; }
 @media (prefers-reduced-motion:reduce) { .admin-confirm { transform:none; } }
 </style>

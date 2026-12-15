@@ -6,6 +6,29 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 class ListingEngagementTest extends TestCase {
     use RefreshDatabase;
+    public function test_search_ratings_reflect_actual_reviews_for_each_service(): void {
+        $this->withoutVite();
+        $owner = User::factory()->create(['landlord_status'=>'approved','vehicle_owner_status'=>'approved','service_provider_status'=>'approved']);
+        $reviewers = User::factory()->count(2)->create();
+        foreach (array_keys(Marketplace::TYPES) as $service) {
+            $record = app(Marketplace::class)->save($owner, $service, [
+                'title'=>'Rated listing', 'description'=>'Test description', 'type'=>Marketplace::TYPES[$service][0],
+                'price'=>1000, 'status'=>'active', 'photos'=>[],
+                'location'=>['lat'=>11.77,'lng'=>124.88,'city'=>'Catbalogan','address'=>'Test address'],
+                'details'=>['brand'=>'Toyota','model'=>'Hiace','year'=>2024],
+            ]);
+            $url = '/api/v1/offers?service='.$service;
+            $this->getJson($url)->assertOk()->assertJsonPath('data.0.ratingAverage', null)->assertJsonPath('data.0.ratingCount', 0);
+            foreach ([4, 5] as $index => $rating) {
+                $this->actingAs($reviewers[$index], 'sanctum')->putJson("/api/v1/offers/$service/{$record->id}/review", [
+                    'rating'=>$rating, 'body'=>'A useful experience to share.',
+                ])->assertNoContent();
+            }
+            $this->getJson($url)->assertJsonPath('data.0.ratingAverage', 4.5)->assertJsonPath('data.0.ratingCount', 2);
+            $this->deleteJson("/api/v1/offers/$service/{$record->id}/review")->assertNoContent();
+            $this->getJson($url)->assertJsonPath('data.0.ratingAverage', 4)->assertJsonPath('data.0.ratingCount', 1);
+        }
+    }
     public function test_provider_metrics_count_views_and_current_saves_for_all_categories(): void {
         $this->withoutVite();
         $owner = User::factory()->create(['landlord_status'=>'approved','vehicle_owner_status'=>'approved','service_provider_status'=>'approved', 'aadi_plus_until'=>now()->addYear()]);

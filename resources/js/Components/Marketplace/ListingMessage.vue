@@ -29,8 +29,8 @@ function submit() {
 .listing-message { margin:12px 0; }
 .message-trigger { width:100%; justify-content:center; }
 form { display:grid; gap:8px; }
-label { font-size:13px; font-weight:700; }
-textarea { width:100%; border:1px solid #c9dbd8; border-radius:8px; padding:10px; font-size:16px; }
+label { font-size:var(--aadi-type-body); font-weight:700; }
+textarea { width:100%; border:1px solid #c9dbd8; border-radius:8px; padding:10px; font-size:var(--aadi-type-body); }
 .message-actions { display:flex; flex-wrap:wrap; gap:8px; }
-.message-error { color:#a12626; font-size:13px; }
+.message-error { color:#a12626; font-size:var(--aadi-type-body); }
 </style>

@@ -28,9 +28,9 @@ const toneIcon = {
 .insight-list li.tone-warning { --tone:var(--ds-warn); --tone-bg:var(--ds-warn-bg); background:var(--ds-warn-soft); }
 .insight-list li.tone-good { --tone:var(--ds-good); --tone-bg:var(--ds-good-bg); }
 .insight-icon { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--tone-bg); color:var(--tone); flex-shrink:0; }
-.insight-icon svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-.insight-list strong { display:block; font-size:13px; line-height:1.4; }
-.insight-list p { font-size:12px; line-height:1.55; color:var(--ds-text-muted); margin:3px 0 0; }
-.insight-list a { display:inline-block; margin-top:6px; font-size:12px; font-weight:700; color:var(--tone); }
+.insight-icon svg { width:var(--aadi-icon-size); height:var(--aadi-icon-size); fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.insight-list strong { display:block; font-size:var(--aadi-type-body); line-height:1.4; }
+.insight-list p { font-size:var(--aadi-type-caption); line-height:1.55; color:var(--ds-text-muted); margin:3px 0 0; }
+.insight-list a { display:inline-block; margin-top:6px; font-size:var(--aadi-type-caption); font-weight:700; color:var(--tone); }
 .insight-list a:focus-visible { outline:2px solid var(--ds-focus); outline-offset:2px; }
 </style>

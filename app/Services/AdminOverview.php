@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 class AdminOverview
 {
     public const RANGES = [7, 30, 90];
+    public const DASHBOARD_RANGES = [1, 7, 30, 90, 365];
 
     private const SERVICES = [
         'spaces' => ['label' => 'Spaces', 'model' => Listing::class, 'live' => 'active', 'status' => 'landlord_status'],
@@ -27,22 +28,24 @@ class AdminOverview
 
     public function build(int $days): array
     {
-        $days = in_array($days, self::RANGES, true) ? $days : 30;
+        $days = in_array($days, self::DASHBOARD_RANGES, true) ? $days : 30;
+        $period = $days.' '.($days === 1 ? 'day' : 'days');
         $since = today()->subDays($days - 1);
         $previousSince = $since->copy()->subDays($days);
         $dates = collect(range(0, $days - 1))->map(fn ($i) => $since->copy()->addDays($i)->format('Y-m-d'))->all();
+        $window = fn ($query, $column) => $this->window($query->where($column, '<', today()->addDay()), $column, $since, $previousSince, $dates);
 
-        $users = $this->window(User::query(), 'created_at', $since, $previousSince, $dates);
-        $listingParts = collect(self::SERVICES)->map(fn ($s) => $this->window($s['model']::query(), 'created_at', $since, $previousSince, $dates));
+        $users = $window(User::query(), 'created_at');
+        $listingParts = collect(self::SERVICES)->map(fn ($s) => $window($s['model']::query(), 'created_at'));
         $listings = $this->merge($listingParts->all(), $dates);
-        $views = $this->window(ListingView::query(), 'viewed_at', $since, $previousSince, $dates);
+        $views = $window(ListingView::query(), 'viewed_at');
         $saves = $this->merge([
-            $this->window(DB::table('favorites'), 'created_at', $since, $previousSince, $dates),
-            $this->window(DB::table('marketplace_saves'), 'created_at', $since, $previousSince, $dates),
+            $window(DB::table('favorites'), 'created_at'),
+            $window(DB::table('marketplace_saves'), 'created_at'),
         ], $dates);
-        $reviews = $this->window(DB::table('marketplace_reviews'), 'created_at', $since, $previousSince, $dates);
-        $viewings = $this->window(ViewingRequest::query(), 'created_at', $since, $previousSince, $dates);
-        $reports = $this->window(AccountReport::where('created_at', '<', today()->addDay()), 'created_at', $since, $previousSince, $dates);
+        $reviews = $window(DB::table('marketplace_reviews'), 'created_at');
+        $viewings = $window(ViewingRequest::query(), 'created_at');
+        $reports = $window(AccountReport::query(), 'created_at');
         $pendingReports = AccountReport::where('status', 'pending')->count();
         $engagement = $this->merge([$saves, $reviews, $viewings], $dates);
 
@@ -72,12 +75,13 @@ class AdminOverview
             ->selectRaw('count(listing_views.id) as view_count')
             ->join('listing_views', 'listing_views.listing_id', '=', 'listings.id')
             ->where('listing_views.viewed_at', '>=', $since)
+            ->where('listing_views.viewed_at', '<', today()->addDay())
             ->groupBy('listings.id', 'listings.title')
             ->orderByDesc('view_count')
             ->first();
 
         return [
-            'range' => ['days' => $days, 'from' => $since->toDateString(), 'to' => today()->toDateString(), 'options' => self::RANGES],
+            'range' => ['days' => $days, 'from' => $since->toDateString(), 'to' => today()->toDateString(), 'options' => self::DASHBOARD_RANGES],
             'kpis' => [
                 $this->kpi('users', 'Total users', $totalUsers, $users, 'New users', $users['current'], 'users'),
                 $this->kpi('listings', 'Live listings', $liveListings, $listings, 'New listings', $listings['current'], 'listings', "{$supply->sum('total')} listings in total"),
@@ -95,7 +99,7 @@ class AdminOverview
                 [
                     'key' => 'reports', 'label' => 'Pending reports', 'value' => $pendingReports, 'delta' => null, 'series' => [],
                     'tone' => $pendingReports > 0 ? 'warning' : 'good', 'icon' => 'reports', 'scope' => 'Right now',
-                    'hint' => "{$reports['current']} submitted in the last {$days} days", 'href' => '/admin/reports',
+                    'hint' => "{$reports['current']} submitted in the last {$period}", 'href' => '/admin/reports',
                 ],
                 [
                     'key' => 'verified', 'label' => 'Email verified', 'value' => $totalUsers ? round($verified / $totalUsers * 100) : 0, 'suffix' => '%', 'delta' => null, 'series' => [], 'tone' => 'neutral',
@@ -155,6 +159,7 @@ class AdminOverview
     private function insights(int $days, array $users, $supply, int $pending, ?int $oldestDays, int $totalUsers, int $verified, $topListing, int $ticketsActive = 0, int $ticketsUnanswered = 0): array
     {
         $items = [];
+        $period = $days.' '.($days === 1 ? 'day' : 'days');
 
         if ($ticketsUnanswered > 0) {
             $items[] = ['tone' => 'warning', 'title' => "{$ticketsUnanswered} support ".($ticketsUnanswered === 1 ? 'ticket has' : 'tickets have').' no reply', 'text' => 'People who write in expect an answer within a day.', 'href' => '/admin/tickets', 'cta' => 'Open tickets'];
@@ -169,12 +174,12 @@ class AdminOverview
 
         $delta = $this->delta($users['current'], $users['previous']);
         if ($users['current'] === 0) {
-            $items[] = ['tone' => 'warning', 'title' => "No new sign-ups in the last {$days} days", 'text' => 'Check that registration and your marketing links are working.'];
+            $items[] = ['tone' => 'warning', 'title' => "No new sign-ups in the last {$period}", 'text' => 'Check that registration and your marketing links are working.'];
         } elseif ($delta === null) {
-            $items[] = ['tone' => 'info', 'title' => "{$users['current']} new ".($users['current'] === 1 ? 'user' : 'users').' joined', 'text' => "There were none in the previous {$days} days."];
+            $items[] = ['tone' => 'info', 'title' => "{$users['current']} new ".($users['current'] === 1 ? 'user' : 'users').' joined', 'text' => "There were none in the previous {$period}."];
         } else {
             $direction = $delta >= 0 ? 'up' : 'down';
-            $items[] = ['tone' => $delta >= 10 ? 'good' : ($delta <= -10 ? 'warning' : 'info'), 'title' => "Sign-ups are {$direction} ".abs($delta).'%', 'text' => "{$users['current']} new users versus {$users['previous']} in the previous {$days} days."];
+            $items[] = ['tone' => $delta >= 10 ? 'good' : ($delta <= -10 ? 'warning' : 'info'), 'title' => "Sign-ups are {$direction} ".abs($delta).'%', 'text' => "{$users['current']} new users versus {$users['previous']} in the previous {$period}."];
         }
 
         foreach ($supply->where('live', 0) as $row) {
@@ -192,7 +197,7 @@ class AdminOverview
         }
 
         if ($topListing) {
-            $items[] = ['tone' => 'good', 'title' => 'Most viewed space', 'text' => "{$topListing->title} had {$topListing->view_count} ".($topListing->view_count == 1 ? 'view' : 'views')." in the last {$days} days."];
+            $items[] = ['tone' => 'good', 'title' => 'Most viewed space', 'text' => "{$topListing->title} had {$topListing->view_count} ".($topListing->view_count == 1 ? 'view' : 'views')." in the last {$period}."];
         }
 
         return $items;

@@ -152,9 +152,9 @@ function saveProfile() {
 </template>
 <style scoped>
 .email-label-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.profile-select { display:block; width:100%; min-height:44px; margin-top:4px; padding:10px 12px; border:1px solid #cbded9; border-radius:9px; background:#fff; font-size:16px; }
-.email-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.4; }
-.email-badge svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.profile-select { display:block; width:100%; min-height:44px; margin-top:4px; padding:10px 12px; border:1px solid #cbded9; border-radius:9px; background:#fff; font-size:var(--aadi-type-body); }
+.email-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 8px; border-radius: 999px; font-size: var(--aadi-type-caption); font-weight: 700; line-height: 1.4; }
+.email-badge svg { width: var(--aadi-icon-size); height: var(--aadi-icon-size); fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .email-badge.verified { background: #e3f6ea; color: #14683a; border: 1px solid #b9e3c8; }
 .email-badge.unverified { background: #fff5df; color: #6b4a0a; border: 1px solid #f0d9a4; }
 </style>

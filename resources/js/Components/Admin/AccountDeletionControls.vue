@@ -50,9 +50,9 @@ function submit() {
 
 <style scoped>
 .account-deletion { color: var(--ds-text); margin: 20px 0; padding: 20px; border: 1px solid var(--ds-danger-border); border-radius: var(--ds-radius-lg); background: var(--ds-bg-surface); }
-.account-deletion h2 { color: var(--ds-text-strong); font-size: 18px; font-weight: 700; }
-.account-deletion p { margin: 8px 0; font-size: 13px; line-height: 1.5; }
-.account-deletion form, .account-deletion label { display: grid; gap: 8px; margin-top: 12px; font-size: 13px; }
+.account-deletion h2 { color: var(--ds-text-strong); font-size: var(--aadi-type-body); font-weight: 700; }
+.account-deletion p { margin: 8px 0; font-size: var(--aadi-type-body); line-height: 1.5; }
+.account-deletion form, .account-deletion label { display: grid; gap: 8px; margin-top: 12px; font-size: var(--aadi-type-body); }
 .account-deletion input, .account-deletion select, .account-deletion textarea { max-width: 400px; }
 .account-deletion [role="alert"] { color: var(--ds-danger-text); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }

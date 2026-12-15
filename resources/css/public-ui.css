@@ -42,6 +42,23 @@
   color: var(--ds-text-on-selected);
   box-shadow: none;
 }
+.marketplace[data-theme] .explorer-controls .service-tabs {
+  gap: var(--ds-space-1);
+  padding: 3px;
+  background: var(--ds-bg-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+}
+.marketplace[data-theme] .explorer-controls .service-tabs button {
+  min-height: var(--ds-control-h-lg);
+  padding: 0 14px;
+  color: var(--ds-text-muted);
+}
+.marketplace[data-theme] .explorer-controls .service-tabs button[aria-pressed="true"] {
+  background: var(--ds-bg-selected);
+  color: var(--ds-text-on-selected);
+  box-shadow: none;
+}
 
 .marketplace[data-theme="dark"] :is(.card-image, .photo-placeholder, .map-listing-photo, .status) {
   background: var(--ds-bg-subtle);
@@ -101,7 +118,7 @@
 .marketplace[data-theme="dark"] :is(.hero-search, .moment, .support-card) { background: var(--ds-bg-surface); border-color: var(--ds-border); box-shadow: none; }
 .marketplace[data-theme="dark"] .hero-tabs { background: var(--ds-bg-subtle); }
 .marketplace[data-theme="dark"] .hero-tabs button { color: var(--ds-text); }
-.marketplace[data-theme="dark"] .hero-tabs button[aria-pressed=true] { background: var(--ds-bg-selected); color: var(--ds-accent); box-shadow: none; }
+.marketplace[data-theme="dark"] .hero-tabs button[aria-pressed=true] { background: var(--ds-bg-selected); color: var(--ds-text-on-selected); box-shadow: none; }
 .marketplace[data-theme="dark"] .moment figure { background: var(--ds-bg-subtle); }
 .marketplace[data-theme="dark"] .support-card :is(input, select, textarea) { background: var(--ds-input-bg); color: var(--ds-text); border-color: var(--ds-border); }
 .marketplace[data-theme="dark"] .support-card :is(label, span, small, p, h3) { color: var(--ds-text-muted); }
@@ -109,14 +126,14 @@
 .marketplace[data-theme="dark"] .aadi-phone { --ink: #0b3a38; --muted: #4a525e; }
 .marketplace[data-theme="dark"] .aadi-phone * { color: #0b3a38; }
 
-.market-header .account-theme { margin: 0 -8px; }
+.market-header .account-theme { margin: 0; }
 .market-header .market-menu-toggle { display: grid; place-items: center; width: 40px; height: 40px; flex: none; margin-right: -8px; border-radius: 10px; color: var(--ds-text, var(--ink)); }
 .market-header .market-menu-toggle:hover { background: var(--ds-bg-subtle, #eff5f1); }
-.market-header .market-menu-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.market-header .market-menu-toggle svg { width: var(--aadi-icon-size); height: var(--aadi-icon-size); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 @media (max-width: 700px) { .market-header .market-menu-toggle { display: none; } }
 .map-rail { display: none; }
 .market-header nav > a.nav-icon { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 10px; }
-.market-header nav > a.nav-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.market-header nav > a.nav-icon svg { width: var(--aadi-icon-size); height: var(--aadi-icon-size); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .market-header nav > a.nav-icon.current { background: color-mix(in srgb, var(--teal) 14%, transparent); }
 
 /* Feed, footer, menus, dialogs */

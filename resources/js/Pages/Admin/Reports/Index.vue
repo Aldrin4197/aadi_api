@@ -8,6 +8,10 @@ import SortableTh from '@/Components/Admin/SortableTh.vue';
 import ReportDialog from '@/Components/Admin/ReportDialog.vue';
 import StatusPill from '@/Components/Admin/StatusPill.vue';
 import { useAdminTable } from '@/composables/useAdminTable';
+import { useTableView } from '@/composables/useTableView';
+import ViewToggle from '@/Components/Admin/ViewToggle.vue';
+
+const { wrap, view, setView, narrow, isCards } = useTableView();
 
 const props = defineProps({
     reports: { type: Object, required: true }, status: { type: String, required: true },
@@ -47,13 +51,14 @@ const dateText = value => new Date(value.replace(' ', 'T')).toLocaleDateString('
     <Head title="Account reports — Admin" />
     <AdminLayout themeable>
         <template #header><div><h1 class="page-title">Account reports</h1><p class="page-sub">Review reports submitted by members of the Aadi community.</p></div></template>
-        <p class="lead">Reports affect trust scores only when confirmed. A deduction cannot reduce a score below zero.</p>
         <div class="tabs" role="group" aria-label="Report status">
             <button v-for="[key, label] in tabs" :key="key" type="button" :aria-pressed="state.status === key" @click="setStatus(key)">{{ label }}<span>{{ counts[key] ?? 0 }}</span></button>
         </div>
         <AdminFilters :active="filtering" :summary="`${reports.total} ${reports.total === 1 ? 'report' : 'reports'} found`" @reset="resetFilters">
-            <label class="grow">Search<input v-model="state.q" type="search" placeholder="Reporter, reported account or report" maxlength="150" @keyup.enter="apply" /></label>
-            <button type="button" class="btn btn-primary" @click="apply">Apply filters</button>
+            <template #search>
+                <label class="grow">Search<input v-model="state.q" type="search" placeholder="Reporter, reported account or report" maxlength="150" @keyup.enter="apply" /></label>
+                <button type="button" class="btn btn-primary" @click="apply">Apply filters</button>
+            </template>
             <button type="button" class="btn btn-quiet" :aria-expanded="moreOpen" aria-controls="report-more-filters" @click="moreOpen = !moreOpen">{{ moreOpen ? 'Fewer filters' : 'More filters' }}<span v-if="advancedCount && !moreOpen" class="count">{{ advancedCount }}</span></button>
             <div v-show="moreOpen" id="report-more-filters" class="more-fields">
                 <label>Reporter<input v-model="state.reporter" type="search" placeholder="Name or email" maxlength="150" @keyup.enter="apply" /></label>
@@ -67,22 +72,25 @@ const dateText = value => new Date(value.replace(' ', 'T')).toLocaleDateString('
                 <label>Last reviewed by<select v-model="state.reviewer"><option value="">Anyone</option><option v-for="reviewer in reviewers" :key="reviewer.id" :value="reviewer.id">{{ reviewer.name }}</option></select></label>
                 <p class="filter-note">Trust score is current. Deduction filters include confirmed and reversed reports.</p>
             </div>
-            <p v-if="filterError" class="filter-error" role="alert">{{ filterError }}</p>
+            <template #feedback><p v-if="filterError" class="filter-error" role="alert">{{ filterError }}</p></template>
         </AdminFilters>
-        <div class="table-wrap">
+        <div v-if="!narrow" class="table-view-bar"><ViewToggle :model-value="view" @update:model-value="setView" /></div>
+        <div ref="wrap" class="table-wrap responsive-cards" :class="{ 'is-cards': isCards }">
+            <p class="mobile-sort-label">Sort reports</p>
             <table>
                 <thead><tr>
-                    <th>Report</th><th>Reporter</th><th>Reported account</th>
+                    <th>Report</th>
                     <SortableTh column="status" :sort="state.sort" :dir="state.dir" @sort="sort($event)">Status</SortableTh>
+                    <th>Reported account</th><th>Reporter</th>
                     <SortableTh column="submitted" :sort="state.sort" :dir="state.dir" @sort="sort($event, 'desc')">Submitted</SortableTh>
                 </tr></thead>
                 <tbody>
                     <tr v-for="report in reports.data" :key="report.id" @click="selected = report">
-                        <td><button type="button" class="open" aria-haspopup="dialog" @click.stop="selected = report"><span class="ref">Account report</span>Review report</button><small class="preview">{{ report.reason }}</small></td>
-                        <td><strong>{{ report.reporter }}</strong></td>
-                        <td><strong>{{ report.reported }}</strong><small>Trust score: {{ report.trustScore }}</small></td>
-                        <td><StatusPill :label="report.status.charAt(0).toUpperCase() + report.status.slice(1)" :tone="statusTone[report.status]" /><small v-if="report.status !== 'pending'">{{ report.points }} points applied</small></td>
-                        <td class="nowrap">{{ dateText(report.createdAt) }}</td>
+                        <td class="card-primary"><button type="button" class="open" aria-haspopup="dialog" @click.stop="selected = report"><span class="ref">Account report</span>Review report</button><small class="preview">{{ report.reason }}</small></td>
+                        <td><span class="mobile-cell-label">Status</span><StatusPill :label="report.status.charAt(0).toUpperCase() + report.status.slice(1)" :tone="statusTone[report.status]" /><small v-if="report.status !== 'pending'">{{ report.points }} points applied</small></td>
+                        <td><span class="mobile-cell-label">Reported account</span><strong>{{ report.reported }}</strong><small>Trust score: {{ report.trustScore }}</small></td>
+                        <td><span class="mobile-cell-label">Reporter</span><strong>{{ report.reporter }}</strong></td>
+                        <td class="nowrap"><span class="mobile-cell-label">Submitted</span>{{ dateText(report.createdAt) }}</td>
                     </tr>
                     <tr v-if="!reports.data.length"><td colspan="5" class="empty">{{ counts.all ? 'No reports match these filters.' : 'No reports yet. Reports submitted by members will appear here.' }}<button v-if="counts.all && (filtering || state.status !== 'all')" type="button" class="btn btn-quiet" @click="showAll">Show all reports</button></td></tr>
                 </tbody>
@@ -100,6 +108,6 @@ const dateText = value => new Date(value.replace(' ', 'T')).toLocaleDateString('
 .table-wrap td strong { display:block; }
 .nowrap { white-space:nowrap; color:var(--ds-text-muted); font-variant-numeric:tabular-nums; }
 .open { display:block; text-align:left; font-weight:700; color:var(--ds-accent); line-height:1.4; cursor:pointer; background:transparent; border-color:transparent; }
-.open .ref { display:block; font-size:10px; letter-spacing:.06em; color:var(--ds-text-muted); text-transform:uppercase; margin-bottom:2px; }
+.open .ref { display:block; font-size:var(--aadi-type-caption); letter-spacing:.06em; color:var(--ds-text-muted); text-transform:uppercase; margin-bottom:2px; }
 .open:focus-visible { outline:2px solid var(--ds-focus); outline-offset:2px; border-radius:4px; }
 </style>

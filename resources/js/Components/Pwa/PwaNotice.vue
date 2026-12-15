@@ -66,5 +66,5 @@ onBeforeUnmount(() => {
     </aside>
 </template>
 <style scoped>
-.pwa-notice{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;padding:.5rem 1rem;background:#e3f6f4;color:#0b3a38;font: .8125rem/1.5 system-ui,sans-serif;border-bottom:1px solid #c4ecea}.pwa-notice p{margin:0}.pwa-notice button{min-height:44px;padding:.5rem .75rem;border:1px solid #157873;border-radius:.5rem;font-weight:700}.pwa-notice button:focus-visible{outline:3px solid #f59e42;outline-offset:2px}
+.pwa-notice{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;padding:.5rem 1rem;background:#e3f6f4;color:#0b3a38;font: .var(--aadi-type-title)/1.5 system-ui,sans-serif;border-bottom:1px solid #c4ecea}.pwa-notice p{margin:0}.pwa-notice button{min-height:44px;padding:.5rem .75rem;border:1px solid #157873;border-radius:.5rem;font-weight:700}.pwa-notice button:focus-visible{outline:3px solid #f59e42;outline-offset:2px}
 </style>

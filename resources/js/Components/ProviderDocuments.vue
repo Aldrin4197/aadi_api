@@ -1,5 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue';
+import { DOCUMENT_UPLOAD_TYPES, formatUploadSize, isSupportedUpload } from './fileUpload.mjs';
 
 const props = defineProps({
     requirements: { type: Object, required: true },
@@ -27,7 +28,7 @@ function choose(event) {
         error.value = 'Keep at most 10 documents in total.';
         return;
     }
-    if (file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(file.type)) {
+    if (!isSupportedUpload(file, DOCUMENT_UPLOAD_TYPES)) {
         error.value = 'Use a JPG, PNG, WebP, or PDF file up to 5 MB.';
         return;
     }
@@ -53,6 +54,7 @@ function choose(event) {
         <h3 v-if="files.length">Selected for upload</h3>
         <div v-for="(file, index) in files" :key="index" class="document-card">
             <strong>{{ label(metadata[index].type) }} · {{ file.name }}</strong>
+            <p>{{ file.type || 'Unknown file type' }} · {{ formatUploadSize(file) }}</p>
             <p>Selected; not uploaded until you save or submit.</p>
             <label>Property, vehicle, or qualification reference<input v-model="metadata[index].reference" maxlength="255" placeholder="e.g. Vehicle plate or property address (private)" /></label>
             <label>Expiry date (if shown)<input v-model="metadata[index].expiresAt" type="date" /></label>
@@ -78,16 +80,16 @@ function choose(event) {
 
 <style scoped>
 .provider-documents { display:grid; gap:12px; }
-.provider-documents h3 { margin:0; font-size:16px; }
-.provider-documents p { margin:0; font-size:13px; line-height:1.5; color:#526764; }
-.document-card { display:grid; gap:10px; padding:14px; border:1px solid #dbe9e6; border-radius:12px; overflow-wrap:anywhere; }
-.document-card label { display:grid; gap:6px; font-size:13px; font-weight:700; }
-.document-card input:not([type=file]),.document-card select { width:100%; min-height:40px; padding:0 12px; border:1px solid #cbded9; border-radius:8px; background:white; font-size:13px; }
-.document-card a { color:#137671; text-decoration:underline; }
-.provider-documents button { width:fit-content; min-height:40px; padding:0 16px; border:1px solid #cbded9; border-radius:8px; background:white; color:#103e3b; font-size:13px; font-weight:700; }
+.provider-documents h3 { margin:0; font-size:var(--aadi-type-body); }
+.provider-documents p { margin:0; font-size:var(--aadi-type-body); line-height:1.5; color:var(--ds-text-muted, #526764); }
+.document-card { display:grid; gap:10px; padding:14px; border:1px solid var(--ds-border, #dbe9e6); border-radius:12px; overflow-wrap:anywhere; }
+.document-card label { display:grid; gap:6px; font-size:var(--aadi-type-body); font-weight:700; }
+.document-card input:not([type=file]),.document-card select { width:100%; min-height:40px; padding:0 12px; border:1px solid var(--ds-border, #cbded9); border-radius:8px; background:var(--ds-input-bg, #fff); color:var(--ds-text, #103e3b); font-size:var(--aadi-type-body); }
+.document-card a { color:var(--ds-accent, #137671); text-decoration:underline; }
+.provider-documents button { width:fit-content; min-height:44px; padding:0 16px; border:1px solid var(--ds-border, #cbded9); border-radius:8px; background:var(--ds-bg-surface, #fff); color:var(--ds-text, #103e3b); font-size:var(--aadi-type-body); font-weight:700; }
 .provider-documents button:disabled { opacity:.6; }
-.document-upload { padding:12px; border:2px dashed #8dbbb4; border-radius:10px; background:#f3faf8; }
-.document-upload input[type=file] { display:block!important; position:static!important; opacity:1!important; clip:auto!important; clip-path:none!important; width:100%!important; height:auto!important; overflow:visible!important; padding:8px!important; color:#103e3b!important; background:white!important; }
-.document-upload input::file-selector-button { height:40px; border:1px solid #cbded9; border-radius:8px; background:white; color:#103e3b; padding:0 16px; margin-right:12px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
-.provider-documents .document-error { color:#b42318; }
+.document-upload { padding:12px; border:2px dashed var(--ds-border, #8dbbb4); border-radius:10px; background:var(--ds-bg-subtle, #f3faf8); }
+.document-upload input[type=file] { display:block!important; position:static!important; opacity:1!important; clip:auto!important; clip-path:none!important; width:100%!important; height:auto!important; overflow:visible!important; padding:8px!important; color:var(--ds-text, #103e3b)!important; background:var(--ds-bg-surface, #fff)!important; }
+.document-upload input::file-selector-button { height:40px; border:1px solid var(--ds-border, #cbded9); border-radius:8px; background:var(--ds-bg-surface, #fff); color:var(--ds-text, #103e3b); padding:0 16px; margin-right:12px; font:inherit; font-size:var(--aadi-type-body); font-weight:700; cursor:pointer; }
+.provider-documents .document-error { color:var(--ds-danger-text, #b42318); }
 </style>

@@ -55,7 +55,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', closeOutside))
 .post-menu summary svg { width:20px; height:20px; fill:currentColor; }
 .post-menu[open] summary { background:#eff5f1; }
 .post-menu-options { position:absolute; z-index:20; top:calc(100% + 4px); right:0; width:210px; padding:6px; border:1px solid #dce7e4; border-radius:10px; background:#fff; box-shadow:0 12px 30px #193e3b20; }
-.post-menu-options :is(button,a) { display:flex; align-items:center; width:100%; min-height:44px; padding:10px 12px; border:0; border-radius:6px; background:transparent; color:#193e3b; font:inherit; font-size:13px; font-weight:600; text-align:left; text-decoration:none; cursor:pointer; }
+.post-menu-options :is(button,a) { display:flex; align-items:center; width:100%; min-height:44px; padding:10px 12px; border:0; border-radius:6px; background:transparent; color:#193e3b; font:inherit; font-size:var(--aadi-type-body); font-weight:600; text-align:left; text-decoration:none; cursor:pointer; }
 .post-menu-options .post-menu-danger { color:#a12828; }
 .post-menu-options button:disabled { opacity:.6; cursor:wait; }
 .post-menu :is(summary,button,a):focus-visible { outline:2px solid #137671; outline-offset:2px; }

@@ -13,5 +13,5 @@ defineProps({ icon: { type: String, default: 'info' } });
 
 <style scoped>
 .notification-icon { display:grid; place-items:center; flex:none; width:42px; height:42px; border-radius:11px; background:#15514d; color:#fffaf0; }
-.notification-icon svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.notification-icon svg { width:var(--aadi-icon-size); height:var(--aadi-icon-size); fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 </style>

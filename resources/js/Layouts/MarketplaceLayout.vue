@@ -7,6 +7,7 @@ import MobileBottomNavigation from '@/Components/Account/MobileBottomNavigation.
 import SiteFooter from '@/Components/Marketplace/SiteFooter.vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { useAdminTheme } from '@/composables/useAdminTheme';
+import { useSidebarCollapse } from '@/composables/useSidebarCollapse';
 import '../../css/marketplace.css';
 import '../../css/account.css';
 import '../../css/map-explorer.css';
@@ -14,6 +15,7 @@ import '../../css/public-ui.css';
 import '../../css/shell.css';
 const page = usePage();
 const { theme, toggle: toggleTheme } = useAdminTheme();
+const { compact, animate, toggle: toggleCompact } = useSidebarCollapse('aadi-account-compact');
 const signedIn = computed(() => Boolean(page.props.auth?.user));
 const isHome = computed(() => !signedIn.value && page.url.split(/[?#]/)[0] === '/');
 const isMap = computed(() => page.url.split(/[?#]/)[0] === '/explore');
@@ -24,8 +26,11 @@ function closeDrawer() { drawer.value?.close(); drawerOpen.value = false; }
 watch(() => page.url, closeDrawer);
 </script>
 <template>
-  <div class="marketplace" :data-theme="theme" :class="{ 'has-mobile-navigation': signedIn, 'has-map-rail': signedIn }">
-    <aside v-if="signedIn" class="account-sidebar account-compact map-rail" aria-label="User sidebar"><AccountNavigation compact /></aside>
+  <div class="marketplace" :data-theme="theme" :class="{ 'has-mobile-navigation': signedIn, 'has-map-rail': signedIn, 'account-compact': compact, 'is-animating': animate }">
+    <aside v-if="signedIn" class="account-sidebar map-rail" aria-label="User sidebar">
+      <AccountNavigation :compact="compact" />
+      <button type="button" class="account-collapse" :aria-expanded="!compact" :aria-label="compact ? 'Expand sidebar' : 'Collapse sidebar'" :title="compact ? 'Expand sidebar' : undefined" @click="toggleCompact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg><span v-if="!compact">Collapse</span></button>
+    </aside>
     <a v-if="isHome" href="#explore-map" class="market-skip-link">Skip to the listings map</a>
     <header class="market-header">
       <button v-if="signedIn" type="button" class="market-menu-toggle" aria-label="Open my account navigation" aria-controls="market-account-drawer" :aria-expanded="drawerOpen" @click="openDrawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>

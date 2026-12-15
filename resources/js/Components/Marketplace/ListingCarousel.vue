@@ -15,8 +15,10 @@ function revealSelected() {
     const element = rail.value;
     const card = Array.from(element?.children || []).find(child => child.id === 'map-card-' + props.selectedId) as HTMLElement | undefined;
     if (!element || !card) return;
-    if (mode.value === 'list') element.scrollTo({top:card.offsetTop - element.offsetTop, behavior:'auto'});
-    else element.scrollTo({left:card.offsetLeft - element.offsetLeft - parseFloat(getComputedStyle(element).paddingLeft), behavior:'auto'});
+    const railBounds = element.getBoundingClientRect();
+    const cardBounds = card.getBoundingClientRect();
+    if (mode.value === 'list') element.scrollTo({top:element.scrollTop + cardBounds.top - railBounds.top - parseFloat(getComputedStyle(element).paddingTop), behavior:'auto'});
+    else element.scrollTo({left:element.scrollLeft + cardBounds.left - railBounds.left - (element.clientWidth - cardBounds.width) / 2, behavior:'auto'});
 }
 
 const rail = ref<HTMLElement>();
@@ -80,7 +82,7 @@ watch(preferredMode, () => { try { localStorage.setItem('aadi-listing-view', pre
 watch(mode, async () => { emit('mode-change', mode.value); await refresh(true); revealSelected(); });
 watch(() => props.selectedId, async () => { await nextTick(); revealSelected(); });
 watch(() => props.resetKey, () => refresh(true));
-watch(() => props.visible, () => refresh());
+watch(() => props.visible, async visible => { await refresh(); if (visible) revealSelected(); });
 onBeforeUnmount(() => {
     observer?.disconnect();
     mobileQuery?.removeEventListener('change', updateMobile);
@@ -109,44 +111,32 @@ onBeforeUnmount(() => {
 .listing-carousel { position: relative; }
 .view-toolbar { display:flex; align-items:center; gap:12px; margin:0 24px 8px; }
 .view-modes { display:flex; padding:3px; border:1px solid #dde2e9; border-radius:12px; background:#fff; }
-.view-modes button { display:flex; align-items:center; gap:6px; min-height:44px; padding:8px 12px; border-radius:9px; font-size:12px; font-weight:700; color:#0b3a38; }
-.view-modes svg { width:18px; height:18px; }
+.view-modes button { display:flex; align-items:center; gap:6px; min-height:44px; padding:8px 12px; border-radius:9px; font-size:var(--aadi-type-caption); font-weight:700; color:#0b3a38; }
+.view-modes svg { width:var(--aadi-icon-size); height:var(--aadi-icon-size); }
 .view-modes button[aria-pressed=true] { background:#fff3bf; }
-.view-position { background:white; border-radius:12px; padding:10px; font-size:12px; font-variant-numeric:tabular-nums; }
+.view-position { background:white; border-radius:12px; padding:10px; font-size:var(--aadi-type-caption); font-variant-numeric:tabular-nums; }
 .view-single, .view-list { display:flex; flex:1; min-height:0; flex-direction:column; }
 .view-single .carousel-rail { flex:1; min-height:0; gap:0; padding:0; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; }
 .view-single :deep(.map-listing) { box-sizing:border-box; flex:0 0 100%; max-width:none; display:block; overflow-y:auto; overscroll-behavior-y:contain; scrollbar-width:none; -ms-overflow-style:none; border:0; border-radius:0; box-shadow:none; scroll-snap-align:start; scroll-snap-stop:always; }
+.view-single :deep(.map-listing.is-compared) { box-shadow:inset 0 0 0 2px var(--ds-accent, #137671); }
 .view-single :deep(.map-listing::-webkit-scrollbar) { display:none; }
 .view-single :deep(.market-card-media) { width:100%; height:clamp(200px, 42dvh, 480px); aspect-ratio:auto; }
 .view-single :deep(.market-card-copy) { max-width:720px; margin:auto; padding:20px; }
-.view-single :deep(.market-card-title) { font-size:clamp(22px, 4vw, 32px); }
-.view-single :deep(.market-card-price) { font-size:24px; }
-.view-list .carousel-rail { display:grid; align-content:start; grid-auto-rows:max-content; flex:1; min-height:0; gap:12px; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:none; }
-.view-list :deep(.map-listing) { width:100%; max-width:none; display:block; }
-.view-list :deep(.market-card-open) { display:grid; grid-template-columns:110px minmax(0,1fr); gap:12px; }
-.view-list :deep(.market-card-copy) { padding:0; }
-.view-list :deep(.market-card-media) { height:100%; min-height:100px; aspect-ratio:auto; }
-@media (min-width:701px) {
-    .view-carousel :deep(.map-listing) { display:block; }
-    .view-carousel :deep(.market-card-open) { display:grid; grid-template-columns:112px minmax(0,1fr); gap:10px; }
-    .view-carousel :deep(.market-card-media) { height:100%; min-height:112px; aspect-ratio:auto; }
-    .view-carousel :deep(.market-card-copy) { padding:2px 0; }
-}
+.view-single :deep(.market-card-title) { font-size:var(--aadi-type-subheading); }
+.view-single :deep(.market-card-price) { font-size:var(--aadi-type-body); }
+.view-list .carousel-rail { display:grid; align-content:start; justify-items:center; grid-auto-rows:max-content; flex:1; min-height:0; gap:12px; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; scroll-snap-type:none; }
+.view-list :deep(.map-listing) { width:100%; max-width:420px; display:block; }
+.view-carousel :deep(.map-listing) { display:block; flex:0 0 264px; max-width:calc(100vw - 48px); }
 @media(max-width:700px) {
-    .view-carousel :deep(.map-listing) { display:block; }
-    .view-carousel :deep(.market-card-open) { display:grid; grid-template-columns:100px minmax(0,1fr); gap:8px; }
-    .view-carousel :deep(.market-card-media) { height:100%; min-height:100px; aspect-ratio:auto; }
-    .view-carousel :deep(.market-card-copy) { padding:0; }
+    .view-carousel :deep(.map-listing) { flex-basis:248px; }
 }
 @media(max-width:700px) { .view-toolbar { margin-inline:12px; } }
 
 .carousel-rail { scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior-x: contain; }
-:deep(.market-card-compare) { top:auto; bottom:8px; right:8px; }
-:deep(.market-card-copy) { padding-right:48px; }
 .carousel-rail::-webkit-scrollbar { display: none; }
 .carousel-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #ffffffdf; border-radius: 50%; background: #ffffffd9; color: var(--aadi-dark, #0b3a38); box-shadow: 0 4px 18px #0b3a3833; backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); transition: background .15s ease, box-shadow .15s ease; }
 @media (hover:hover) and (pointer:fine) { .carousel-arrow:hover { background: #e3f6f4f2; box-shadow: 0 5px 20px #0b3a3840; } }
-.carousel-arrow svg { width: 22px; height: 22px; }
+.carousel-arrow svg { width: var(--aadi-icon-size); height: var(--aadi-icon-size); }
 .carousel-previous { left: 8px; }
 .carousel-next { right: 8px; }
 @media (prefers-reduced-motion: reduce) { .carousel-arrow { transition: none; } }

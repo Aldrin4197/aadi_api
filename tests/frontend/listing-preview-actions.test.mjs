@@ -18,14 +18,18 @@ test('listing cards and previews use separate comparison and existing-map action
         readFile(new URL('../../resources/js/Components/Marketplace/ListingImage.vue', import.meta.url), 'utf8'),
         readFile(new URL('../../resources/js/Components/Marketplace/DiscoveryMap.vue', import.meta.url), 'utf8'),
     ]);
-    assert.match(card, /<button[^>]+aria-haspopup="dialog"/);
+    assert.match(card, /<component :is="href \? Link : 'button'"[^>]+:aria-haspopup="href \? undefined : 'dialog'"/);
     assert.match(card, /listing\.photos\?\.\[0\]/);
+    assert.match(card, /<ListingBadges v-if="explore \|\| mediaBadges" class="market-card-media-badges"/);
+    assert.match(card, /v-if="explore && listing\.ratingCount" class="market-card-rating"/);
+    assert.match(card, /v-if="explore && !listing\.ratingCount" class="market-card-unrated">No reviews yet/);
     assert.doesNotMatch(card, /<ListingViewButton|map-card-actions|<a /);
     assert.match(image, /!props\.src \|\| photoFailed\.value/);
     assert.match(image, /listing photo unavailable/);
-    assert.match(card, /<\/button>\s*<button v-if="comparable"/);
-    assert.match(card, /:aria-pressed="compared"/);
+    assert.match(card, /<\/component>\s*<slot name="actions" \/>\s*<label v-if="comparable"/);
+    assert.match(card, /<input type="checkbox" :checked="compared"/);
     assert.match(card, /:aria-disabled="compareFull && !compared"/);
+    assert.match(card, /if \(props\.compareFull && !props\.compared\) event\.target\.checked = false/);
     assert.match(preview, /:disabled="!hasLocation"[^>]+@click="showMap\('map'\)"/);
     assert.match(preview, /:disabled="!hasLocation"[^>]+@click="showMap\('directions'\)"/);
     assert.doesNotMatch(preview, /DiscoveryMap|ListingDirections|preview-compare/);
@@ -33,6 +37,8 @@ test('listing cards and previews use separate comparison and existing-map action
     assert.match(preview, /coordinatesIncluded \? location\.lat != null && location\.lng != null : !props\.mapContext/);
     assert.match(explore, /:listings="mapListings"[^>]+:route="directionsRoute"[^>]+:pick-origin="pickingOrigin"/);
     assert.match(explore, /@pick-origin="directions\?\.choosePoint\(\$event\)"/);
+    assert.match(explore, /<ListingDirections[^>]+previewable[^>]+@close="closeMapPanel"/);
+    assert.doesNotMatch(explore, /panelAction|map-panel-actions/);
     assert.match(explore, /:compared="isCompared\(item\)"/);
     assert.match(explore, /\[\.\.\.props\.results\.data,panelItem\.value\]/);
     assert.match(map, /props\.pickOrigin \? emit\('pick-origin',\[item\.location\.lat,item\.location\.lng\]\) : emit\('select',item\.id\)/);

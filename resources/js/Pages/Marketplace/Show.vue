@@ -227,7 +227,7 @@ async function showReviewForm() {
 
 .detail-back {
     color: var(--teal);
-    font-size: 13px;
+    font-size: var(--aadi-type-body);
     font-weight: 600;
     text-decoration: none;
 }
@@ -311,7 +311,7 @@ async function showReviewForm() {
 .large-price {
     margin: 0;
     color: var(--ink);
-    font-size: clamp(26px, 2.5vw, 32px);
+    font-size: var(--aadi-type-title);
     font-variant-numeric: tabular-nums;
     font-weight: 700;
     letter-spacing: -.035em;
@@ -321,7 +321,7 @@ async function showReviewForm() {
 
 .large-price small {
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--aadi-type-body);
     font-weight: 500;
     letter-spacing: 0;
 }
@@ -365,10 +365,10 @@ async function showReviewForm() {
     min-height: 46px;
     margin: 0;
     padding: 10px 12px;
-    font-size: 13px;
+    font-size: var(--aadi-type-body);
 }
 
-.save-error { margin:8px 0 0; font-size:13px; color:#b42318; }
+.save-error { margin:8px 0 0; font-size:var(--aadi-type-body); color:#b42318; }
 .listing-actions .save-listing {
     display: inline-flex;
     align-items: center;
@@ -377,8 +377,8 @@ async function showReviewForm() {
 }
 
 .save-listing svg {
-    width: 18px;
-    height: 18px;
+    width: var(--aadi-icon-size);
+    height: var(--aadi-icon-size);
     flex: none;
     stroke: currentColor;
     stroke-width: 1.6;

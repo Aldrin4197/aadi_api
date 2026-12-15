@@ -10,6 +10,10 @@ import AdminPagination from '@/Components/Admin/AdminPagination.vue';
 import TicketDialog from '@/Components/Admin/TicketDialog.vue';
 import StatusPill from '@/Components/Admin/StatusPill.vue';
 import { useAdminTable } from '@/composables/useAdminTable';
+import { useTableView } from '@/composables/useTableView';
+import ViewToggle from '@/Components/Admin/ViewToggle.vue';
+
+const { wrap, view, setView, narrow, isCards } = useTableView();
 import { useAdminTheme, readTokens } from '@/composables/useAdminTheme';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler, BarElement, Legend } from 'chart.js';
 import { Line, Bar } from 'vue-chartjs';
@@ -95,7 +99,7 @@ const hasData = computed(() => (props.analytics?.totals.all ?? 0) > 0);
     <AdminLayout themeable>
         <template #header><div><h1 class="page-title">Support tickets</h1><p class="page-sub">Messages sent from the Support form on the home page.</p></div></template>
 
-        <div class="views" role="tablist" aria-label="Support desk sections">
+        <div class="tabs" role="tablist" aria-label="Support desk sections">
             <button type="button" role="tab" :aria-selected="view === 'tickets'" @click="showView('tickets')">Tickets<span>{{ counts.active ?? 0 }}</span></button>
             <button type="button" role="tab" :aria-selected="view === 'insights'" @click="showView('insights')">Insights</button>
         </div>
@@ -103,7 +107,7 @@ const hasData = computed(() => (props.analytics?.totals.all ?? 0) > 0);
         <template v-if="view === 'insights'">
         <div class="top">
             <p>{{ counts.all ?? 0 }} tickets in total. Insights cover the last {{ days }} days.</p>
-            <div class="range" role="group" aria-label="Insights range"><button v-for="option in analytics.range.options" :key="option" type="button" :aria-pressed="option === days" @click="setRange(option)">{{ option }} days</button></div>
+            <div class="tabs" role="group" aria-label="Insights range"><button v-for="option in analytics.range.options" :key="option" type="button" :aria-pressed="option === days" @click="setRange(option)">{{ option }} days</button></div>
         </div>
 
         <section class="kpis" aria-label="Support insights"><KpiCard v-for="kpi in analytics.kpis" :key="kpi.key" :kpi="kpi" :days="days" /></section>
@@ -130,40 +134,42 @@ const hasData = computed(() => (props.analytics?.totals.all ?? 0) > 0);
         </template>
 
         <template v-else>
-        <p class="lead">{{ counts.active ?? 0 }} active · {{ counts.all ?? 0 }} total. Open a ticket to reply, assign it or change its status.</p>
         <div class="tabs" role="tablist" aria-label="Ticket status">
             <button v-for="[key, label] in tabs" :key="key" type="button" role="tab" :aria-selected="state.status === key" @click="setStatus(key)">{{ label }}<span>{{ counts[key] ?? 0 }}</span></button>
         </div>
 
         <AdminFilters :active="filtering" :summary="`${tickets.total} ${tickets.total === 1 ? 'ticket' : 'tickets'} found`" @reset="reset(keys)">
-            <label class="grow">Search<input v-model="state.q" type="search" placeholder="Reference, subject, name, email or message" maxlength="150" @input="search" /></label>
+            <template #search><label class="grow">Search<input v-model="state.q" type="search" placeholder="Reference, subject, name, email or message" maxlength="150" @input="search" /></label></template>
             <label>Topic<select v-model="state.category" @change="visit()"><option value="">Any topic</option><option v-for="(label, key) in options.categories" :key="key" :value="key">{{ label }}</option></select></label>
             <label>Priority<select v-model="state.priority" @change="visit()"><option value="">Any priority</option><option v-for="(label, key) in options.priorities" :key="key" :value="key">{{ label }}</option></select></label>
             <label>Assigned<select v-model="state.assigned" @change="visit()"><option value="">Anyone</option><option value="me">Assigned to me</option><option value="unassigned">Unassigned</option><option v-for="admin in options.staff.filter(a => a.id !== me)" :key="admin.id" :value="admin.id">{{ admin.name }}</option></select></label>
         </AdminFilters>
 
-        <div class="table-wrap">
+        <div v-if="!narrow" class="table-view-bar"><ViewToggle :model-value="view" @update:model-value="setView" /></div>
+        <div ref="wrap" class="table-wrap responsive-cards" :class="{ 'is-cards': isCards }">
+            <p class="mobile-sort-label">Sort tickets</p>
             <table>
                 <thead>
                     <tr>
                         <SortableTh column="subject" :sort="state.sort" :dir="state.dir" @sort="sortBy($event)">Ticket</SortableTh>
-                        <SortableTh column="requester" :sort="state.sort" :dir="state.dir" @sort="sortBy($event)">Requester</SortableTh>
                         <SortableTh column="status" :sort="state.sort" :dir="state.dir" @sort="sortBy($event)">Status</SortableTh>
+                        <SortableTh column="requester" :sort="state.sort" :dir="state.dir" @sort="sortBy($event)">Requester</SortableTh>
                         <SortableTh column="assignee" :sort="state.sort" :dir="state.dir" @sort="sortBy($event)">Assignee</SortableTh>
                         <SortableTh column="activity" :sort="state.sort" :dir="state.dir" @sort="sortBy($event, 'desc')">Activity</SortableTh>
                     </tr>
                 </thead>
                 <tbody>
                     <tr v-for="ticket in tickets.data" :key="ticket.id" @click="selected = ticket">
-                        <td><button type="button" class="open" aria-haspopup="dialog" @click.stop="selected = ticket"><span class="ref">{{ ticket.reference }} · {{ options.categories[ticket.category] }}</span>{{ ticket.subject }}</button><small>{{ ticket.preview }}</small></td>
-                        <td><strong>{{ ticket.name }}</strong><small>{{ ticket.email }}</small></td>
+                        <td class="card-primary"><button type="button" class="open" aria-haspopup="dialog" @click.stop="selected = ticket"><span class="ref">{{ ticket.reference }} · {{ options.categories[ticket.category] }}</span>{{ ticket.subject }}</button><small>{{ ticket.preview }}</small></td>
                         <td>
+                            <span class="mobile-cell-label">Status</span>
                             <StatusPill :label="options.statuses[ticket.status]" :tone="statusTone[ticket.status] || 'neutral'" />
                             <StatusPill v-if="priorityTone[ticket.priority]" class="priority" :label="`${options.priorities[ticket.priority]} priority`" :tone="priorityTone[ticket.priority]" />
                             <small v-if="needsReply(ticket)" class="warn">No reply yet</small>
                         </td>
-                        <td class="nowrap"><span v-if="ticket.assignee" class="assignee"><i aria-hidden="true">{{ ticket.assignee.slice(0, 1).toUpperCase() }}</i>{{ ticket.assignedToId === me ? 'You' : ticket.assignee }}</span><span v-else class="unassigned">Unassigned</span></td>
-                        <td class="nowrap">{{ ticket.lastActivityAt ? ago(ticket.lastActivityAt) : '—' }}<small>Opened {{ dateText(ticket.createdAt) }}<template v-if="ticket.repliesCount"> · {{ ticket.repliesCount }} {{ ticket.repliesCount === 1 ? 'reply' : 'replies' }}</template></small></td>
+                        <td><span class="mobile-cell-label">Requester</span><strong>{{ ticket.name }}</strong><small>{{ ticket.email }}</small></td>
+                        <td class="nowrap"><span class="mobile-cell-label">Assignee</span><span v-if="ticket.assignee" class="assignee"><i aria-hidden="true">{{ ticket.assignee.slice(0, 1).toUpperCase() }}</i>{{ ticket.assignedToId === me ? 'You' : ticket.assignee }}</span><span v-else class="unassigned">Unassigned</span></td>
+                        <td class="nowrap"><span class="mobile-cell-label">Activity</span>{{ ticket.lastActivityAt ? ago(ticket.lastActivityAt) : '—' }}<small>Opened {{ dateText(ticket.createdAt) }}<template v-if="ticket.repliesCount"> · {{ ticket.repliesCount }} {{ ticket.repliesCount === 1 ? 'reply' : 'replies' }}</template></small></td>
                     </tr>
                     <tr v-if="!tickets.data.length">
                         <td colspan="5" class="empty">{{ counts.all ? 'No tickets match these filters.' : 'No tickets yet. Messages sent from the Support form on the home page will appear here.' }}<button v-if="counts.all" type="button" class="btn btn-quiet" @click="showAll">Show all tickets</button></td>
@@ -180,31 +186,24 @@ const hasData = computed(() => (props.analytics?.totals.all ?? 0) > 0);
 
 <style scoped>
 .top { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
-.views { display:flex; gap:6px; margin-bottom:20px; border-bottom:1px solid var(--ds-border); }
-.views button { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 18px; margin-bottom:-1px; border-bottom:3px solid transparent; font-size:14px; font-weight:700; color:var(--ds-text-muted); cursor:pointer; background:transparent; border-top-color:transparent; border-left-color:transparent; border-right-color:transparent; }
-.views button span { min-width:22px; padding:2px 7px; border-radius:20px; background:var(--ds-bg-subtle); font-size:11px; text-align:center; }
-.views button[aria-selected=true] { color:var(--ds-text-strong); border-bottom-color:var(--ds-accent); }
-.views button:focus-visible { outline:2px solid var(--ds-focus); outline-offset:-2px; border-radius:6px; }
 .nodata { text-align:center; padding:44px 20px; margin-bottom:20px; }
-.nodata p { margin:0; color:var(--ds-text-muted); font-size:13px; }
+.nodata p { margin:0; color:var(--ds-text-muted); font-size:var(--aadi-type-body); }
 .assignee { display:inline-flex; align-items:center; gap:8px; font-weight:600; color:var(--ds-text-strong); }
-.assignee i { display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--ds-info-bg); color:var(--ds-info); font-size:11px; font-style:normal; font-weight:700; }
-.unassigned { font-size:12px; color:var(--ds-text-muted); }
-.top p { margin:0; font-size:13px; color:var(--ds-text-muted); }
-.range { display:flex; gap:4px; padding:3px; background:var(--ds-bg-surface); border:1px solid var(--ds-border); border-radius:11px; }
-.range button { min-height:36px; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700; color:var(--ds-text); cursor:pointer; background:transparent; border-color:transparent; }
-.range button[aria-pressed=true] { background:var(--ds-bg-selected); color:var(--ds-text-on-selected); }
+.assignee i { display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--ds-info-bg); color:var(--ds-info); font-size:var(--aadi-type-caption); font-style:normal; font-weight:700; }
+.unassigned { font-size:var(--aadi-type-caption); color:var(--ds-text-muted); }
+.top p { margin:0; font-size:var(--aadi-type-body); color:var(--ds-text-muted); }
+.top .tabs { margin-bottom:0; }
 .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:16px; margin-bottom:16px; }
 .analytics { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; margin-bottom:20px; }
-.panel { background:var(--ds-bg-surface); border:1px solid var(--ds-border); border-radius:14px; padding:20px; min-width:0; }
+.panel { background:var(--ds-bg-surface); border:0; border-radius:var(--ds-radius-lg); padding:var(--ds-space-4); min-width:0; }
 .panel.wide { grid-column:1 / -1; }
 .panel header { margin-bottom:14px; }
-.panel h2 { font-size:16px; font-weight:700; margin:0 0 4px; color:var(--ds-text-strong); }
-.panel header p { margin:0; font-size:12px; color:var(--ds-text-muted); }
+.panel h2 { font-size:var(--aadi-type-body); font-weight:700; margin:0 0 4px; color:var(--ds-text-strong); }
+.panel header p { margin:0; font-size:var(--aadi-type-caption); color:var(--ds-text-muted); }
 .chart { position:relative; height:230px; }
 .chart.small { height:240px; }
 .ages { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:16px; }
-.ages li { display:grid; grid-template-columns:100px minmax(0, 1fr) 32px; gap:12px; align-items:center; font-size:13px; }
+.ages li { display:grid; grid-template-columns:100px minmax(0, 1fr) 32px; gap:12px; align-items:center; font-size:var(--aadi-type-body); }
 .ages .bar { height:10px; border-radius:6px; background:var(--ds-bg-subtle); overflow:hidden; }
 .ages .bar i { display:block; height:100%; background:var(--ds-pending); border-radius:6px; }
 .ages strong { text-align:right; }
@@ -215,7 +214,7 @@ const hasData = computed(() => (props.analytics?.totals.all ?? 0) > 0);
 .table-wrap td small.warn { color:var(--ds-warn-text); font-weight:700; }
 .nowrap { white-space:nowrap; color:var(--ds-text-muted); }
 .open { display:block; text-align:left; font-weight:700; color:var(--ds-accent); line-height:1.4; max-width:340px; cursor:pointer; background:transparent; border-color:transparent; }
-.open .ref { display:block; font-size:10px; letter-spacing:.06em; color:var(--ds-text-muted); font-weight:700; margin-bottom:2px; }
+.open .ref { display:block; font-size:var(--aadi-type-caption); letter-spacing:.06em; color:var(--ds-text-muted); font-weight:700; margin-bottom:2px; }
 .open:focus-visible { outline:2px solid var(--ds-focus); outline-offset:2px; border-radius:4px; }
 td .priority { margin-top:6px; }
 @media (max-width:900px) { .analytics { grid-template-columns:1fr; } }

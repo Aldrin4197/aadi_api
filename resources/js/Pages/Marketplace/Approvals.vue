@@ -8,6 +8,10 @@ import SortableTh from '@/Components/Admin/SortableTh.vue';
 import AdminFilters from '@/Components/Admin/AdminFilters.vue';
 import AdminPagination from '@/Components/Admin/AdminPagination.vue';
 import { useAdminTable } from '@/composables/useAdminTable';
+import { useTableView } from '@/composables/useTableView';
+import ViewToggle from '@/Components/Admin/ViewToggle.vue';
+
+const { wrap, view, setView, narrow, isCards } = useTableView();
 
 const props = defineProps({
     applications: { type: Object, required: true },
@@ -57,13 +61,15 @@ const emptyText = computed(() => (filtering.value || state.status !== 'pending'
         </div>
 
         <AdminFilters :active="filtering" :summary="`${applications.total} ${applications.total === 1 ? 'application' : 'applications'} found`" @reset="clear">
-            <label class="grow">Search<input v-model="state.q" type="search" placeholder="Applicant name or email" maxlength="150" @input="search" /></label>
+            <template #search><label class="grow">Search<input v-model="state.q" type="search" placeholder="Applicant name or email" maxlength="150" @input="search" /></label></template>
             <label>Provider role
                 <select v-model="state.service" @change="visit()"><option value="">All roles</option><option v-for="(title, key) in titles" :key="key" :value="key">{{ title }}</option></select>
             </label>
         </AdminFilters>
 
-        <div class="table-wrap">
+        <div v-if="!narrow" class="table-view-bar"><ViewToggle :model-value="view" @update:model-value="setView" /></div>
+        <div ref="wrap" class="table-wrap responsive-cards" :class="{ 'is-cards': isCards }">
+            <p class="mobile-sort-label">Sort applications</p>
             <table>
                 <thead>
                     <tr>
@@ -77,12 +83,12 @@ const emptyText = computed(() => (filtering.value || state.status !== 'pending'
                 </thead>
                 <tbody>
                     <tr v-for="item in applications.data" :key="item.userId + item.service">
-                        <td><strong>{{ item.application?.displayName || item.name }}</strong><small>{{ item.name }} · {{ item.email }}</small></td>
-                        <td><RoleStatusBadge :service="item.service" :status="item.status" /></td>
-                        <td><span class="tag" :class="{ warn: !item.application }">{{ item.application ? `${item.application.documents.length} uploaded` : 'Needs application' }}</span></td>
-                        <td class="nowrap">{{ date(item.submittedAt) }}<small v-if="item.status === 'pending' && item.submittedAt">{{ waiting(item.submittedAt) }}</small></td>
-                        <td v-if="state.status !== 'pending'" class="nowrap">{{ date(item.decidedAt) }}<small v-if="item.reviewer">{{ item.reviewer }}</small></td>
-                        <td><button type="button" class="btn btn-quiet" :class="{ 'btn-primary': item.status === 'pending' }" :aria-label="`${reviewLabel(item)} ${titles[item.service]} application from ${item.name}`" aria-haspopup="dialog" @click="active = item">{{ reviewLabel(item) }} application →</button></td>
+                        <td class="card-primary"><strong>{{ item.application?.displayName || item.name }}</strong><small>{{ item.name }} · {{ item.email }}</small></td>
+                        <td><span class="mobile-cell-label">Role &amp; status</span><RoleStatusBadge :service="item.service" :status="item.status" /></td>
+                        <td><span class="mobile-cell-label">Documents</span><span class="tag" :class="{ warn: !item.application }">{{ item.application ? `${item.application.documents.length} uploaded` : 'Needs application' }}</span></td>
+                        <td class="nowrap"><span class="mobile-cell-label">Submitted</span>{{ date(item.submittedAt) }}<small v-if="item.status === 'pending' && item.submittedAt">{{ waiting(item.submittedAt) }}</small></td>
+                        <td v-if="state.status !== 'pending'" class="nowrap"><span class="mobile-cell-label">Decided</span>{{ date(item.decidedAt) }}<small v-if="item.reviewer">{{ item.reviewer }}</small></td>
+                        <td class="card-action"><button type="button" class="btn btn-quiet" :class="{ 'btn-primary': item.status === 'pending' }" :aria-label="`${reviewLabel(item)} ${titles[item.service]} application from ${item.name}`" aria-haspopup="dialog" @click="active = item">{{ reviewLabel(item) }} application →</button></td>
                     </tr>
                     <tr v-if="!applications.data.length"><td :colspan="state.status === 'pending' ? 5 : 6" class="empty">{{ emptyText }}</td></tr>
                 </tbody>
@@ -99,6 +105,6 @@ const emptyText = computed(() => (filtering.value || state.status !== 'pending'
 .table-wrap table { min-width:760px; }
 .table-wrap td strong, .table-wrap td small { display:block; overflow-wrap:anywhere; max-width:300px; }
 .nowrap { white-space:nowrap; color:var(--ds-text-muted); }
-.tag { display:inline-block; background:var(--ds-bg-subtle); color:var(--ds-text-muted); padding:5px 9px; border-radius:var(--ds-radius-sm); font-size:12px; white-space:nowrap; }
+.tag { display:inline-block; background:var(--ds-bg-subtle); color:var(--ds-text-muted); padding:5px 9px; border-radius:var(--ds-radius-sm); font-size:var(--aadi-type-caption); white-space:nowrap; }
 .tag.warn { background:var(--ds-warn-bg); color:var(--ds-warn-text); }
 </style>

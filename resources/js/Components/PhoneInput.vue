@@ -67,7 +67,7 @@ function inputNumber(event) {
 
 <style scoped>
 .phone-input { display:grid; grid-template-columns:minmax(125px, 42%) minmax(0, 1fr); gap:8px; }
-.phone-input select,.phone-input input { min-width:0; width:100%; min-height:44px; padding:10px 12px; border:1px solid #cbded9; border-radius:9px; background:#fff; font-size:16px; }
-.phone-error { grid-column:1 / -1; color:#b42318; font-size:13px; margin:0; }
-.phone-hint { grid-column:1 / -1; color:#586e6c; font-size:13px; margin:0; }
+.phone-input select,.phone-input input { min-width:0; width:100%; min-height:44px; padding:10px 12px; border:1px solid #cbded9; border-radius:9px; background:#fff; font-size:var(--aadi-type-body); }
+.phone-error { grid-column:1 / -1; color:#b42318; font-size:var(--aadi-type-body); margin:0; }
+.phone-hint { grid-column:1 / -1; color:#586e6c; font-size:var(--aadi-type-body); margin:0; }
 </style>

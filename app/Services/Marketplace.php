@@ -126,7 +126,13 @@ class Marketplace
         }
         $booked = array_flip(app(ListingAvailability::class)->bookedIds($service, $records->pluck('id')->all()));
         $badges = $this->listingBadges->forRecords($records, $service, $viewer, $booked);
-        return ['data' => $records->map(fn ($r) => $this->dto($r, $service, $viewer, $badges[(string) $r->id], isset($booked[(string) $r->id])))->values(),
+        $ratings = app(ListingEngagement::class)->ratingsForListings($service, $records->pluck('id')->all());
+        return ['data' => $records->map(function ($r) use ($service, $viewer, $badges, $booked, $ratings) {
+            $rating = $ratings->get((string) $r->id);
+            return [...$this->dto($r, $service, $viewer, $badges[(string) $r->id], isset($booked[(string) $r->id])),
+                'ratingAverage' => $rating ? round((float) $rating->average_rating, 1) : null,
+                'ratingCount' => $rating ? (int) $rating->review_count : 0];
+        })->values(),
             'meta' => ['total' => $page->total(), 'currentPage' => $page->currentPage(), 'lastPage' => $page->lastPage()]];
     }
     public function validated(Request $request, string $service, ?Model $record = null): array {

@@ -30,12 +30,12 @@ const dateText = value => new Date(value.replace(' ', 'T')).toLocaleString('en-P
 .feedback-list { display:grid; gap:12px; }
 .feedback-item { padding:20px; border:1px solid var(--ds-border); border-radius:var(--ds-radius-lg); background:var(--ds-bg-surface); }
 .feedback-heading { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 20px; }
-.feedback-heading h2 { margin:0; font-size:15px; font-weight:700; }
-.feedback-heading time { color:var(--ds-text-muted); font-size:12px; }
-.rating { margin:6px 0 0; color:var(--ds-warn-text); font-size:16px; letter-spacing:1px; }
-.rating span + span { color:var(--ds-text-muted); font-size:12px; letter-spacing:0; }
-.feedback-body { margin:14px 0 0; color:var(--ds-text); font-size:14px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
-.empty-comment,.empty { color:var(--ds-text-muted); font-size:13px; }
+.feedback-heading h2 { margin:0; font-size:var(--aadi-type-body); font-weight:700; }
+.feedback-heading time { color:var(--ds-text-muted); font-size:var(--aadi-type-caption); }
+.rating { margin:6px 0 0; color:var(--ds-warn-text); font-size:var(--aadi-type-body); letter-spacing:1px; }
+.rating span + span { color:var(--ds-text-muted); font-size:var(--aadi-type-caption); letter-spacing:0; }
+.feedback-body { margin:14px 0 0; color:var(--ds-text); font-size:var(--aadi-type-body); line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+.empty-comment,.empty { color:var(--ds-text-muted); font-size:var(--aadi-type-body); }
 .empty-comment { margin:14px 0 0; }
 .empty { padding:36px 20px; text-align:center; border:1px solid var(--ds-border); border-radius:12px; background:var(--ds-bg-surface); }
 </style>

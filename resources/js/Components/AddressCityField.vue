@@ -31,6 +31,6 @@ function inputLocation(event) {
 
 <style scoped>
 .address-city { display:grid; gap:8px; min-width:0; }
-.address-city > input { width:100%; min-height:44px; padding:10px 12px; border:1px solid #cbded9; border-radius:9px; background:#fff; font-size:16px; }
-.address-city small { color:#586e6c; line-height:1.5; font-size:12px; }
+.address-city > input { width:100%; min-height:44px; padding:10px 12px; border:1px solid #cbded9; border-radius:9px; background:#fff; font-size:var(--aadi-type-body); }
+.address-city small { color:#586e6c; line-height:1.5; font-size:var(--aadi-type-caption); }
 </style>

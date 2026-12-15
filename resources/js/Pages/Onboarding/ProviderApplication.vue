@@ -61,4 +61,4 @@ const {pending: draftPending,error: draftError,blocked,reloadRequired,changedOnS
 <div class="getting-actions"><button v-if="status!=='approved'" type="button" :disabled="form.processing" @click="submit('draft')">Save draft</button><button v-if="step>0" type="button" :disabled="form.processing" @click="documentReady() && step--">Back</button><button class="getting-primary" :disabled="form.processing">{{ form.processing?'Saving…':step===3?'Submit for review':'Continue' }}</button></div>
 </form></template></GettingStartedModal>
 </template>
-<style scoped>.provider-resume{position:fixed;bottom:calc(24px + var(--mobile-navigation-height,0px));right:20px;z-index:40;background:#137671;color:white;padding:12px 18px;border-radius:24px;min-height:44px;font-weight:700;font-size:13px}</style>
+<style scoped>.provider-resume{position:fixed;bottom:calc(24px + var(--mobile-navigation-height,0px));right:20px;z-index:40;background:#137671;color:white;padding:12px 18px;border-radius:24px;min-height:44px;font-weight:700;font-size:var(--aadi-type-body)}</style>

@@ -18,9 +18,9 @@ function step(direction) { active.value = (active.value + direction + count.valu
 .gallery-stage { position:relative; aspect-ratio:1.5; border-radius:14px; overflow:hidden; background:#eef5f3; }
 .gallery-stage :deep(.listing-image),.gallery-stage :deep(img) { width:100%; height:100%; }
 .gallery-stage :deep(img) { object-fit:contain; }
-.gallery-stage>button { position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:50%; border:1px solid #dcece9; background:#fffffff0; color:#0b3a38; font-size:28px; cursor:pointer; }
+.gallery-stage>button { position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:50%; border:1px solid #dcece9; background:#fffffff0; color:#0b3a38; font-size:var(--aadi-type-title); cursor:pointer; }
 .gallery-prev { left:12px; }.gallery-next { right:12px; }
-.gallery-counter { position:absolute; bottom:12px; right:12px; padding:6px 12px; border-radius:20px; background:#0b3a38; color:white; font-size:12px; }
+.gallery-counter { position:absolute; bottom:12px; right:12px; padding:6px 12px; border-radius:20px; background:#0b3a38; color:white; font-size:var(--aadi-type-caption); }
 .gallery-thumbnails { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 24px; }
 .gallery-thumbnails button { width:64px; height:56px; border-radius:8px; overflow:hidden; border:2px solid transparent; cursor:pointer; }
 .gallery-thumbnails button[aria-pressed=true] { border-color:#137671; }

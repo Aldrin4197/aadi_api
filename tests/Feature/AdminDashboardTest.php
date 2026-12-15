@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\ListingView;
 use App\Services\Marketplace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -65,5 +66,31 @@ class AdminDashboardTest extends TestCase
 
         $this->actingAs($this->admin())->get('/admin/dashboard?range=999')->assertOk()
             ->assertInertia(fn (Assert $page) => $page->where('overview.range.days', 30));
+    }
+
+    public function test_dashboard_ranges_include_today_compare_previous_period_and_exclude_future_activity(): void
+    {
+        $this->withoutVite();
+        $this->travelTo(now()->startOfDay()->addHours(12));
+        $admin = $this->admin();
+        $owner = User::factory()->create(['landlord_status' => 'approved']);
+        $listing = app(Marketplace::class)->save($owner, 'spaces', [
+            'title' => 'Range fixture', 'description' => 'Range fixture.', 'type' => Marketplace::TYPES['spaces'][0],
+            'price' => 500, 'status' => 'active', 'photos' => [],
+            'location' => ['lat' => 11.77, 'lng' => 124.88, 'address' => 'Catbalogan', 'city' => 'Catbalogan'],
+        ]);
+        foreach ([0, 1, 6, 29, 364, 365, -1] as $i) {
+            ListingView::create(['listing_id' => $listing->id, 'ip_address' => '10.0.0.'.($i + 2), 'viewed_at' => today()->subDays($i)]);
+        }
+
+        foreach ([1 => [1, 1], 7 => [3, 0], 30 => [4, 0], 365 => [5, 1]] as $days => [$current, $previous]) {
+            $this->actingAs($admin)->get('/admin/dashboard?range='.$days)->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->where('overview.range.days', $days)
+                ->has('overview.trend.dates', $days)
+                ->where('overview.kpis.2.value', $current)
+                ->where('overview.kpis.2.previousInRange', $previous)
+                ->where('overview.trend.series.views', fn ($series) => array_sum($series->all()) === $current)
+                ->where('overview.kpis.1.value', 1));
+        }
     }
 }

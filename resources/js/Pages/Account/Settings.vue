@@ -61,16 +61,16 @@ defineProps<{
 
 <style scoped>
 @media (pointer: coarse) {
-    .account-settings :deep(input) { font-size: 16px; }
+    .account-settings :deep(input) { font-size: var(--aadi-type-body); }
 }
     .settings-description { color:var(--muted); font-size:var(--aadi-text-body); line-height:1.6; margin:8px 0 0; max-width:70ch; }
     .settings-social-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px; }
-    .settings-about-kicker { margin:0 0 8px !important; color:var(--teal); font-size:11px; font-weight:800; letter-spacing:.09em; }
+    .settings-about-kicker { margin:0 0 8px !important; color:var(--teal); font-size:var(--aadi-type-caption); font-weight:800; letter-spacing:.09em; }
     .settings-about-grid { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:22px; }
-    .settings-about-grid h3 { margin:0 0 8px; color:var(--aadi-dark); font-size:15px; }
-    .settings-about-grid p { margin:0; color:var(--muted); font-size:14px; line-height:1.75; }
+    .settings-about-grid h3 { margin:0 0 8px; color:var(--aadi-dark); font-size:var(--aadi-type-body); }
+    .settings-about-grid p { margin:0; color:var(--muted); font-size:var(--aadi-type-body); line-height:1.75; }
     .settings-about-links { display:flex; flex-wrap:wrap; gap:8px 24px; margin-top:22px; }
-    .settings-about-links a { min-height:44px; display:inline-flex; align-items:center; color:var(--teal); font-size:13px; font-weight:700; }
+    .settings-about-links a { min-height:44px; display:inline-flex; align-items:center; color:var(--teal); font-size:var(--aadi-type-body); font-weight:700; }
     .settings-about-links a:hover { text-decoration:underline; text-underline-offset:4px; }
 @media(max-width:700px) {
     .settings-about-grid { grid-template-columns:1fr; gap:18px; }

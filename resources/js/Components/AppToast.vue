@@ -54,16 +54,16 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .app-toast-region { position:fixed; z-index:3000; right:max(20px, env(safe-area-inset-right, 0px)); bottom:calc(20px + env(safe-area-inset-bottom, 0px)); width:min(370px, calc(100vw - 40px)); pointer-events:none; }
-.app-toast { display:flex; align-items:flex-start; gap:12px; padding:16px; border:1px solid #dce7e4; border-radius:14px; background:#fff; color:#193e3b; box-shadow:0 12px 32px rgb(25 62 59 / .12), 0 2px 6px rgb(25 62 59 / .05); font:500 14px/1.45 'Quicksand', 'Segoe UI', sans-serif; pointer-events:auto; }
+.app-toast { display:flex; align-items:flex-start; gap:12px; padding:16px; border:1px solid #dce7e4; border-radius:14px; background:#fff; color:#193e3b; box-shadow:0 12px 32px rgb(25 62 59 / .12), 0 2px 6px rgb(25 62 59 / .05); font:500 var(--aadi-type-body)/1.45 'Quicksand', 'Segoe UI', sans-serif; pointer-events:auto; }
 .app-toast-icon { display:grid; place-items:center; flex:none; width:30px; height:30px; border-radius:50%; background:#e4f4ed; color:#12675f; }
 .app-toast.error .app-toast-icon { background:#fbece9; color:#a12828; }
-.app-toast-icon svg { width:18px; height:18px; }
+.app-toast-icon svg { width:var(--aadi-icon-size); height:var(--aadi-icon-size); }
 .app-toast svg { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .app-toast-copy { display:grid; flex:1; min-width:0; gap:2px; padding-top:2px; }
-.app-toast-title { color:#193e3b; font-size:14px; font-weight:700; line-height:1.4; }
+.app-toast-title { color:#193e3b; font-size:var(--aadi-type-body); font-weight:700; line-height:1.4; }
 .app-toast-message { color:#405c57; overflow-wrap:anywhere; }
 .app-toast button { display:grid; place-items:center; flex:none; width:44px; height:44px; margin:-8px -8px -8px 0; border:0; border-radius:9px; background:transparent; color:#586e6c; cursor:pointer; touch-action:manipulation; }
-.app-toast button svg { width:16px; height:16px; }
+.app-toast button svg { width:var(--aadi-icon-size); height:var(--aadi-icon-size); }
 .app-toast button:active { background:#eef4f2; }
 .app-toast button:focus-visible { outline:2px solid #137671; outline-offset:2px; }
 @media (hover:hover) and (pointer:fine) {

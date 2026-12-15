@@ -31,9 +31,9 @@ watch(date, value => { if (value) month.value = value.slice(0, 7); });
 <style scoped>
 .booking-date { padding:12px; border:1px solid #dcece9; border-radius:12px; background:#f9fbfa; display:grid; gap:10px; }
 .booking-month { display:flex; align-items:center; justify-content:space-between; color:#0b3a38; }
-.booking-month button { width:44px; height:44px; font-size:24px; border-radius:8px; }
+.booking-month button { width:44px; height:44px; font-size:var(--aadi-type-heading); border-radius:8px; }
 .booking-month button:disabled { opacity:.4; }
-.booking-date label { display:grid; gap:6px; font-size:13px; font-weight:700; }
-.booking-date input { width:100%; min-height:44px; border:1px solid #c9dbd8; border-radius:8px; padding:10px; font-size:16px; }
-.booking-date p { margin:0; color:#586e6c; font-size:12px; line-height:1.5; }
+.booking-date label { display:grid; gap:6px; font-size:var(--aadi-type-body); font-weight:700; }
+.booking-date input { width:100%; min-height:44px; border:1px solid #c9dbd8; border-radius:8px; padding:10px; font-size:var(--aadi-type-body); }
+.booking-date p { margin:0; color:#586e6c; font-size:var(--aadi-type-caption); line-height:1.5; }
 </style>

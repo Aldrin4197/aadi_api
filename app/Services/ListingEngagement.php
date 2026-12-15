@@ -55,6 +55,12 @@ class ListingEngagement {
     public function reviews(string $service, string $id) {
         return DB::table('marketplace_reviews')->where('service', $service)->where('listing_id', $id);
     }
+    public function ratingsForListings(string $service, array $ids): Collection {
+        if (!$ids) return collect();
+        return DB::table('marketplace_reviews')->where('service', $service)->whereIn('listing_id', $ids)
+            ->selectRaw('listing_id, COUNT(*) as review_count, AVG(rating) as average_rating')
+            ->groupBy('listing_id')->get()->keyBy('listing_id');
+    }
     public function summary(string $service, string $id, ?string $userId = null): array {
         $counts = $this->reviews($service, $id)->selectRaw('rating, COUNT(*) as total')->groupBy('rating')->pluck('total', 'rating');
         $total = (int) $counts->sum();

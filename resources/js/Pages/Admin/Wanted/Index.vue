@@ -7,7 +7,7 @@ import AdminConfirmDialog from '@/Components/Admin/AdminConfirmDialog.vue';
 import AdminFilters from '@/Components/Admin/AdminFilters.vue';
 import StatusPill from '@/Components/Admin/StatusPill.vue';
 
-const props = defineProps({ reports: { type: Object, required: true }, status: { type: String, required: true }, filters: { type: Object, default: () => ({}) } });
+const props = defineProps({ reports: { type: Object, required: true }, status: { type: String, required: true }, filters: { type: Object, default: () => ({}) }, counts: { type: Object, default: () => ({}) } });
 const query = reactive({ q: props.filters.q || '' });
 let timer;
 function visit() {
@@ -39,10 +39,10 @@ function submit() {
     <AdminLayout themeable>
         <template #header><div><h1 class="page-title">Feed posts</h1><p class="page-sub">Review reported requests and remove anything that breaks the rules.</p></div></template>
         <nav class="tabs" aria-label="Report status">
-            <Link v-for="[key, label] in tabs" :key="key" :href="tabHref(key)" :aria-current="status === key ? 'page' : undefined">{{ label }}</Link>
+            <Link v-for="[key, label] in tabs" :key="key" :href="tabHref(key)" :aria-current="status === key ? 'page' : undefined">{{ label }}<span>{{ counts[key] ?? 0 }}</span></Link>
         </nav>
         <AdminFilters :active="!!query.q" :summary="`${reports.total.toLocaleString()} ${reports.total === 1 ? 'report' : 'reports'} found`" @reset="resetFilters">
-            <label class="grow">Search<input v-model="query.q" type="search" placeholder="Post, city, author, reporter or reason" maxlength="100" @input="search" /></label>
+            <template #search><label class="grow">Search<input v-model="query.q" type="search" placeholder="Post, city, author, reporter or reason" maxlength="100" @input="search" /></label></template>
         </AdminFilters>
         <div class="list">
             <article v-for="report in reports.data" :key="report.id" class="item">
@@ -50,7 +50,7 @@ function submit() {
                     <h2>{{ report.post.title }}</h2>
                     <StatusPill :label="report.status.charAt(0).toUpperCase() + report.status.slice(1)" :tone="statusTone[report.status]" />
                 </div>
-                <p class="meta">{{ report.post.city }} Â· posted by {{ report.post.author }} Â· post is {{ report.post.status }}</p>
+                <p class="meta">{{ report.post.city }} · posted by {{ report.post.author }} · post is {{ report.post.status }}</p>
                 <p v-if="report.post.details" class="body">{{ report.post.details }}</p>
                 <p class="reason"><strong>{{ report.reporter }}</strong> reported it on {{ dateText(report.createdAt) }}: {{ report.reason }}</p>
                 <div v-if="report.status === 'pending'" class="actions">
@@ -69,9 +69,9 @@ function submit() {
 .list { display:grid; gap:12px; }
 .item { padding:20px; border:1px solid var(--ds-border); border-radius:var(--ds-radius-lg); background:var(--ds-bg-surface); }
 .head { display:flex; justify-content:space-between; gap:12px; }
-.head h2 { margin:0; font-size:16px; font-weight:700; overflow-wrap:anywhere; }
-.meta { margin:6px 0 0; color:var(--ds-text-muted); font-size:12px; }
-.body, .reason { margin:12px 0 0; color:var(--ds-text); font-size:14px; line-height:1.6; white-space:pre-line; overflow-wrap:anywhere; }
+.head h2 { margin:0; font-size:var(--aadi-type-body); font-weight:700; overflow-wrap:anywhere; }
+.meta { margin:6px 0 0; color:var(--ds-text-muted); font-size:var(--aadi-type-caption); }
+.body, .reason { margin:12px 0 0; color:var(--ds-text); font-size:var(--aadi-type-body); line-height:1.6; white-space:pre-line; overflow-wrap:anywhere; }
 .actions { display:flex; justify-content:space-between; gap:24px; margin-top:14px; }
-.empty { color:var(--ds-text-muted); font-size:13px; }
+.empty { color:var(--ds-text-muted); font-size:var(--aadi-type-body); }
 </style>

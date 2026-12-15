@@ -33,9 +33,9 @@ const moments = [
 .moment figure { margin: 0; aspect-ratio: 16 / 9; background: #edf6f2; overflow: hidden; }
 .moment img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .moment-body { padding: 22px 24px 26px; }
-.moment-label { display: inline-block; margin-bottom: 10px; font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #12675f; }
+.moment-label { display: inline-block; margin-bottom: 10px; font-size: var(--aadi-type-caption); font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #12675f; }
 .moment h3 { margin: 0 0 8px; }
-.moment p { margin: 0; font-size: 14px; }
+.moment p { margin: 0; font-size: var(--aadi-type-body); }
 @media (max-width: 1000px) { .moments-grid { grid-template-columns: 1fr; max-width: 640px; } }
 @media (max-width: 700px) { .moments-grid { gap: 18px; } .moment-body { padding: 18px 20px 22px; } }
 </style>

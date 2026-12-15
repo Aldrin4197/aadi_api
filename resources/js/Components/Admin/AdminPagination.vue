@@ -40,18 +40,18 @@ function resize(event) {
 </template>
 
 <style scoped>
-.admin-pagination { display:flex; align-items:center; justify-content:space-between; gap:16px 24px; margin-top:20px; font-size:13px; flex-wrap:wrap; }
+.admin-pagination { display:flex; align-items:center; justify-content:space-between; gap:16px 24px; margin-top:20px; font-size:var(--aadi-type-body); flex-wrap:wrap; }
 .admin-pagination-summary { margin:0; color:var(--ds-text-muted); }
 .admin-pagination-summary strong { color:var(--ds-text-strong); }
 .admin-pagination-nav { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-.admin-pagination-nav .step, .admin-pagination-nav .num { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:40px; min-height:40px; padding:0 12px; border:1px solid var(--ds-border); border-radius:var(--ds-radius-md); background:var(--ds-bg-surface); font-weight:700; color:var(--ds-accent); }
+.admin-pagination-nav .step, .admin-pagination-nav .num { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:40px; min-height:40px; padding:0 12px; border:1px solid var(--ds-control-border); border-radius:var(--ds-radius-md); background:var(--ds-bg-surface); font-weight:500; color:var(--ds-accent); }
 .admin-pagination-nav .num { padding:0 8px; }
 .admin-pagination-nav a:hover { background:var(--ds-bg-subtle); }
 .admin-pagination-nav .is-disabled { color:var(--ds-text-muted); background:var(--ds-bg-subtle); }
 .admin-pagination-nav .is-current { background:var(--ds-bg-selected); border-color:var(--ds-bg-selected); color:var(--ds-text-on-selected); }
 .admin-pagination-nav .gap { min-width:20px; text-align:center; color:var(--ds-text-muted); }
 .admin-pagination-nav a:focus-visible { outline:2px solid var(--ds-focus); outline-offset:2px; }
-.admin-pagination-size { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--ds-text-muted); }
-.admin-pagination-size select { min-height:40px; padding:0 10px; border:1px solid var(--ds-border); border-radius:var(--ds-radius-md); background:var(--ds-input-bg); color:var(--ds-text); font-weight:700; }
+.admin-pagination-size { display:flex; align-items:center; gap:8px; font-size:var(--aadi-type-caption); font-weight:600; color:var(--ds-text-muted); }
+.admin-pagination-size select { min-height:40px; padding:0 10px; border:1px solid var(--ds-control-border); border-radius:var(--ds-radius-md); background:var(--ds-input-bg); color:var(--ds-text); font-weight:500; }
 @media (max-width:640px) { .admin-pagination { justify-content:center; text-align:center; } .admin-pagination-nav .step span { display:none; } }
 </style>

@@ -146,7 +146,7 @@ const url = computed(() => `/offers/${props.listing.service}/${props.listing.id}
 
 .review-average {
     color: var(--ink);
-    font-size: 42px;
+    font-size: var(--aadi-type-title);
     font-variant-numeric: tabular-nums;
     font-weight: 700;
     letter-spacing: -.05em;

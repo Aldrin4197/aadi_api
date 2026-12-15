@@ -36,7 +36,7 @@ withDefaults(defineProps<{providers?:string[]}>(), {providers:()=>[]});
     padding:10px 16px;
     background:#fff;
     color:#193e3b;
-    font-size:14px;
+    font-size:var(--aadi-type-body);
     font-weight:600;
     text-decoration:none;
     transition:background-color 160ms ease, border-color 160ms ease, transform 100ms ease;
@@ -45,7 +45,7 @@ withDefaults(defineProps<{providers?:string[]}>(), {providers:()=>[]});
 .social-login__link:active { transform:translateY(1px); }
 .social-login__google, .social-login__facebook { width:20px; height:20px; flex:none; }
 .social-login__facebook { fill:currentColor; }
-.social-login p { margin-top:8px; color:#586e6c; font-size:12px; text-align:center; }
+.social-login p { margin-top:8px; color:#586e6c; font-size:var(--aadi-type-caption); text-align:center; }
 @media (hover:hover) and (pointer:fine) {
     .social-login__link:hover { border-color:#a9c5c0; background:#f7fbfa; }
 }

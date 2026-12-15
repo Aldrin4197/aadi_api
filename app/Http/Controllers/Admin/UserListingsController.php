@@ -17,8 +17,9 @@ class UserListingsController extends Controller {
             'roleStatus'=>['nullable',Rule::in(['approved','pending','rejected','none'])],
             'listings'=>['nullable',Rule::in(['with','without'])],
             'email'=>['nullable',Rule::in(['verified','unverified'])],
+            'account'=>['nullable',Rule::in(['active','restricted','deleting','plus'])],
         ]);
-        $query=User::query()->select(['id','name','email','email_verified_at','is_admin','avatar_path','avatar_url','landlord_status','vehicle_owner_status','service_provider_status','created_at'])
+        $query=User::query()->select(['id','name','email','email_verified_at','is_admin','avatar_path','avatar_url','landlord_status','vehicle_owner_status','service_provider_status','restriction_type','restriction_reason','restricted_until','deletion_scheduled_for','aadi_plus_until','created_at'])
             ->withCount(['listings'=>fn($q)=>$q->where('category','space_rental'),'vehicleListings','serviceListings']);
         if (!empty($filters['q'])) { $like=AdminTable::like($filters['q']); $query->where(fn($q)=>$q->where('name','like',$like)->orWhere('email','like',$like)); }
         $fields=!empty($filters['role']) ? [self::ROLE_FIELDS[$filters['role']]] : array_values(self::ROLE_FIELDS);
@@ -32,6 +33,14 @@ class UserListingsController extends Controller {
         if (($filters['listings'] ?? null)==='without') $query->whereDoesntHave('listings',$spaces)->doesntHave('vehicleListings')->doesntHave('serviceListings');
         if (($filters['email'] ?? null)==='verified') $query->whereNotNull('email_verified_at');
         if (($filters['email'] ?? null)==='unverified') $query->whereNull('email_verified_at');
+        $restricted=fn($q)=>$q->whereNotNull('restriction_type')->where(fn($r)=>$r->where('restriction_type','!=','locked')->orWhere('restricted_until','>',now()));
+        match ($filters['account'] ?? null) {
+            'restricted'=>$query->where($restricted)->whereNull('deletion_scheduled_for'),
+            'deleting'=>$query->whereNotNull('deletion_scheduled_for'),
+            'plus'=>$query->where('aadi_plus_until','>',now()),
+            'active'=>$query->whereNull('deletion_scheduled_for')->whereNot($restricted),
+            default=>null,
+        };
         $approved='(CASE WHEN landlord_status=\'approved\' THEN 1 ELSE 0 END + CASE WHEN vehicle_owner_status=\'approved\' THEN 1 ELSE 0 END + CASE WHEN service_provider_status=\'approved\' THEN 1 ELSE 0 END)';
         $sort=AdminTable::sort($request,$query,[
             'name'=>'name','email'=>'email','joined'=>'created_at',
@@ -43,7 +52,22 @@ class UserListingsController extends Controller {
             'providers'=>User::where(fn($q)=>$q->where('landlord_status','approved')->orWhere('vehicle_owner_status','approved')->orWhere('service_provider_status','approved'))->count(),
             'pending'=>User::where(fn($q)=>$q->where('landlord_status','pending')->orWhere('vehicle_owner_status','pending')->orWhere('service_provider_status','pending'))->count(),
         ];
-        return Inertia::render('Admin/Users/Index',['users'=>$query->paginate(AdminTable::perPage($request))->withQueryString(),'filters'=>$filters,...$sort,'summary'=>$summary]);
+        $page=$query->paginate(AdminTable::perPage($request))->withQueryString();
+        $history=DB::table('account_restriction_events')->whereIn('user_id',$page->getCollection()->pluck('id'))
+            ->leftJoin('users as admins','admins.id','=','account_restriction_events.admin_id')
+            ->orderByDesc('account_restriction_events.id')
+            ->get(['account_restriction_events.user_id','account_restriction_events.action','account_restriction_events.reason','account_restriction_events.until','account_restriction_events.created_at','admins.name as admin'])
+            ->groupBy('user_id');
+        $page->through(fn(User $user)=>[
+            ...$user->toArray(),
+            ...$user->only(['restriction_type','restriction_reason','restricted_until']),
+            'deletion_scheduled_for'=>$user->deletion_scheduled_for?->toIso8601String(),
+            'aadi_plus_until'=>$user->aadi_plus_until?->toIso8601String(),
+            'restricted'=>$user->isRestricted(),
+            'aadiPlus'=>$user->hasAadiPlus(),
+            'history'=>($history[$user->id] ?? collect())->map(fn($row)=>collect($row)->except('user_id'))->values(),
+        ]);
+        return Inertia::render('Admin/Users/Index',['users'=>$page,'filters'=>$filters,...$sort,'summary'=>$summary,'restrictionReasons'=>AccountRestrictionController::REASONS,'deletionReasons'=>\App\Models\AccountDeletion::ADMIN_REASONS]);
     }
     public function show(Request $request, User $user, Marketplace $market) {
         $filters=$request->validate(['service'=>['sometimes',Rule::in(array_keys(Marketplace::TYPES))],'page'=>'sometimes|integer|min:1']);

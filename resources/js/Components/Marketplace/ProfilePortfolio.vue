@@ -38,9 +38,9 @@ const labels = { spaces: 'Property', haul: 'Vehicle', raketeer: 'Raket or servic
 .archive-item :deep(.listing-gallery) { padding:12px 12px 0; }
 .archive-item :deep(.gallery-thumbnails) { margin-bottom:0; }
 .archive-item-content { padding:16px; }
-.archive-item h2 { margin:4px 0 8px; font-size:17px; overflow-wrap:anywhere; }
-.archive-meta { margin:0; color:var(--teal); font-size:12px; font-weight:700; }
+.archive-item h2 { margin:4px 0 8px; font-size:var(--aadi-type-body); overflow-wrap:anywhere; }
+.archive-meta { margin:0; color:var(--teal); font-size:var(--aadi-type-caption); font-weight:700; }
 .archive-description { color:var(--muted); line-height:1.6; white-space:pre-line; overflow-wrap:anywhere; }
-.archive-pagination { display:flex; justify-content:center; align-items:center; gap:18px; margin-top:24px; font-size:13px; }
+.archive-pagination { display:flex; justify-content:center; align-items:center; gap:18px; margin-top:24px; font-size:var(--aadi-type-body); }
 @media(max-width:600px) { .archive-grid { grid-template-columns:minmax(0,1fr); } }
 </style>

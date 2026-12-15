@@ -12,7 +12,7 @@ const badge = computed(() => Object.hasOwn(statusBadges, props.type) ? statusBad
 </script>
 
 <template>
-  <span v-if="active && badge" class="aadi-status" :class="[`aadi-status--${iconStyle}`, `aadi-status--${variant}`, `aadi-status--${size}`]" :style="{ '--as-color': badge.color }" role="img" :aria-label="badge.label" :title="badge.label">
+  <span v-if="active && badge" class="aadi-status" :class="[`aadi-status--${iconStyle}`, `aadi-status--${variant}`, `aadi-status--${size}`]" role="img" :aria-label="badge.label" :title="badge.label">
     <svg class="aadi-status__mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <rect class="aadi-status__tile" x="6" y="6" width="52" height="52" rx="15" stroke-width="1.5"/>
       <g class="aadi-status__glyph" transform="translate(14 14) scale(1.5)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -25,26 +25,27 @@ const badge = computed(() => Object.hasOwn(statusBadges, props.type) ? statusBad
 
 <style scoped>
 .aadi-status {
-  --as-icon: 34px; --as-font: 12px; --as-emblem: 96px; --as-title: 17px;
+  --as-icon: 34px; --as-font: var(--aadi-type-caption); --as-emblem: 96px; --as-title: var(--aadi-type-body);
   display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 7px;
-  color: #52525b; font-family: inherit; font-size: var(--as-font); line-height: 1;
+  color: var(--ds-text, #183e3b); font-family: inherit; font-size: var(--as-font); line-height: 1;
   vertical-align: middle; box-sizing: border-box;
 }
-.aadi-status--sm { --as-icon: 28px; --as-font: 11px; --as-emblem: 76px; --as-title: 15px; }
-.aadi-status--lg { --as-icon: 40px; --as-font: 14px; --as-emblem: 120px; --as-title: 20px; }
+.aadi-status--sm { --as-icon: 28px; --as-font: var(--aadi-type-caption); --as-emblem: 76px; --as-title: var(--aadi-type-body); }
+.aadi-status--lg { --as-icon: 40px; --as-font: var(--aadi-type-body); --as-emblem: 120px; --as-title: var(--aadi-type-heading); }
+.aadi-status--icon, .aadi-status--pill { --as-icon: var(--aadi-icon-size); }
 .aadi-status__mark { display: block; width: var(--as-icon); height: var(--as-icon); flex: 0 0 auto; }
 .aadi-status__tile { fill: transparent; stroke: currentColor; }
 .aadi-status__glyph { stroke: currentColor; }
 .aadi-status__label { white-space: nowrap; font-weight: 700; line-height: 1.25; }
-.aadi-status--pill { border: 1px solid #a1a1aa; border-radius: 999px; padding: 3px 13px 3px 4px; }
-.aadi-status--filled { color: var(--as-color); }
-.aadi-status--filled .aadi-status__tile { fill: var(--as-color); stroke: var(--as-color); }
-.aadi-status--filled .aadi-status__glyph { stroke: white; }
-.aadi-status--filled.aadi-status--pill { color: white; background: var(--as-color); border-color: var(--as-color); }
-.aadi-status--filled.aadi-status--pill .aadi-status__tile { stroke: white; stroke-opacity: .5; }
-.aadi-status--line { color: var(--as-color); }
+.aadi-status--pill { border: 1px solid var(--ds-border, #dce7e4); border-radius: 999px; padding: 3px 13px 3px 4px; }
+.aadi-status--filled { color: var(--ds-bg-selected, #103f3b); }
+.aadi-status--filled .aadi-status__tile { fill: var(--ds-bg-selected, #103f3b); stroke: var(--ds-bg-selected, #103f3b); }
+.aadi-status--filled .aadi-status__glyph { stroke: var(--ds-text-on-selected, #fff); }
+.aadi-status--filled.aadi-status--pill { color: var(--ds-text-on-selected, #fff); background: var(--ds-bg-selected, #103f3b); border-color: var(--ds-bg-selected, #103f3b); }
+.aadi-status--filled.aadi-status--pill .aadi-status__tile { stroke: var(--ds-text-on-selected, #fff); stroke-opacity: .5; }
+.aadi-status--line { color: var(--ds-accent, #137671); }
 .aadi-status--line .aadi-status__tile { fill: none; stroke: none; }
-.aadi-status--line .aadi-status__glyph { stroke: var(--as-color); }
+.aadi-status--line .aadi-status__glyph { stroke: currentColor; transform: translate(8px, 8px) scale(2); }
 .aadi-status--emblem { flex-direction: column; gap: 14px; }
 .aadi-status--emblem .aadi-status__mark { width: var(--as-emblem); height: var(--as-emblem); }
 .aadi-status--emblem .aadi-status__label { font-size: var(--as-title); }

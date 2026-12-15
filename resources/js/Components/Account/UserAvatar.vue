@@ -13,6 +13,6 @@ watch(photo, () => { failed.value = false; });
   </span>
 </template>
 <style scoped>
-.user-avatar { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; overflow: hidden; background: #e1eeea; color: #0b3a38; font-size: 13px; font-weight: 700; }
+.user-avatar { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; overflow: hidden; background: #e1eeea; color: #0b3a38; font-size: var(--aadi-type-body); font-weight: 700; }
 .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
 </style>

@@ -68,9 +68,9 @@ function roleAction(row) {
                 <Link href="/my-listings" class="button primary">Manage listings <span aria-hidden="true">→</span></Link>
             </AccountPageHeader>
 
-            <section class="overview" aria-label="Overview">
+            <section class="overview" aria-label="Current overview">
                 <article class="lead">
-                    <p class="lead-label">Published listings</p>
+                    <p class="lead-label">Published listings · current</p>
                     <div class="lead-main">
                         <strong>{{ totals.published }}</strong>
                         <span class="lead-share" :aria-label="`${totals.published} of ${totals.total} listings are published`">
@@ -91,6 +91,7 @@ function roleAction(row) {
                 </div>
             </section>
 
+            <div class="dashboard-main">
             <section class="dashboard-section dashboard-work" aria-labelledby="work-title">
                 <header class="dashboard-section-heading"><h2 id="work-title">Next scheduled starts</h2><Link href="/provider/records" class="text-button">Open rentals &amp; jobs →</Link></header>
                 <ul v-if="upcomingRecords.length" class="dashboard-upcoming">
@@ -157,6 +158,7 @@ function roleAction(row) {
                 </div>
                 <p v-if="!analyticsEnabled" class="dashboard-note">Listing views and saves are an Aadi Plus perk.</p>
             </section>
+            </div>
 
             <div class="dashboard-lower">
                 <section class="dashboard-section" aria-labelledby="provider-roles-title">
@@ -199,18 +201,35 @@ function roleAction(row) {
     max-width: 1440px;
 }
 
+.dashboard-main {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: var(--ds-space-4);
+    align-items: start;
+}
+
+.dashboard-main > .dashboard-section,
+.dashboard-lower > .dashboard-section,
+.dashboard-settings {
+    min-width: 0;
+    padding: var(--ds-space-4);
+    border: 0;
+    border-radius: var(--ds-radius-lg);
+    background: var(--ds-bg-surface);
+}
+
 .overview {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: var(--ds-space-4);
-    margin-bottom: 32px;
+    margin-bottom: var(--ds-space-5);
 }
 
 .lead,
 .kpi {
-    border: 1px solid var(--ds-border);
+    border: 0;
     border-radius: var(--ds-radius-lg);
-    background: var(--ds-bg-surface);
+    background: var(--ds-bg-subtle);
     color: var(--ds-text);
 }
 
@@ -218,7 +237,7 @@ function roleAction(row) {
     display: grid;
     align-content: start;
     gap: var(--ds-space-3);
-    padding: var(--ds-space-5);
+    padding: var(--ds-space-4);
 }
 
 .lead-label,
@@ -226,7 +245,7 @@ function roleAction(row) {
     margin: 0;
     color: var(--ds-text-muted);
     font-size: var(--aadi-text-small);
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .lead-main {
@@ -237,9 +256,9 @@ function roleAction(row) {
 
 .lead-main > strong {
     color: var(--ds-text-strong);
-    font-size: 52px;
+    font-size: var(--aadi-type-title);
     font-variant-numeric: tabular-nums;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1;
 }
 
@@ -270,7 +289,7 @@ function roleAction(row) {
     gap: var(--ds-space-4);
     margin: var(--ds-space-2) 0 0;
     padding-top: var(--ds-space-4);
-    border-top: 1px solid var(--ds-border-subtle);
+    border-top: 1px solid var(--ds-divider);
 }
 
 .lead-sub dt {
@@ -281,16 +300,16 @@ function roleAction(row) {
 .lead-sub dd {
     margin: 4px 0 0;
     color: var(--ds-text-strong);
-    font-size: 22px;
+    font-size: var(--aadi-type-heading);
     font-variant-numeric: tabular-nums;
-    font-weight: 700;
+    font-weight: 600;
     overflow-wrap: anywhere;
 }
 
 .lead-sub dd.hint {
     margin-top: 2px;
     color: var(--ds-text-muted);
-    font-size: 11px;
+    font-size: var(--aadi-type-caption);
     font-weight: 400;
 }
 
@@ -307,20 +326,20 @@ function roleAction(row) {
     min-height: 72px;
     padding: var(--ds-space-3) var(--ds-space-4);
     text-decoration: none;
-    transition: border-color .16s var(--ds-ease), transform .16s var(--ds-ease);
+    transition: background-color .16s var(--ds-ease), transform .16s var(--ds-ease);
 }
 
 .kpi > strong {
     color: var(--ds-text-strong);
-    font-size: 26px;
+    font-size: var(--aadi-type-heading);
     font-variant-numeric: tabular-nums;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .kpi:active { transform: scale(.98); }
 
 @media (hover: hover) and (pointer: fine) {
-    .kpi:hover { border-color: var(--ds-accent); }
+    .kpi:hover { background: var(--ds-bg-hover); }
 }
 
 .dashboard-role-identity > svg,
@@ -344,12 +363,12 @@ function roleAction(row) {
 }
 
 .dashboard-work {
-    margin-bottom: 32px;
+    margin-bottom: 0;
 }
 
 .dashboard-upcoming small { color: var(--muted); font-size: var(--aadi-text-small); }
 .dashboard-upcoming { list-style: none; margin: 0; padding: 0; }
-.dashboard-upcoming li { border-top: 1px solid var(--line); }
+.dashboard-upcoming li + li { border-top: 1px solid var(--ds-divider); }
 .dashboard-upcoming a { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; color: var(--ink); text-decoration: none; }
 .dashboard-upcoming a > span { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
 .dashboard-upcoming time { flex: none; color: var(--muted); font-size: var(--aadi-text-small); }
@@ -358,7 +377,7 @@ function roleAction(row) {
 .dashboard-settings h2 {
     margin: 0;
     font-size: var(--aadi-text-heading);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.3;
 }
 
@@ -366,7 +385,7 @@ function roleAction(row) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
 }
 
@@ -378,16 +397,22 @@ function roleAction(row) {
     display: grid;
     grid-template-columns: 64px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 14px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--line);
+    gap: var(--ds-space-3);
+    padding: var(--ds-space-3) 0;
     color: var(--ink);
     text-decoration: none;
+    position: relative;
 }
 
-.dashboard-recent-row:first-child {
-    border-top: 1px solid var(--line);
+.dashboard-recent-row::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: calc(64px + var(--ds-space-3));
+    border-bottom: 1px solid var(--ds-divider);
+    content: "";
 }
+.dashboard-recent-row:last-child::after { display: none; }
 
 .dashboard-recent-row .account-recent-photo {
     width: 64px;
@@ -428,8 +453,8 @@ function roleAction(row) {
     border-radius: 5px;
     background: var(--ds-bg-subtle);
     color: var(--ds-text-muted);
-    font-size: 11px;
-    font-weight: 600;
+    font-size: var(--aadi-type-caption);
+    font-weight: 500;
     line-height: 1.4;
 }
 
@@ -452,7 +477,7 @@ function roleAction(row) {
 .dashboard-recent-price {
     font-size: var(--aadi-text-body);
     font-variant-numeric: tabular-nums;
-    font-weight: 700;
+    font-weight: 500;
     white-space: nowrap;
 }
 
@@ -470,7 +495,7 @@ function roleAction(row) {
 .dashboard-empty h3 {
     margin: 0;
     font-size: var(--aadi-text-subheading);
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .dashboard-empty p,
@@ -489,10 +514,8 @@ function roleAction(row) {
 .dashboard-lower {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(260px, .65fr);
-    gap: 32px;
-    margin-top: 36px;
-    padding-top: 24px;
-    border-top: 1px solid var(--line);
+    gap: var(--ds-space-4);
+    margin-top: var(--ds-space-4);
 }
 
 .dashboard-role-row {
@@ -501,8 +524,8 @@ function roleAction(row) {
     justify-content: space-between;
     gap: 16px;
     padding: 13px 0;
-    border-top: 1px solid var(--line);
 }
+.dashboard-role-row + .dashboard-role-row { border-top: 1px solid var(--ds-divider); }
 
 .dashboard-role-identity {
     display: flex;
@@ -530,8 +553,6 @@ function roleAction(row) {
     display: flex;
     align-items: flex-start;
     gap: 14px;
-    padding: 4px 0 0 24px;
-    border-left: 1px solid var(--line);
 }
 
 .dashboard-settings p {
@@ -539,7 +560,7 @@ function roleAction(row) {
 }
 
 .account-dashboard :is(a, button):focus-visible {
-    outline: 2px solid var(--teal);
+    outline: 2px solid var(--ds-focus);
     outline-offset: 3px;
 }
 
@@ -548,21 +569,17 @@ function roleAction(row) {
         grid-template-columns: minmax(0, 1fr);
     }
 
+    .dashboard-main,
     .dashboard-lower {
         grid-template-columns: minmax(0, 1fr);
         gap: 24px;
     }
 
-    .dashboard-settings {
-        padding: 22px 0 0;
-        border-top: 1px solid var(--line);
-        border-left: 0;
-    }
 }
 
 @media (max-width: 600px) {
     .overview {
-        margin-bottom: 24px;
+        margin-bottom: var(--ds-space-5);
     }
 
     .lead {
@@ -570,7 +587,7 @@ function roleAction(row) {
     }
 
     .lead-main > strong {
-        font-size: 42px;
+        font-size: var(--aadi-type-title);
     }
 
     .lead-sub {
@@ -582,14 +599,15 @@ function roleAction(row) {
     }
 
     .dashboard-section-heading .text-button {
-        font-size: 12px;
+        font-size: var(--aadi-type-caption);
         text-align: right;
     }
 
     .dashboard-recent-row {
         grid-template-columns: 54px minmax(0, 1fr);
-        gap: 10px;
+        gap: var(--ds-space-3);
     }
+    .dashboard-recent-row::after { left: calc(54px + var(--ds-space-3)); }
 
     .dashboard-recent-row .account-recent-photo {
         width: 54px;

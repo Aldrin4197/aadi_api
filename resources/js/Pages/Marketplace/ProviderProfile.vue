@@ -7,6 +7,7 @@ import ProviderBadge from '@/Components/Account/ProviderBadge.vue';
 import AadiPlusBadge from '@/Components/Badges/AadiPlusBadge.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import Layout from '@/Layouts/MarketplaceLayout.vue';
+import WorkspaceBreadcrumbs from '@/Components/Shell/WorkspaceBreadcrumbs.vue';
 import UserAvatar from '@/Components/Account/UserAvatar.vue';
 import ProfileFeed from '@/Components/Marketplace/ProfileFeed.vue';
 import AvatarEditor from '@/Components/Account/AvatarEditor.vue';
@@ -47,6 +48,7 @@ const labels = { spaces: 'Properties', haul: 'Vehicles', raketeer: 'Rakets' };
     <Layout>
         <Head :title="`${provider.name} - Profile`" />
         <main class="content provider-profile">
+            <WorkspaceBreadcrumbs v-if="page.url.split('?')[0] === '/profile'" workspace="account" />
             <Link href="/explore" class="profile-back">← Explore listings</Link>
             <div v-if="isOwner && profileIncomplete" class="profile-notice" role="status">
                 <span>Complete your birthdate, sex assigned at birth, city and full address to use account features. Your city may be public; the other details are private.</span>
@@ -157,12 +159,12 @@ const labels = { spaces: 'Properties', haul: 'Vehicles', raketeer: 'Rakets' };
 
 .profile-back {
     color: var(--teal);
-    font-size: 13px;
+    font-size: var(--aadi-type-body);
     font-weight: 600;
     text-decoration: none;
 }
 
-.profile-notice { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:20px; padding:14px 16px; border:1px solid #d5e5dc; border-radius:12px; background:#f0f8f3; color:#244b42; font-size:14px; line-height:1.5; }
+.profile-notice { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:20px; padding:14px 16px; border:1px solid var(--ds-border, var(--line)); border-radius:var(--ds-radius-xl, 16px); background:var(--ds-bg-subtle, #f0f8f3); color:var(--ds-text, #244b42); font-size:var(--aadi-type-body); line-height:1.5; }
 .profile-notice span { flex:1 1 260px; }
 .profile-notice button { min-height:44px; padding:8px 14px; border:1px solid #137671; border-radius:8px; background:#fff; color:#12675f; font-weight:700; cursor:pointer; }
 .provider-overview {
@@ -173,7 +175,7 @@ const labels = { spaces: 'Properties', haul: 'Vehicles', raketeer: 'Rakets' };
     margin-top: 20px;
     padding: 28px;
     border: 1px solid var(--ds-border, var(--line));
-    border-radius: 20px;
+    border-radius: var(--ds-radius-xl, 16px);
     background: var(--ds-bg-surface, #fff);
 }
 
@@ -188,7 +190,7 @@ const labels = { spaces: 'Properties', haul: 'Vehicles', raketeer: 'Rakets' };
 .provider-header :deep(.user-avatar) {
     width: 112px;
     height: 112px;
-    font-size: 32px;
+    font-size: var(--aadi-type-title);
     box-shadow: 0 0 0 4px var(--ds-bg-surface, #fff), 0 0 0 5px var(--ds-border, var(--line));
 }
 
@@ -233,20 +235,20 @@ const labels = { spaces: 'Properties', haul: 'Vehicles', raketeer: 'Rakets' };
 }
 .profile-actions { display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px; }
 .profile-more { position:relative; }
-.trust-score { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border:1px solid var(--ds-border, var(--line)); border-radius:999px; background:var(--ds-bg-subtle, #f4f8f6); color:var(--muted); font-size:13px; white-space:nowrap; }
+.trust-score { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border:1px solid var(--ds-border, var(--line)); border-radius:999px; background:var(--ds-bg-subtle, #f4f8f6); color:var(--muted); font-size:var(--aadi-type-body); white-space:nowrap; }
 .trust-score strong { color:var(--ink); font-variant-numeric:tabular-nums; }
-.profile-more summary { display:flex; align-items:center; justify-content:center; width:44px; height:44px; border:1px solid var(--line); border-radius:50%; background:#fff; color:var(--ink); cursor:pointer; list-style:none; }
+.profile-more summary { display:flex; align-items:center; justify-content:center; width:44px; height:44px; border:1px solid var(--ds-border, var(--line)); border-radius:50%; background:var(--ds-bg-surface, #fff); color:var(--ds-text, var(--ink)); cursor:pointer; list-style:none; }
 .more-dots { width:20px; height:20px; fill:currentColor; }
 .profile-more summary::-webkit-details-marker { display:none; }
-.profile-more-menu { position:absolute; z-index:20; right:0; top:calc(100% + 6px); width:240px; padding:6px; border:1px solid var(--line); border-radius:10px; background:#fff; box-shadow:0 12px 30px #193e3b20; }
-.profile-more-menu :is(button,a) { display:block; width:100%; min-height:44px; padding:10px 12px; border:0; border-radius:6px; background:transparent; color:var(--ink); font:inherit; font-size:13px; font-weight:600; text-align:left; text-decoration:none; cursor:pointer; }
+.profile-more-menu { position:absolute; z-index:20; right:0; top:calc(100% + 6px); width:240px; padding:6px; border:1px solid var(--ds-border, var(--line)); border-radius:var(--ds-radius-xl, 16px); background:var(--ds-bg-surface, #fff); box-shadow:var(--ds-shadow, 0 12px 30px #193e3b20); }
+.profile-more-menu :is(button,a) { display:block; width:100%; min-height:44px; padding:10px 12px; border:0; border-radius:6px; background:transparent; color:var(--ink); font:inherit; font-size:var(--aadi-type-body); font-weight:600; text-align:left; text-decoration:none; cursor:pointer; }
 .profile-more-menu :is(button,a):hover { background:#eff5f1; }
 .profile-dialog { width:min(600px, calc(100% - 32px)); max-height:calc(100dvh - 32px); padding:0; border:1px solid #dce7e4; border-radius:14px; background:#fff; color:#193e3b; box-shadow:0 24px 64px #193e3b30; overflow:auto; }
 .profile-dialog::backdrop { background:#102a2870; }
 .profile-dialog-content { padding:24px; }
 .profile-dialog-content > header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
-.profile-dialog-content > header h2 { margin:0; font-size:20px; font-weight:700; }
-.profile-dialog-content > header button { width:44px; height:44px; flex:none; border:0; border-radius:8px; background:transparent; color:inherit; font-size:26px; cursor:pointer; }
+.profile-dialog-content > header h2 { margin:0; font-size:var(--aadi-type-heading); font-weight:700; }
+.profile-dialog-content > header button { width:44px; height:44px; flex:none; border:0; border-radius:8px; background:transparent; color:inherit; font-size:var(--aadi-type-heading); cursor:pointer; }
 .profile-dialog :deep(textarea) { width:100%; padding:10px 12px; border:1px solid #cbded9; border-radius:9px; font:inherit; }
 .profile-dialog :deep(.city-search-panel) { max-width:100%; }
 .profile-dialog :is(button,input,select,textarea,a):focus-visible { outline:2px solid #137671; outline-offset:2px; }
@@ -257,7 +259,7 @@ const labels = { spaces: 'Properties', haul: 'Vehicles', raketeer: 'Rakets' };
     margin-top: 16px;
     padding: 24px 28px;
     border: 1px solid var(--ds-border, var(--line));
-    border-radius: 16px;
+    border-radius: var(--ds-radius-xl, 16px);
     background: var(--ds-bg-surface, #fff);
 }
 
@@ -290,44 +292,10 @@ const labels = { spaces: 'Properties', haul: 'Vehicles', raketeer: 'Rakets' };
     padding-top: 40px;
 }
 .portfolio-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; }
-.portfolio-add { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 14px; border:1px solid var(--line); border-radius:8px; color:var(--teal); font-size:13px; font-weight:700; }
-.portfolio-intro { margin:8px 0 0; color:var(--muted); font-size:13px; }
+.portfolio-add { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 14px; border:1px solid var(--line); border-radius:8px; color:var(--teal); font-size:var(--aadi-type-body); font-weight:700; }
+.portfolio-intro { margin:8px 0 0; color:var(--muted); font-size:var(--aadi-type-body); }
 
-.provider-tabs {
-    display: flex;
-    gap: 18px;
-    margin: 12px 0 20px;
-    overflow-x: auto;
-    border-bottom: 1px solid var(--line);
-    scrollbar-width: thin;
-}
-
-.provider-tabs a {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: 5px;
-    min-height: 44px;
-    padding: 10px 2px 9px;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    color: var(--muted);
-    font-size: var(--aadi-text-body);
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-.provider-tabs a span {
-    color: inherit;
-    font-size: var(--aadi-text-small);
-    font-weight: 500;
-}
-
-.provider-tabs a[aria-current="page"] {
-    border-bottom-color: var(--teal);
-    color: var(--teal);
-}
+.provider-tabs { margin-top: var(--ds-space-3); }
 
 .provider-grid {
     display: grid;
@@ -342,8 +310,8 @@ const labels = { spaces: 'Properties', haul: 'Vehicles', raketeer: 'Rakets' };
     grid-template-rows: auto 1fr;
     min-width: 0;
     overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 16px;
+    border: 1px solid var(--ds-border, var(--line));
+    border-radius: var(--ds-radius-xl, 16px);
     background: var(--ds-bg-surface, #fff);
     transition: border-color 160ms ease, transform 160ms cubic-bezier(.23, 1, .32, 1);
 }
@@ -454,7 +422,7 @@ const labels = { spaces: 'Properties', haul: 'Vehicles', raketeer: 'Rakets' };
     .provider-header :deep(.user-avatar) {
         width: 88px;
         height: 88px;
-        font-size: 26px;
+        font-size: var(--aadi-type-heading);
     }
 }
 
@@ -471,8 +439,5 @@ const labels = { spaces: 'Properties', haul: 'Vehicles', raketeer: 'Rakets' };
         gap: 16px;
     }
 
-    .provider-tabs {
-        gap: 16px;
-    }
 }
 </style>

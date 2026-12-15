@@ -56,8 +56,7 @@ function remove(id) {
 <template>
     <Layout><Head title="Calendar" />
         <main class="account-page">
-            <AccountPageHeader title="Calendar" description="Keep track of accepted requests and your private events." />
-            <p class="calendar-intro">Accepted requests appear automatically. Personal events are visible only to you and do not block availability. Times use {{ timezone }}.</p>
+            <AccountPageHeader title="Calendar" />
             <div class="calendar-layout">
                 <section class="account-panel calendar-panel" aria-label="Calendar">
                     <div class="calendar-month">
@@ -74,7 +73,7 @@ function remove(id) {
                         <h3>{{ editing ? 'Edit personal event' : 'New personal event' }}</h3>
                         <label>Title<input v-model="form.title" maxlength="120" required /></label>
                         <label>Date<input v-model="form.event_date" type="date" required /></label>
-                        <label>Time (optional)<input v-model="form.event_time" type="time" /></label>
+                        <label>Time (optional, {{ timezone }})<input v-model="form.event_time" type="time" /></label>
                         <label>Note (optional)<textarea v-model="form.note" maxlength="2000" rows="3"></textarea></label>
                         <div v-if="Object.keys(form.errors).length" class="notice error" role="alert"><p v-for="(error, key) in form.errors" :key="key">{{ error }}</p></div>
                         <div class="event-actions"><button class="button primary" :disabled="form.processing">{{ form.processing ? 'Saving…' : 'Save event' }}</button><button type="button" class="button" :disabled="form.processing" @click="adding = false; editing = null">Cancel</button></div>
@@ -83,7 +82,7 @@ function remove(id) {
                         v-if="!selectedEvents.length"
                         :icon="accountIcons.calendar"
                         title="Nothing scheduled"
-                        description="Choose another date or add a personal event to your calendar."
+                        description=""
                     />
                     <div v-if="Object.keys(deleteForm.errors).length" class="notice error" role="alert"><p v-for="(error, key) in deleteForm.errors" :key="key">{{ error }}</p></div>
                     <article v-for="event in selectedEvents" :key="`${event.kind}-${event.id}`" class="event">
@@ -105,13 +104,12 @@ function remove(id) {
 </template>
 
 <style scoped>
-.calendar-intro { color:var(--muted); line-height:1.6; font-size:var(--aadi-text-body); margin:0 0 22px; max-width:76ch; }
 .calendar-layout { display:grid; grid-template-columns:minmax(280px, 1fr) minmax(0, 1.15fr); gap:20px; align-items:start; }
 .calendar-panel,.agenda { padding:20px; min-width:0; }
 .calendar-month,.agenda-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .calendar-month h2,.agenda h2 { margin:0; font-size:var(--aadi-text-heading); }
 .calendar-step { width:44px; height:44px; padding:0; }
-.calendar-step svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.calendar-step svg { width:var(--aadi-icon-size); height:var(--aadi-icon-size); fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .calendar-month button:disabled { opacity:.4; }
 .calendar-key,.agenda-kicker,.event-kind { font-size:var(--aadi-text-small); color:var(--muted); }
 .calendar-key span { color:#db8c20; }
@@ -123,11 +121,11 @@ function remove(id) {
 .event .event-kind { color:var(--teal); font-weight:700; }
 .event-note { white-space:pre-wrap; }
 .event a { color:var(--teal); text-decoration:underline; font-weight:700; }
-.event-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:12px; font-size:13px; }
+.event-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:12px; font-size:var(--aadi-type-body); }
 .danger-button { color:#9e342b!important; border-color:#e7c4c0!important; }
 .event-form { display:grid; gap:12px; padding:18px 0; }
 .event-form h3 { margin:0; font-size:var(--aadi-text-subheading); }
-.event-form label { display:grid; gap:5px; font-size:13px; font-weight:700; }
-.event-form input,.event-form textarea { width:100%; min-height:44px; border:1px solid #c9dbd8; border-radius:8px; padding:10px; font-size:16px; }
+.event-form label { display:grid; gap:5px; font-size:var(--aadi-type-body); font-weight:700; }
+.event-form input,.event-form textarea { width:100%; min-height:44px; border:1px solid #c9dbd8; border-radius:8px; padding:10px; font-size:var(--aadi-type-body); }
 @media(max-width:700px) { .calendar-layout { grid-template-columns:1fr; } .calendar-panel,.agenda { padding:16px; } }
 </style>

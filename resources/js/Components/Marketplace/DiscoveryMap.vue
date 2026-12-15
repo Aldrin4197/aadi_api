@@ -145,7 +145,7 @@ function search(){const c=map.getCenter();emit('search',[c.lat,c.lng]);}
 .aadi-map .map-reset { position:absolute; z-index:500; top:104px; left:10px; display:grid; place-items:center; width:42px; height:42px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--aadi-dark,#0b3a38); box-shadow:0 3px 12px #0b3a3814; cursor:pointer; }
 .map-explorer .aadi-map .map-reset { left:auto; right:10px; top:154px; }
 .aadi-map .map-search { border-radius:999px; border-color:var(--line); box-shadow:0 3px 12px #0b3a3814; }
-.aadi-map .leaflet-control-attribution { background:#fffffff0; color:#536661; font-size:10px; }
+.aadi-map .leaflet-control-attribution { background:#fffffff0; color:#536661; font-size:var(--aadi-type-caption); }
 @media(max-width:700px), (max-width:950px) and (max-height:550px) { .map-explorer .aadi-map .map-reset { top:180px; right:12px; } }
 </style>
 
@@ -154,9 +154,9 @@ function search(){const c=map.getCenter();emit('search',[c.lat,c.lng]);}
 .aadi-category-pin svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:width .15s ease,height .15s ease}
 .aadi-map .aadi-category-pin.selected{background:#137671;color:white;box-shadow:0 0 0 4px #f6ca52,0 3px 9px #0004}
 .aadi-map .aadi-category-pin.is-unavailable { background:#eee; border-color:#6f6561; color:#655a56; }
-.aadi-map .aadi-category-pin.is-unavailable::after { content:'×'; position:absolute; right:-3px; bottom:-3px; display:grid; place-items:center; width:17px; height:17px; border:2px solid white; border-radius:50%; background:#775a50; color:white; font-size:14px; font-weight:700; line-height:1; }
+.aadi-map .aadi-category-pin.is-unavailable::after { content:'×'; position:absolute; right:-3px; bottom:-3px; display:grid; place-items:center; width:17px; height:17px; border:2px solid white; border-radius:50%; background:#775a50; color:white; font-size:var(--aadi-type-body); font-weight:700; line-height:1; }
 .aadi-map .aadi-category-pin.is-unavailable.selected { box-shadow:0 0 0 4px #f6ca52,0 3px 9px #0004; }
-.aadi-category-pin.selected svg{width:24px;height:24px}.aadi-category-pin:focus-visible{outline:3px solid #f59e42;outline-offset:5px}
+.aadi-category-pin.selected svg{width:var(--aadi-icon-size);height:var(--aadi-icon-size)}.aadi-category-pin:focus-visible{outline:3px solid #f59e42;outline-offset:5px}
 .aadi-map .directions-origin { display:grid; place-items:center; }
 .aadi-map .directions-location span { width:18px; height:18px; border:3px solid white; border-radius:50%; background:#1676d2; box-shadow:0 0 0 5px #1676d233,0 2px 6px #0005; }
 .aadi-map .directions-pin svg { width:32px; height:32px; fill:#137671; stroke:#fff; stroke-width:1.6; filter:drop-shadow(0 2px 2px #0005); }

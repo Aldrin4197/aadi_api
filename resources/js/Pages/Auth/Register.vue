@@ -5,6 +5,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import PasswordInput from '@/Components/PasswordInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 
 defineProps<{ socialProviders?: string[] }>();
@@ -41,12 +42,14 @@ const submit = () => {
                     type="text"
                     class="mt-1 block w-full"
                     v-model="form.name"
+                    :aria-invalid="!!form.errors.name"
+                    :aria-describedby="form.errors.name ? 'name-error' : undefined"
                     required
                     autofocus
                     autocomplete="name"
                 />
 
-                <InputError class="mt-2" :message="form.errors.name" />
+                <InputError id="name-error" class="mt-2" :message="form.errors.name" />
             </div>
 
             <div class="mt-4">
@@ -57,33 +60,36 @@ const submit = () => {
                     type="email"
                     class="mt-1 block w-full"
                     v-model="form.email"
+                    :aria-invalid="!!form.errors.email"
+                    :aria-describedby="form.errors.email ? 'email-error' : undefined"
                     required
                     autocomplete="username"
                 />
 
-                <InputError class="mt-2" :message="form.errors.email" />
+                <InputError id="email-error" class="mt-2" :message="form.errors.email" />
             </div>
 
             <div class="mt-4">
                 <InputLabel for="birth_date" value="Birthdate" />
-                <TextInput id="birth_date" type="date" class="mt-1 block w-full" v-model="form.birth_date" required autocomplete="bday" />
-                <p class="mt-2 text-sm text-gray-600">You must be at least 18 to register. Your birthdate is private.</p>
-                <InputError class="mt-2" :message="form.errors.birth_date" />
+                <TextInput id="birth_date" type="date" class="mt-1 block w-full" v-model="form.birth_date" :aria-invalid="!!form.errors.birth_date" :aria-describedby="form.errors.birth_date ? 'birth-help birth-error' : 'birth-help'" required autocomplete="bday" />
+                <p id="birth-help" class="mt-2 text-sm text-gray-600">You must be at least 18 to register. Your birthdate is private.</p>
+                <InputError id="birth-error" class="mt-2" :message="form.errors.birth_date" />
             </div>
 
             <div class="mt-4">
                 <InputLabel for="password" value="Password" />
 
-                <TextInput
+                <PasswordInput
                     id="password"
-                    type="password"
                     class="mt-1 block w-full"
                     v-model="form.password"
+                    :aria-invalid="!!form.errors.password"
+                    :aria-describedby="form.errors.password ? 'password-error' : undefined"
                     required
                     autocomplete="new-password"
                 />
 
-                <InputError class="mt-2" :message="form.errors.password" />
+                <InputError id="password-error" class="mt-2" :message="form.errors.password" />
             </div>
 
             <div class="mt-4">
@@ -92,16 +98,18 @@ const submit = () => {
                     value="Confirm Password"
                 />
 
-                <TextInput
+                <PasswordInput
                     id="password_confirmation"
-                    type="password"
                     class="mt-1 block w-full"
                     v-model="form.password_confirmation"
+                    :aria-invalid="!!form.errors.password_confirmation"
+                    :aria-describedby="form.errors.password_confirmation ? 'password-confirmation-error' : undefined"
                     required
                     autocomplete="new-password"
                 />
 
                 <InputError
+                    id="password-confirmation-error"
                     class="mt-2"
                     :message="form.errors.password_confirmation"
                 />

@@ -25,8 +25,8 @@ const unavailable = day => props.unavailableRanges.some(range => day >= range.st
 
 <style scoped>
 .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
-.weekday { padding:8px 0; text-align:center; font-size:12px; font-weight:700; color:var(--ds-text-muted,#586e6c); }
-.calendar-day { position:relative; min-width:0; min-height:44px; border:1px solid transparent; border-radius:10px; color:var(--ds-text,#0b3a38); font-size:14px; touch-action:manipulation; }
+.weekday { padding:8px 0; text-align:center; font-size:var(--aadi-type-caption); font-weight:700; color:var(--ds-text-muted,#586e6c); }
+.calendar-day { position:relative; min-width:0; min-height:44px; border:1px solid transparent; border-radius:10px; color:var(--ds-text,#0b3a38); font-size:var(--aadi-type-body); touch-action:manipulation; }
 .calendar-day.today { border-color:var(--ds-accent,#137671); }
 .calendar-day.selected { background:var(--ds-accent-strong,#137671); color:white; }
 .calendar-day:disabled { color:var(--ds-text-muted,#a0aeac); opacity:.55; cursor:not-allowed; }

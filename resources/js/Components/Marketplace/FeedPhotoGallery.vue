@@ -48,8 +48,8 @@ async function open(index) {
 .feed-photo:focus-visible { outline:3px solid #137671; outline-offset:-3px; }
 .feed-photo-dialog { width:min(900px, calc(100% - 32px)); max-height:calc(100dvh - 32px); padding:0; overflow:auto; border:1px solid #dce7e4; border-radius:14px; background:#fff; color:#193e3b; box-shadow:0 24px 64px #193e3b30; }
 .feed-photo-dialog::backdrop { background:#102a28b3; }
-.feed-photo-dialog header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 12px 6px 20px; font-size:14px; font-weight:700; overflow-wrap:anywhere; }
-.feed-photo-dialog header button { flex:none; width:44px; height:44px; border:0; border-radius:8px; background:transparent; color:inherit; font-size:26px; cursor:pointer; }
+.feed-photo-dialog header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 12px 6px 20px; font-size:var(--aadi-type-body); font-weight:700; overflow-wrap:anywhere; }
+.feed-photo-dialog header button { flex:none; width:44px; height:44px; border:0; border-radius:8px; background:transparent; color:inherit; font-size:var(--aadi-type-heading); cursor:pointer; }
 .feed-photo-dialog :deep(.listing-gallery) { padding:0 16px 16px; }
 .feed-photo-dialog :deep(.gallery-stage) { max-height:calc(100dvh - 200px); }
 .feed-photo-dialog :deep(.gallery-thumbnails) { margin-bottom:0; }

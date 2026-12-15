@@ -52,6 +52,28 @@ class AccountDashboardTest extends TestCase
         }
     }
 
+    public function test_edit_link_opens_the_authorized_listing_in_the_management_workspace(): void
+    {
+        $this->withoutVite();
+        $owner = User::factory()->create(['landlord_status'=>'approved']);
+        $other = User::factory()->create(['landlord_status'=>'approved']);
+        $listing = $this->listing($owner, 'spaces');
+
+        $this->actingAs($owner)->get('/my-listings/spaces/'.$listing->id.'/edit')
+            ->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->component('Marketplace/Manage')
+                ->where('initialEdit.listing.id', (string) $listing->id)
+                ->where('initialEdit.approved', true)
+                ->has('listingTypes.spaces')
+                ->has('rentalPeriods'));
+        $this->actingAs($other)->get('/my-listings/spaces/'.$listing->id.'/edit')->assertForbidden();
+        $admin = User::factory()->create(['is_admin'=>true]);
+        $this->actingAs($admin)->get('/my-listings/spaces/'.$listing->id.'/edit')
+            ->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->component('Marketplace/Manage')->where('initialEdit.listing.id', (string) $listing->id));
+        $this->actingAs($owner)->get('/my-listings/spaces/new')->assertInertia(fn (Assert $page) => $page->component('Marketplace/Form'));
+    }
+
     public function test_dashboard_summarizes_private_provider_work_and_filters_records(): void
     {
         $this->withoutVite();

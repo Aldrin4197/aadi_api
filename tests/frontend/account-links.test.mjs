@@ -64,6 +64,19 @@ test('mobile tabs keep core destinations visible and expose role-aware quick nav
     }
 });
 
+test('floating mobile navigation reserves its safe-area space and keeps touch targets', async () => {
+    const css = await readFile(new URL('../../resources/css/mobile-navigation.css', import.meta.url), 'utf8');
+    const navigation = await readFile(new URL('../../resources/js/Components/Account/MobileBottomNavigation.vue', import.meta.url), 'utf8');
+    assert.match(css, /--mobile-navigation-height:calc\(76px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+    assert.match(css, /\.marketplace\.has-mobile-navigation \{ padding-bottom:var\(--mobile-navigation-height\)/);
+    assert.match(css, /bottom:calc\(12px \+ env\(safe-area-inset-bottom, 0px\)\)/);
+    assert.match(css, /\.mobile-bottom-nav-link \{[\s\S]*?min-height:54px/);
+    assert.match(css, /\.mobile-quick-handle \{[^}]*min-height:44px[^}]*touch-action:none/);
+    assert.match(navigation, /aria-label="Close quick navigation"/);
+    assert.match(css, /\.mobile-bottom-nav-link\[aria-current="page"\] \{ background:var\(--ds-bg-subtle\)/);
+    assert.match(navigation, /@keydown\.esc\.stop\.prevent="closeQuickMenu"/);
+});
+
 test('inbox sections remain available on requests, messages, and message threads', async () => {
     const root = new URL('../../resources/js/', import.meta.url);
     const [navigation, requests, messages, thread] = await Promise.all([
@@ -78,4 +91,20 @@ test('inbox sections remain available on requests, messages, and message threads
     assert.match(requests, /<InboxNavigation active="requests"/);
     assert.match(messages, /<InboxNavigation active="messages"/);
     assert.match(thread, /<InboxNavigation active="messages"/);
+});
+
+test('marketplace and account sidebars share their saved collapse state', async () => {
+    const root = new URL('../../resources/', import.meta.url);
+    const [marketplace, account, shell] = await Promise.all([
+        readFile(new URL('js/Layouts/MarketplaceLayout.vue', root), 'utf8'),
+        readFile(new URL('js/Layouts/AccountLayout.vue', root), 'utf8'),
+        readFile(new URL('css/shell.css', root), 'utf8'),
+    ]);
+    for (const layout of [marketplace, account]) {
+        assert.match(layout, /useSidebarCollapse\('aadi-account-compact'\)/);
+        assert.match(layout, /:compact="compact"/);
+        assert.match(layout, /:aria-expanded="!compact"/);
+    }
+    assert.match(shell, /\.has-map-rail\.account-compact \{ --map-rail-width: var\(--ds-sidebar-w-compact\)/);
+    assert.match(shell, /\.has-map-rail \{ --map-rail-width: var\(--ds-sidebar-w\)/);
 });

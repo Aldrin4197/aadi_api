@@ -11,14 +11,37 @@
 @plugin "@tailwindcss/forms";
 
 :root {
-  --aadi-text-small: 0.8125rem;
-  --aadi-text-body: 0.9375rem;
-  --aadi-text-heading: 1.25rem;
-  --aadi-text-subheading: 1rem;
-  --aadi-text-page-title: clamp(1.75rem, 3vw, 2.125rem);
+  --aadi-type-caption: 0.8125rem;
+  --aadi-type-body: 1rem;
+  --aadi-type-subheading: 1.1875rem;
+  --aadi-type-heading: 1.4375rem;
+  --aadi-type-section: 1.75rem;
+  --aadi-type-title: 2.0625rem;
+  --aadi-type-display: 2.5rem;
+  --aadi-type-display-large: 3rem;
+  --aadi-icon-size: 20px;
+  --aadi-modal-backdrop-blur: 4px;
+  --aadi-text-small: var(--aadi-type-caption);
+  --aadi-text-body: var(--aadi-type-body);
+  --aadi-text-heading: var(--aadi-type-heading);
+  --aadi-text-subheading: var(--aadi-type-subheading);
+  --aadi-text-page-title: var(--aadi-type-title);
 }
 
 @theme {
+  --text-xs: var(--aadi-type-caption);
+  --text-sm: var(--aadi-type-body);
+  --text-base: var(--aadi-type-body);
+  --text-lg: var(--aadi-type-subheading);
+  --text-xl: var(--aadi-type-heading);
+  --text-2xl: var(--aadi-type-section);
+  --text-3xl: var(--aadi-type-title);
+  --text-4xl: var(--aadi-type-display);
+  --text-5xl: var(--aadi-type-display-large);
+  --text-6xl: var(--aadi-type-display-large);
+  --text-7xl: var(--aadi-type-display-large);
+  --text-8xl: var(--aadi-type-display-large);
+  --text-9xl: var(--aadi-type-display-large);
   --font-sans: 'Quicksand', 'Figtree', ui-sans-serif, system-ui, sans-serif,
     'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   --color-aadi-teal: #1FA6A0;
@@ -67,6 +90,11 @@
 
 dialog, [role="dialog"], dialog [scroll-region], dialog .thread {
   scrollbar-width: none;
+}
+
+dialog:modal::backdrop {
+  -webkit-backdrop-filter: blur(var(--aadi-modal-backdrop-blur));
+  backdrop-filter: blur(var(--aadi-modal-backdrop-blur));
 }
 dialog::-webkit-scrollbar, [role="dialog"]::-webkit-scrollbar,
 dialog [scroll-region]::-webkit-scrollbar, dialog .thread::-webkit-scrollbar {

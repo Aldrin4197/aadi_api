@@ -67,10 +67,6 @@ const description = computed(() => isProvider.value
 .requests-guidance p { max-width:72ch; margin:0; color:var(--muted); font-size:var(--aadi-text-small); line-height:1.55; }
 .requests-guidance .text-button { flex:none; }
 .requests-list { display:grid; gap:7px; }
-.request-tabs { display:flex; gap:20px; margin:0 0 10px; border-bottom:1px solid var(--line); }
-.request-tab { display:inline-flex; align-items:center; min-height:42px; margin-bottom:-1px; border-bottom:2px solid transparent; color:var(--muted); font-size:var(--aadi-text-small); font-weight:650; text-decoration:none; }
-.request-tab.is-active { border-bottom-color:var(--teal); color:var(--teal); }
-.request-tab:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .requests-panel:focus { outline:none; }
 @media(max-width:700px) { .requests-guidance { align-items:flex-start; flex-direction:column; gap:8px; } }
 </style>

@@ -156,13 +156,13 @@ onBeforeUnmount(() => { dialog.value?.close(); window.document.body.style.overfl
 .ticket { margin:auto; width:min(1040px, calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain; border:0; border-radius:var(--ds-radius-xl); padding:0; background:var(--ds-bg-surface); color:var(--ds-text); font-family:Quicksand, system-ui, sans-serif; box-shadow:var(--ds-shadow); }
 .ticket::backdrop { background:var(--ds-overlay); }
 .ticket header { display:flex; justify-content:space-between; gap:20px; padding:22px 24px; border-bottom:1px solid var(--ds-border); }
-.ref { font-size:12px; color:var(--ds-text-muted); margin:0 0 6px; font-weight:700; letter-spacing:.03em; }
-.ticket h2 { font-size:22px; font-weight:700; margin:0; overflow-wrap:anywhere; }
-.who { margin:10px 0 0; font-size:13px; color:var(--ds-text); }
+.ref { font-size:var(--aadi-type-caption); color:var(--ds-text-muted); margin:0 0 6px; font-weight:700; letter-spacing:.03em; }
+.ticket h2 { font-size:var(--aadi-type-heading); font-weight:700; margin:0; overflow-wrap:anywhere; }
+.who { margin:10px 0 0; font-size:var(--aadi-type-body); color:var(--ds-text); }
 .who a { color:var(--ds-accent); text-decoration:underline; }
-.tag { margin-left:10px; padding:3px 8px; border-radius:999px; background:var(--ds-good-bg); color:var(--ds-good); font-size:11px; font-weight:700; }
+.tag { margin-left:10px; padding:3px 8px; border-radius:999px; background:var(--ds-good-bg); color:var(--ds-good); font-size:var(--aadi-type-caption); font-weight:700; }
 .tag.plain { background:var(--ds-bg-subtle); color:var(--ds-text-muted); }
-.close { width:var(--ds-control-h); height:var(--ds-control-h); font-size:26px; flex:none; border-radius:var(--ds-radius-md); cursor:pointer; background:transparent; color:var(--ds-text); border-color:transparent; }
+.close { width:var(--ds-control-h); height:var(--ds-control-h); font-size:var(--aadi-type-heading); flex:none; border-radius:var(--ds-radius-md); cursor:pointer; background:transparent; color:var(--ds-text); border-color:transparent; }
 .grid { display:grid; grid-template-columns:minmax(0, 1fr) 290px; }
 .main { padding:20px 24px; min-width:0; display:flex; flex-direction:column; gap:16px; }
 aside { padding:20px 22px; background:var(--ds-bg-subtle); border-left:1px solid var(--ds-border); display:flex; flex-direction:column; gap:16px; }
@@ -171,28 +171,28 @@ aside { padding:20px 22px; background:var(--ds-bg-subtle); border-left:1px solid
 .bubble.original { background:var(--ds-bg-surface); border:1px solid var(--ds-border); }
 .bubble.reply { background:var(--ds-info-bg); align-self:flex-end; color:var(--ds-info); }
 .bubble.note { background:var(--ds-warn-bg); align-self:flex-end; color:var(--ds-warn-text); }
-.bubble p { margin:6px 0 0; font-size:13px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
-.meta { display:block; font-size:11px; color:var(--ds-text-muted); }
+.bubble p { margin:6px 0 0; font-size:var(--aadi-type-body); line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+.meta { display:block; font-size:var(--aadi-type-caption); color:var(--ds-text-muted); }
 .meta em { margin-left:8px; font-style:normal; font-weight:700; }
 .meta em.ok { color:var(--ds-good); }
 .meta em.warn { color:var(--ds-warn-text); }
-.event { margin:0; text-align:center; font-size:12px; color:var(--ds-text-muted); }
-.event span { display:block; font-size:11px; color:var(--ds-text-muted); }
+.event { margin:0; text-align:center; font-size:var(--aadi-type-caption); color:var(--ds-text-muted); }
+.event span { display:block; font-size:var(--aadi-type-caption); color:var(--ds-text-muted); }
 .composer { display:flex; flex-direction:column; gap:10px; }
 .kinds { align-self:flex-start; }
 .ticket textarea, .ticket select { width:100%; }
 .ticket select { min-height:var(--ds-control-h); }
 .composer-foot { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-.composer-foot small { color:var(--ds-text-muted); font-size:12px; }
-.error { color:var(--ds-danger-text); font-size:13px; margin:0; }
-aside label { display:grid; gap:6px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ds-text-muted); }
-.assign { display:flex; flex-direction:column; gap:6px; font-size:12px; }
-.assign span { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ds-text-muted); }
-.assign strong { font-size:14px; }
-aside dl { margin:0; display:grid; gap:4px; font-size:12px; }
-aside dt { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ds-text-muted); margin-top:8px; }
+.composer-foot small { color:var(--ds-text-muted); font-size:var(--aadi-type-caption); }
+.error { color:var(--ds-danger-text); font-size:var(--aadi-type-body); margin:0; }
+aside label { display:grid; gap:6px; font-size:var(--aadi-type-caption); font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ds-text-muted); }
+.assign { display:flex; flex-direction:column; gap:6px; font-size:var(--aadi-type-caption); }
+.assign span { font-size:var(--aadi-type-caption); font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ds-text-muted); }
+.assign strong { font-size:var(--aadi-type-body); }
+aside dl { margin:0; display:grid; gap:4px; font-size:var(--aadi-type-caption); }
+aside dt { font-size:var(--aadi-type-caption); font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ds-text-muted); margin-top:8px; }
 aside dd { margin:0; }
-.loading, .load-error { padding:48px 24px; text-align:center; font-size:14px; color:var(--ds-text-muted); margin:0; }
+.loading, .load-error { padding:48px 24px; text-align:center; font-size:var(--aadi-type-body); color:var(--ds-text-muted); margin:0; }
 .load-error { color:var(--ds-danger-text); }
 .load-error button { margin-left:8px; text-decoration:underline; color:var(--ds-accent); cursor:pointer; background:transparent; border-color:transparent; }
 .ticket button:disabled, .ticket select:disabled { opacity:.55; cursor:not-allowed; }

@@ -56,21 +56,21 @@ const policy = computed(() => parsePublicDocument(props.document.content));
 <style scoped>
 .policy-page { max-width:1200px; margin:0 auto; padding:64px 32px 100px; }
 .policy-header { max-width:840px; margin:0 0 56px; }
-.policy-eyebrow { margin:0 0 12px; color:var(--teal); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.policy-eyebrow { margin:0 0 12px; color:var(--teal); font-size:var(--aadi-type-caption); font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
 .policy-header h1 { margin:0 0 14px; }
-.policy-date { margin:0; color:var(--muted); font-size:14px; }
+.policy-date { margin:0; color:var(--muted); font-size:var(--aadi-type-body); }
 .policy-switch { display:flex; flex-wrap:wrap; gap:24px; margin-top:32px; border-bottom:1px solid var(--line); }
-.policy-switch a { padding:0 0 12px; color:var(--muted); font-size:14px; font-weight:700; }
+.policy-switch a { padding:0 0 12px; color:var(--muted); font-size:var(--aadi-type-body); font-weight:700; }
 .policy-switch a[aria-current=page] { color:var(--teal); border-bottom:2px solid var(--teal); }
 .policy-layout { display:grid; grid-template-columns:230px minmax(0, 720px); gap:64px; align-items:start; }
-.policy-contents { position:sticky; top:24px; color:var(--muted); font-size:13px; }
+.policy-contents { position:sticky; top:24px; color:var(--muted); font-size:var(--aadi-type-body); }
 .policy-contents summary { cursor:pointer; color:var(--ink); font-weight:700; }
 .policy-contents ol { display:grid; gap:10px; padding:16px 0 0 18px; margin:0; }
 .policy-contents a:hover { color:var(--teal); text-decoration:underline; }
 .policy-section { scroll-margin-top:24px; padding:0 0 30px; margin:0 0 30px; border-bottom:1px solid var(--line); }
-.policy-section h2 { display:flex; gap:14px; align-items:baseline; margin:0 0 18px; font-size:18px; line-height:1.35; text-transform:none; }
-.policy-section h2 span { color:var(--teal); font-size:12px; font-variant-numeric:tabular-nums; }
-.policy-section p, .policy-section li { color:#405c57; font-size:15px; line-height:1.8; overflow-wrap:anywhere; }
+.policy-section h2 { display:flex; gap:14px; align-items:baseline; margin:0 0 18px; font-size:var(--aadi-type-body); line-height:1.35; text-transform:none; }
+.policy-section h2 span { color:var(--teal); font-size:var(--aadi-type-caption); font-variant-numeric:tabular-nums; }
+.policy-section p, .policy-section li { color:#405c57; font-size:var(--aadi-type-body); line-height:1.8; overflow-wrap:anywhere; }
 .policy-section p { margin:0 0 16px; white-space:pre-line; }
 .policy-section ul { display:grid; gap:8px; padding-left:24px; margin:0 0 16px; list-style:disc; }
 .policy-section :last-child { margin-bottom:0; }

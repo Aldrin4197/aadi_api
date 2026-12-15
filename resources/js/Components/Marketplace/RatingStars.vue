@@ -22,7 +22,7 @@ const path='m12 2 3.1 6.3 7 .9-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-.9Z';
 .star-options { display:flex; flex-wrap:wrap; align-items:center; gap:2px; }
 .star-option { position:relative; display:grid; place-items:center; width:44px; height:44px; border-radius:6px; cursor:pointer; }
 .star-option input { position:absolute; width:1px; height:1px; opacity:0; }
-.star-option svg { width:30px; height:30px; fill:#edf1ef; stroke:#9eafa8; stroke-width:1.3; }
+.star-option svg { width:var(--aadi-icon-size); height:var(--aadi-icon-size); fill:#edf1ef; stroke:#9eafa8; stroke-width:1.3; }
 .star-option svg.is-filled { fill:#df9b3d; stroke:#a96516; }
 .star-option:focus-within { outline:2px solid #137671; outline-offset:1px; }
 .star-picker:disabled { opacity:.55; }

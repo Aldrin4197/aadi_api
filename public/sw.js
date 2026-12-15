@@ -1,5 +1,5 @@
 /* Bump this version whenever the offline page or its assets change. */
-const CACHE = 'aadi-offline-v1';
+const CACHE = 'aadi-offline-v2';
 const ASSETS = ['/offline.html', '/pwa/icon-192.png', '/pwa/icon-512.png', '/pwa/maskable-512.png', '/pwa/apple-touch-icon.png'];
 self.addEventListener('install', event => {
     event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));

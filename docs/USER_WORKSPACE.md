@@ -38,6 +38,8 @@ Administrators can filter account reports by submission dates, reporter or repor
 
 The admin dashboard shows the current pending-report backlog and report submissions over the selected period. Admin analytics shows submission trends, current all-time report statuses, and review decisions in the selected period. Review decisions count events, so one report can be counted once when confirmed and again if later reversed.
 
+The admin dashboard activity filter offers 1, 7, 30, 90 and 365 calendar days, including today; 1m and 1y mean 30 and 365 days. Current totals and queues are not period-filtered. The provider dashboard shows current inventory and work, plus all-time manually recorded payments, so it has no date filter. Workspace breadcrumbs link to available parent pages.
+
 My listings shows detail views during the last seven days and the number of people who currently save each listing. Repeated detail views from the same visitor within 30 minutes count once; owner and admin views do not count. Space views reuse the existing view history. Vehicle and service view history starts when this feature is deployed, so earlier activity is not included.
 
 Owners cannot save their own listings to favorites. Existing self-saves can still be removed from Saved listings or the listing detail page.

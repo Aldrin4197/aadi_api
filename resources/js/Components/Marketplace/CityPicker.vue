@@ -52,18 +52,18 @@ watch(() => props.disabled, disabled => { if(disabled) open.value=false; });
 </template>
 <style scoped>
 .city-picker{position:relative;min-width:0;flex:0 1 280px}
-.city-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;border:1px solid var(--line);border-radius:7px;padding:10px 12px;font-size:12px;background:#fff;text-align:left;cursor:pointer}
+.city-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;border:1px solid var(--ds-border, var(--line));border-radius:7px;padding:10px 12px;font-size:var(--aadi-type-body);background:var(--ds-input-bg, #fff);color:var(--ds-text, #0b3a38);text-align:left;cursor:pointer}
 .city-trigger>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.city-search-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:600;width:360px;max-width:calc(100vw - 48px);padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 12px 32px #0b3a3826;color:var(--aadi-dark)}
-.city-search-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:14px;margin-bottom:12px}
-.city-search-heading button{font-size:24px;min-width:32px;cursor:pointer}
-.city-search-panel label{font-size:11px;margin-bottom:8px}
-.city-search-panel p{font-size:12px;line-height:1.5;margin:10px 0}
+.city-search-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:600;width:360px;max-width:calc(100vw - 48px);padding:16px;border:1px solid var(--ds-border, var(--line));border-radius:14px;background:var(--ds-bg-surface, #fff);box-shadow:0 12px 32px #0b3a3826;color:var(--ds-text, #0b3a38)}
+.city-search-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:var(--aadi-type-body);margin-bottom:12px}
+.city-search-heading button{font-size:var(--aadi-type-heading);min-width:32px;cursor:pointer}
+.city-search-panel label{font-size:var(--aadi-type-caption);margin-bottom:8px}
+.city-search-panel p{font-size:var(--aadi-type-caption);line-height:1.5;margin:10px 0}
 .city-results{list-style:none;padding:0;margin:8px -6px;max-height:240px;overflow:auto;overscroll-behavior:contain}
 .city-results button{display:flex;flex-direction:column;width:100%;text-align:left;padding:10px;border-radius:8px;gap:4px;cursor:pointer}
-.city-results button:hover,.city-results button:focus-visible{background:var(--aadi-tint)}
-.city-results strong{font-size:13px}.city-results span{font-size:11px;color:var(--muted)}
-.city-search-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px;font-size:10px}
+.city-results button:hover,.city-results button:focus-visible{background:var(--ds-bg-subtle, var(--aadi-tint))}
+.city-results strong{font-size:var(--aadi-type-body)}.city-results span{font-size:var(--aadi-type-caption);color:var(--ds-text-muted, var(--muted))}
+.city-search-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px;font-size:var(--aadi-type-caption)}
 .city-search-footer a{text-decoration:underline}
 @media(max-width:700px){.city-search-panel{right:auto;left:0;width:calc(100vw - 48px)}.city-results{max-height:200px}}
 </style>
